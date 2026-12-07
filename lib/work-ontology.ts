@@ -1,5 +1,9 @@
-import { extractScheduleWindow, extractStreetAddresses, normalizeIntakeForInference, type EquipmentRequirement, type PlannerAnalysis, type PlannerQuestion, type TaskPrimitive } from "./planner";
-import { catalogKnowledgeFacts, catalogResourceIds, questionsForRecognizedItems, recognizeHouseholdItems } from "./household-catalog";
+import { extractScheduleWindow, extractStreetAddresses, isCompositeDishwasherRequest, marketplaceSofaIntake, normalizeIntakeForInference, schedulingQuestionTopic, withoutNegatedApplianceActions, type EquipmentRequirement, type PlannerAnalysis, type PlannerQuestion, type TaskPrimitive } from "./planner";
+import { readServiceRecurrence } from "./recurrence";
+import { catalogKnowledgeFacts, catalogResourceIds, householdItemScope, questionsForRecognizedItems, recognizeHouseholdItems } from "./household-catalog";
+import { planCompoundHouseholdWork } from "./compound-household";
+import { planGroundedRouteWork } from "./grounded-route-work";
+import { requestedPlanOutcomes } from "./plan-scope";
 
 export type WorkDomain =
   | "transport_handling"
@@ -21,6 +25,7 @@ type PhaseInput = {
   id: string;
   domain: WorkDomain;
   label: string;
+  stage?: TaskPrimitive["stage"];
   low: number;
   likely: number;
   high: number;
@@ -49,7 +54,7 @@ const DOMAIN_DEFINITIONS: DomainDefinition[] = [
   { id: "electrical", label: "Electrical and lighting", qualification: "licensed_professional", pattern: /electric|wiring|outlet|socket|switch|breaker|circuit|hardwire|ceiling light|light fixture|light bulb|\bbulb\b|plug.in lamp|\blamp\b/i },
   { id: "appliance_installation", label: "Appliance installation", qualification: "skilled_executor", pattern: /dish\s*washer|washing machine|washer\b|dryer\b|refrigerator|fridge|freezer|stove|range\b|wall oven|\boven\b|cooker|appliance/i },
   { id: "painting", label: "Interior or exterior painting", qualification: "skilled_executor", pattern: /\bpaint(?:ing|ed)?\b|repaint|primer|wall colour|ceiling colour/i },
-  { id: "yard_garden", label: "Yard and garden work", qualification: "general_helper", pattern: /lawn|grass|mow|garden|plant(?:ing)?|hedge|yard|leaves|weeding|mulch/i },
+  { id: "yard_garden", label: "Yard and garden work", qualification: "general_helper", pattern: /lawn|grass|mow|garden|\bplant(?:ing|ed)?\b|hedge|yard|leaves|weeding|mulch/i },
   { id: "mounting", label: "Wall mounting", qualification: "skilled_executor", pattern: /mount|hang (?:a |the )?(?:tv|television|mirror|shelf|curtain)|wall shelf|tv bracket/i },
   { id: "furniture_assembly", label: "Furniture assembly", qualification: "skilled_executor", pattern: /assemble|assembly|wardrobe|flat.pack|desk|bed frame|bookcase|cabinet/i },
   { id: "organization", label: "Organization and decluttering", qualification: "general_helper", pattern: /organiz|organis|arrang|declutter|sort (?:the |my )?(?:garage|basement|storage)|garage cleanup/i },
@@ -88,6 +93,7 @@ const RESOURCE_CATALOG: Record<string, EquipmentRequirement> = {
   appliance_install_tools: { id: "appliance_install_tools", name: "Appliance installation and testing kit", purpose: "Position, level, connect and commission the appliance within the verified eligible scope", required: true, rentalEstimate: 30 },
   appliance_connection_parts: { id: "appliance_connection_parts", name: "Model-compatible appliance connection parts", purpose: "Provide the approved power cord or gas connector and required fittings for the confirmed model", required: true, rentalEstimate: 65, supplyType: "consumable" },
   cleaning_equipment: { id: "cleaning_equipment", name: "Vacuum, mop and reusable cleaning tools", purpose: "Complete the confirmed rooms and surfaces", required: true, rentalEstimate: 35 },
+  pressure_washer: { id: "pressure_washer", name: "Pressure washer", purpose: "Wash the approved surface using suitable equipment", required: true, rentalEstimate: 46 },
   cleaning_products: { id: "cleaning_products", name: "Surface-compatible cleaning products", purpose: "Clean without damaging surfaces or triggering stated restrictions", required: true, rentalEstimate: 25, supplyType: "consumable" },
   ppe: { id: "ppe", name: "Task-appropriate protective equipment", purpose: "Protect the executor and work area", required: true, rentalEstimate: 15 },
 };
@@ -97,6 +103,7 @@ function phase(input: PhaseInput): TaskPrimitive {
   return {
     id: input.id,
     label: input.label,
+    stage: input.stage,
     quantity: 1,
     unitMinutes: input.likely,
     personMinutes: input.likely * recommendedCrew,
@@ -122,10 +129,6 @@ function numberFor(text: string, pattern: RegExp, fallback: number) {
   return Number(match[1]) || words[match[1].toLowerCase()] || fallback;
 }
 
-function explicitRecurrence(text: string) {
-  return /\b(?:each|every)\s+(?:day|week|month|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|\b(?:daily|weekly|biweekly|monthly|recurring|repeat(?:ing|ed)?|ongoing)\b|\b(?:once|twice|three times?)\s+(?:a|per)\s+(?:day|week|month)\b/i.test(text);
-}
-
 function streetAddressCount(text: string) {
   return extractStreetAddresses(text).length;
 }
@@ -149,12 +152,21 @@ function isInternalPropertyMove(text: string) {
 
 function isRouteTransport(analysis: PlannerAnalysis) {
   const text = analysis.sourceText;
-  if (streetAddressCount(text) >= 2) return true;
+  if (streetAddressCount(text) >= 2 || isCompositeDishwasherRequest(text)) return true;
   // An external retailer pickup takes precedence over a later internal move.
   // A mixed request can legitimately contain both an outside route and an
   // apartment-to-garage task; the latter must never erase the driving leg.
   if (/\b(?:pick\s*up|collect)\b.{0,180}\b(?:from|at)\s+(?:costco|coscto|ikea|store|shop|retailer|marketplace|seller)\b/i.test(text)
     || /\b(?:costco|coscto|ikea|store|shop|retailer|marketplace|seller)\b.{0,180}\b(?:deliver|bring|transport|drive)\b/i.test(text)) return true;
+  // A garage and basement can be on different properties. Keep the route when
+  // the two parsed stops explicitly identify different named areas.
+  const pickup = analysis.routeNodes[0]?.location;
+  const delivery = analysis.routeNodes.at(-1)?.location;
+  const pickupArea = pickup?.match(/\b(?:in|at)\s+(\p{Lu}[\p{L}'’.-]+(?:\s+\p{Lu}[\p{L}'’.-]+)*)$/u)?.[1];
+  const deliveryArea = delivery?.match(/^(?:my|our|the)\s+(\p{Lu}[\p{L}'’.-]+(?:\s+\p{Lu}[\p{L}'’.-]+)*)\s+(?:house|home|duplex|apartment|condo|building)\b/u)?.[1];
+  if (analysis.routeNodes.length >= 2 && pickupArea && deliveryArea
+    && pickupArea.toLowerCase() !== deliveryArea.toLowerCase()
+    && !/\b(?:same|within)\s+(?:the |my |our )?(?:house|home|property|building|apartment)\b/i.test(text)) return true;
   if (isInternalPropertyMove(text)) return false;
   if (/\b(?:deliver|drop\s*off|transport|courier|drive)\b|load.{0,40}(?:truck|van|vehicle)|\b(?:truck|cargo van|moving van)\b/i.test(text)) return true;
   // “Pick up” alone is not proof of a driving job. Two verified route nodes,
@@ -163,22 +175,38 @@ function isRouteTransport(analysis: PlannerAnalysis) {
   return analysis.routeNodes.length > 1 && /\bfrom\b.{2,160}\bto\b|\btake\b.{2,120}\bto\b|\bbring\b.{2,120}\bto\b|\bdeliver\b/i.test(text);
 }
 
-function hasInternalBoxMove(text: string) {
-  const normalized = normalizeIntakeForInference(text);
-  return /\b(?:take|move|carry|bring|put)\b.{0,120}\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|twenty)\s+box(?:es)?\b.{0,180}\b(?:garage|basement|storage|bedroom|room|apartment|house|home)\b/i.test(normalized)
-    || /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|twenty)\s+box(?:es)?\b.{0,180}\b(?:from|to|into)\b.{0,100}\b(?:garage|basement|storage|bedroom|room|apartment|house|home)\b/i.test(normalized);
+const countedBoxes = /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|twenty[- ]five)\s+box(?:es)?\b/i;
+const internalRoom = String.raw`apartment|house|home|basement|garage|storage(?: room)?|bedroom|living room|kitchen|main floor|ground floor|upstairs|downstairs|attic`;
+
+function followupShelfCarry(text: string) {
+  const indoorArea = String.raw`(?:${internalRoom}|laundry (?:area|room)|utility room|alcove|closet|office)`;
+  const label = text.match(new RegExp(
+    String.raw`\b(?:then|after (?:that|this|delivery)|next)\b[ ,]+(?:move|carry|relocate|reposition)\s+((?:[\p{L}\d'-]+\s+){0,5}shel(?:f|ves)\s+from\s+(?:(?:the|my|our)\s+)?${indoorArea}\s+(?:to|into)\s+(?:(?:the|my|our)\s+)?${indoorArea})\b`,
+    "iu",
+  ))?.[1];
+  return label ? `Carry ${label}` : undefined;
 }
 
-function internalBoxLocations(text: string) {
-  const normalized = normalizeIntakeForInference(text).toLowerCase();
-  const boxIndex = normalized.search(/\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|twenty)\s+box(?:es)?\b/i);
-  const boxClause = boxIndex >= 0 ? normalized.slice(boxIndex, boxIndex + 320) : normalized;
-  const room = String.raw`apartment|house|home|basement|garage|storage(?: room)?|bedroom|living room|kitchen|main floor|ground floor|upstairs|downstairs`;
-  const origin = boxClause.match(new RegExp(String.raw`\bfrom\s+(?:(?:the|my|our)\s+)?(${room})\b`, "i"))?.[1] || "confirmed origin";
-  const basementGarage = /\bgarage\b.{0,35}\bbasement\b|\bbasement\s+garage\b/i.test(boxClause);
+function internalBoxClause(text: string) {
+  const clauses = normalizeIntakeForInference(text).toLowerCase()
+    .split(/\b(?:after (?:this|that)|before leaving|then|next)\b|[.!?;]\s+(?=[a-z])/i);
+  return clauses.find(clause => countedBoxes.test(clause)
+    && /\b(?:take|taken|move|moved|carry|carried|bring|brought|put|from|into)\b/.test(clause)
+    && new RegExp(String.raw`\b(?:from|to|into)\s+(?:(?:the|my|our)\s+)?(?:${internalRoom})\b`).test(clause)
+    && extractStreetAddresses(clause).length < 2) || "";
+}
+
+function internalBoxLocations(text: string, suppliedOrigin?: string | boolean) {
+  const boxClause = internalBoxClause(text);
+  const boxIndex = boxClause.search(countedBoxes);
+  const locations = boxIndex >= 0 ? boxClause.slice(boxIndex) : boxClause;
+  const origin = locations.match(new RegExp(String.raw`\bfrom\s+(?:(?:the|my|our)\s+)?(${internalRoom})\b`))?.[1]
+    || (typeof suppliedOrigin === "string" ? suppliedOrigin.trim().replace(/^(?:the|my|our)\s+/i, "") : "") || "confirmed origin";
+  const destinationClause = locations.match(/\b(?:to|into)\s+(?:the|my|our)\b.+/)?.[0] || locations;
+  const basementGarage = /\bgarage\b.{0,35}\bbasement\b|\bbasement\s+garage\b/.test(destinationClause);
   const destination = basementGarage
     ? "basement garage"
-    : boxClause.match(new RegExp(String.raw`\b(?:to|into)\s+(?:(?:the|my|our)\s+)?(${room})\b`, "i"))?.[1] || "confirmed destination";
+    : destinationClause.match(new RegExp(String.raw`\b(?:to|into)\s+(?:(?:the|my|our)\s+)?(${internalRoom})\b`))?.[1] || "confirmed destination";
   return { origin, destination };
 }
 
@@ -195,26 +223,56 @@ function hasExternalAppliancePickup(text: string) {
 
 function hasApplianceInstallationIntent(text: string) {
   return recognizeHouseholdItems(text).some(item => item.family === "major_appliance")
-    && /\b(?:install|instal|unstall|connect|hook\s*up|fit|set\s*up|commission|replace)\b/i.test(text);
+    && /\b(?:install|instal|unstall|connect|hook[-\s]*up|fit|set\s*up|commission|replace)\b/i.test(withoutNegatedApplianceActions(text));
 }
 
 function requestedApplianceLocation(text: string) {
-  return normalizeIntakeForInference(text).match(/\b(?:install|instal|connect|hook\s*up|fit|set\s*up)\b.{0,90}\b(?:in|inside)\s+(?:(?:the|my|our)\s+)?(kitchen|laundry room|utility room|basement|garage)\b/i)?.[1]?.toLowerCase() || "confirmed installation location";
+  const clauses = normalizeIntakeForInference(text).split(/\b(?:after (?:this|that)|before leaving|then|next)\b|[.!?;]+/i);
+  return clauses.map(clause => clause.match(/\b(?:install|instal|connect|hook\s*up|fit|set\s*up)\b.{0,90}?\b(?:in|inside)\s+(?:(?:the|my|our)\s+)?(kitchen|laundry room|utility room|basement|garage)\b/i)?.[1].toLowerCase())
+    .find(Boolean);
 }
 
 function hasStreetAddress(text: string) {
   return extractStreetAddresses(text).length > 0;
 }
 
-function questionsForDomains(domains: WorkDomain[], text: string): PlannerQuestion[] {
+function requestedFloorCleaning(source: string) {
+  const steps: Array<{ method: string; surface: string }> = [];
+  const methods = /\b(vacuum|mop)(?:\s+(?:and(?: then)?|then)\s+(vacuum|mop))?\s+(?:(?:the|my|our)\s+)?((?:(?:living room|dining room|family room|bedroom|bathroom|kitchen|hallway|office|basement|garage|entryway)\s+)?(?:(?:sealed\s+)?(?:hardwood|tile|vinyl|laminate|wood)\s+)?floors?)\b/g;
+  const outcomes = /\b(?:vacuum|mop)\b/i.test(source) ? requestedPlanOutcomes(source).filter(outcome => outcome.action === "clean") : [];
+  // A vacuum can be a supplied tool. Only a requested action with its own floor
+  // supplies executable work. Adjacent verbs may share that floor.
+  const remaining = source.toLowerCase().replace(methods, (phrase, first: string, second: string | undefined, surface: string, offset: number) => {
+    const lastMethod = second ?? first;
+    const prefix = source.slice(0, offset).split(/[.!?;,]/).at(-1) ?? "";
+    if (!/\b(?:do not|don['’]t|never|no need to|without|skip|avoid)\s*$/i.test(prefix)
+      && outcomes.some(outcome => outcome.clause.toLowerCase().includes(phrase.slice(phrase.lastIndexOf(lastMethod))))) {
+      for (const method of [first, second]) if (method) steps.push({ method, surface });
+    }
+    return "";
+  });
+  return { steps, remaining };
+}
+
+function questionsForDomains(domains: WorkDomain[], text: string, routeTransport: boolean): PlannerQuestion[] {
   const questions: PlannerQuestion[] = [];
   const add = (question: PlannerQuestion, covered = false) => { if (!covered && !questions.some(item => item.id === question.id)) questions.push(question); };
-  if (domains.includes("transport_handling") && isInternalPropertyMove(text)) {
-    add({ id: "service_address", label: "Where will the lifting or on-site moving happen?", type: "text", required: true }, hasStreetAddress(text));
-    add({ id: "handling_destination", label: "Exactly which room or area should receive the items?", help: "A destination such as the living room, garage or main floor is enough.", type: "text", required: true }, /\bto\s+(?:the |my |our )?(?:apartment|house|home|basement|living room|garage|bedroom|kitchen|storage room|main floor|ground floor|upstairs|downstairs|attic)\b/i.test(text));
-    add({ id: "handling_access", label: "What is the carrying path between the two areas?", help: "Include flights of stairs, narrow turns or doors, and whether the path is clear.", type: "text", required: true }, /\b(?:no stairs?|\d+|one|two|three)\s+flights?\b|\b(?:stairs?|path|hallway)\s+(?:is|are)\s+(?:clear|wide)|\belevator\b/i.test(text));
-    add({ id: "handling_size_weight", label: "What are the approximate size and weight of the heaviest item?", type: "text", required: true }, /\b\d+\s*(?:kg|lb)|lightweight|heavy|large/i.test(text));
-    if (/\bbox(?:es)?\b/i.test(text)) add({ id: "handling_contents", label: "Do any boxes need special handling?", help: "This identifies protection and safety needs without asking for a full inventory.", type: "choice", options: ["Ordinary household items", "Some fragile or valuable items", "Some unusually heavy, liquid or sharp items", "Mixed or not sure"], required: true }, /ordinary household|fragile|valuable|books|clothes|liquid|sharp|hazard/i.test(text));
+  const boxClause = internalBoxClause(text);
+  const shelfCarry = routeTransport ? followupShelfCarry(text) : undefined;
+  if (domains.includes("transport_handling") && (boxClause || !shelfCarry && isInternalPropertyMove(text))) {
+    const handlingScope = boxClause || text;
+    const boxLocations = boxClause ? internalBoxLocations(text) : null;
+    const boxTask = routeTransport && boxLocations ? { taskBlockId: "onsite_boxes" } : {};
+    if (!routeTransport) add({ id: "service_address", label: "Where will the lifting or on-site moving happen?", type: "text", required: true }, hasStreetAddress(text));
+    add({ ...boxTask, id: "handling_destination", label: "Exactly which room or area should receive the items?", help: "A destination such as the living room, garage or main floor is enough.", type: "text", required: true }, boxLocations ? boxLocations.destination !== "confirmed destination" : /\bto\s+(?:the |my |our )?(?:apartment|house|home|basement|living room|garage|bedroom|kitchen|storage room|main floor|ground floor|upstairs|downstairs|attic)\b/i.test(handlingScope));
+    if (boxLocations) add({ ...boxTask, id: "handling_origin", label: "Where are the boxes now?", help: "The room or location where the boxes are currently stored is enough.", type: "text", required: true }, boxLocations.origin !== "confirmed origin");
+    add({ ...boxTask, id: "handling_access", label: boxLocations && boxLocations.origin !== "confirmed origin" ? `What is the path for carrying the boxes from the ${boxLocations.origin} to the ${boxLocations.destination}?` : "What is the carrying path between the two areas?", help: "Include flights of stairs, any elevator used on this path, narrow turns or doors, and whether the path is clear.", type: "text", required: true }, /\b(?:no stairs?|(?:\d+|one|two|three)\s+flights?)\b|\b(?:stairs?|path|hallway)\s+(?:is|are)\s+(?:clear|wide)|\belevator\b/i.test(handlingScope));
+    add({ ...boxTask, id: "handling_size_weight", label: boxLocations ? "What are the approximate size and weight of the heaviest box?" : "What are the approximate size and weight of the heaviest item?", type: "text", required: true }, /\b\d+\s*(?:kg|lb)|lightweight|heavy|large/i.test(handlingScope));
+    if (/\bbox(?:es)?\b/i.test(handlingScope)) add({ ...boxTask, id: "handling_contents", label: "Do any boxes need special handling?", help: "This identifies protection and safety needs without asking for a full inventory.", type: "choice", options: ["Ordinary household items", "Some fragile or valuable items", "Some unusually heavy, liquid or sharp items", "Mixed or not sure"], required: true }, /ordinary household|fragile|valuable|books|clothes|liquid|sharp|hazard/i.test(handlingScope));
+  }
+  if (domains.includes("transport_handling") && shelfCarry) {
+    add({ id: "shelves_cleared", label: "Will the shelves be empty and freestanding for the move?", help: "Tell us about any wall fixing, tight turns or narrow doors along the indoor carry.", type: "text", required: true },
+      /\b(?:empty|emptied)\b[^.;]{0,50}\b(?:freestanding|unattached|not (?:fixed|anchored))\b/i.test(text));
   }
   if (domains.includes("organization")) {
     add({ id: "organization_size", label: "How large and full is the area to organize?", help: "For example: one-car garage half full, or approximate number of boxes and large items.", type: "text", required: true }, /\b(?:one|two|three|\d)[ -]car garage|\b\d+\s+boxes|half full|fully packed/i.test(text));
@@ -291,8 +349,9 @@ function phasesFor(analysis: PlannerAnalysis, domains: WorkDomain[]): TaskPrimit
   const add = (item: PhaseInput) => { if (!phases.some(existing => existing.id === item.id)) phases.push(phase(item)); };
 
   if (domains.includes("transport_handling")) {
-    const boxes = numberFor(text, /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|twenty[- ]five)\s+box(?:es)?\b/, 0);
-    const boxLocations = internalBoxLocations(text);
+    const boxClause = internalBoxClause(analysis.sourceText);
+    const boxes = numberFor(boxClause || analysis.sourceText, countedBoxes, 0);
+    const boxLocations = internalBoxLocations(analysis.sourceText, analysis.extractedAnswers.handling_origin);
     const bulky = /dish\s*washer|washer|dryer|refrigerator|fridge|freezer|couch|sofa|\blarge\b|\bheavy\b|wardrobe|appliance/.test(text)
       || recognizedItems.some(item => item.traits.some(trait => ["bulky", "heavy", "two_person"].includes(trait)));
     if (isRouteTransport(analysis)) {
@@ -317,10 +376,24 @@ function phasesFor(analysis: PlannerAnalysis, domains: WorkDomain[]): TaskPrimit
       }
       // A mixed outside/inside order retains the later on-property move as its
       // own execution segment instead of folding the boxes into delivery.
-      if (boxes && hasInternalBoxMove(analysis.sourceText)) {
+      if (boxes && boxClause) {
+        const boxWeight = `${boxClause} ${analysis.extractedAnswers.handling_size_weight || ""}`;
+        const boxAccess = `${boxClause} ${analysis.extractedAnswers.handling_access || ""}`;
+        const heavyBox = Number(boxWeight.match(/\b(\d+(?:\.\d+)?)\s*kg\b/i)?.[1] || 0) >= 23
+          || Number(boxWeight.match(/\b(\d+(?:\.\d+)?)\s*(?:lbs?|pounds?)\b/i)?.[1] || 0) >= 50;
+        const difficultCarry = /\b(?:two|three|[2-9])\s+flights?\b|\b(?:narrow|tight turn|steep|no elevator)\b/i.test(boxAccess);
+        const needsExtraHandling = /fragile|valuable|unusually heavy|liquid|sharp|mixed or not sure/i
+          .test(`${boxClause} ${analysis.extractedAnswers.handling_contents || ""}`);
+        const handlingFactor = (difficultCarry ? 1.3 : 1) * (heavyBox || needsExtraHandling ? 1.2 : 1);
+        const moveMinutes = (minimum: number, minutesPerBox: number) => Math.ceil(Math.max(minimum, boxes * minutesPerBox) * handlingFactor);
         add({ id: "onsite_box_assess", domain: "transport_handling", label: `Inspect boxes and clear the ${boxLocations.origin}-to-${boxLocations.destination} path`, low: 10, likely: 15, high: 30, minimumCrew: 1, dependencies: ["origin", "destination access", "final placement"], locationIndex: lastStop });
-        add({ id: "onsite_box_move", domain: "transport_handling", label: `Carry ${boxes} boxes from the ${boxLocations.origin} to the ${boxLocations.destination}`, low: Math.max(20, boxes * 2), likely: Math.max(35, boxes * 3), high: Math.max(60, boxes * 6), minimumCrew: 1, recommendedCrew: boxes >= 10 ? 2 : 1, parallelizable: true, dependencies: ["box weight", "elevator or stairs", "clear path"], locationIndex: lastStop });
+        add({ id: "onsite_box_move", domain: "transport_handling", label: `Carry ${boxes} boxes from the ${boxLocations.origin} to the ${boxLocations.destination}`, low: moveMinutes(20, 2), likely: moveMinutes(35, 3), high: moveMinutes(60, 6), minimumCrew: heavyBox ? 2 : 1, recommendedCrew: boxes >= 10 || heavyBox || difficultCarry ? 2 : 1, parallelizable: true, dependencies: ["box weight", "elevator or stairs", "clear path"], locationIndex: lastStop });
         add({ id: "onsite_box_finish", domain: "transport_handling", label: `Verify ${boxLocations.destination} placement and leave the path clear`, low: 5, likely: 10, high: 20, dependencies: ["customer placement approval"], locationIndex: lastStop });
+      }
+      const shelfCarry = followupShelfCarry(analysis.sourceText);
+      if (shelfCarry) {
+        const tall = /\b(?:tall|heavy|large)\b/i.test(shelfCarry);
+        add({ id: "onsite_handling_shelves", domain: "transport_handling", label: shelfCarry, low: 15, likely: 25, high: 45, minimumCrew: tall ? 2 : 1, recommendedCrew: tall ? 2 : 1, dependencies: ["shelf clearance and anchoring", "safe carrying path"], locationIndex: lastStop });
       }
     } else {
       const weightKg = Number(text.match(/\b(\d+(?:\.\d+)?)\s*kg\b/)?.[1] || 0);
@@ -335,9 +408,9 @@ function phasesFor(analysis: PlannerAnalysis, domains: WorkDomain[]): TaskPrimit
       const onePersonLow = Math.ceil((boxes ? Math.max(20, boxes * 2) : bulky ? 25 : 15) * workloadFactor);
       const onePersonLikely = Math.ceil((boxes ? Math.max(35, boxes * 4) : bulky ? 45 : 30) * workloadFactor);
       const onePersonHigh = Math.ceil((boxes ? Math.max(60, boxes * 7) : bulky ? 90 : 60) * workloadFactor);
-      add({ id: "onsite_handling_assess", domain: "transport_handling", label: "Inspect items and clear the carrying path", low: 10, likely: 20, high: 35, minimumCrew: 1, dependencies: ["origin", "placement", "stairs and doorway widths"] });
+      add({ id: "onsite_handling_assess", domain: "transport_handling", stage: "preparation", label: "Inspect items and clear the carrying path", low: 10, likely: 20, high: 35, minimumCrew: 1, dependencies: ["origin", "placement", "stairs and doorway widths"] });
       add({ id: "onsite_handling_move", domain: "transport_handling", label: boxes ? `Lift and reposition ${boxes} boxes` : "Lift, carry and reposition the confirmed items", low: Math.max(15, Math.ceil(onePersonLow / crewEfficiency)), likely: Math.max(25, Math.ceil(onePersonLikely / crewEfficiency)), high: Math.max(40, Math.ceil(onePersonHigh / crewEfficiency)), minimumCrew: bulky || heavyIndividualItem ? 2 : 1, recommendedCrew: bulky ? 2 : boxCrew, parallelizable: boxes > 1, dependencies: ["confirmed weight", "safe path", "final placement"] });
-      add({ id: "onsite_handling_finish", domain: "transport_handling", label: "Verify placement and leave the path clear", low: 5, likely: 10, high: 20, dependencies: ["customer placement approval"] });
+      add({ id: "onsite_handling_finish", domain: "transport_handling", stage: "verification", label: "Verify placement and leave the path clear", low: 5, likely: 10, high: 20, dependencies: ["customer placement approval"] });
     }
   }
 
@@ -375,7 +448,8 @@ function phasesFor(analysis: PlannerAnalysis, domains: WorkDomain[]): TaskPrimit
         : range ? analysis.extractedAnswers.range_connection_scope || "" : "");
       const rangeEnergy = String(analysis.extractedAnswers.range_energy_source || "");
       const modifiedConnections = /new|modified/i.test(connectionScope);
-      const licensedConnection = modifiedConnections
+      const powerConnection = String(analysis.extractedAnswers.dishwasher_power_connection || "");
+      const licensedConnection = modifiedConnections || (dishwasher && /hardwired/i.test(powerConnection))
         || (range && /gas|dual fuel/i.test(`${rangeEnergy} ${connectionScope}`))
         || ((range || dishwasher) && analysis.rulesGate?.providerClass === "licensed_professional");
       const partsMissing = /no|needed|purchase/i.test(String(dishwasher
@@ -384,7 +458,14 @@ function phasesFor(analysis: PlannerAnalysis, domains: WorkDomain[]): TaskPrimit
       const suffix = repeatedInstallations ? `_${target.item.id}_${target.occurrence}` : "";
       const metadata = { workAction: "installation" as const, itemId: target.item.id, occurrence: target.occurrence };
 
-      if (oldInstalled) add({ id: `disconnect_old_appliance${suffix}`, domain: "appliance_installation", label: "Disconnect and remove existing dishwasher", low: 30, likely: 50, high: 90, qualification: "skilled_executor", dependencies: ["safe isolation", "removal plan"], locationIndex: target.locationIndex, ...metadata });
+      if (oldInstalled) {
+        const removal = analysis.extractedAnswers.old_dishwasher_removal;
+        add({ id: `disconnect_old_appliance${suffix}`, domain: "appliance_installation", label: "Disconnect and remove existing dishwasher from its opening", low: 30, likely: 50, high: 90, qualification: licensedConnection ? "licensed_professional" : "skilled_executor", dependencies: ["safe isolation", "removal plan"], locationIndex: target.locationIndex, ...metadata });
+        if (removal === "Move it elsewhere in the building" || removal === "Take it away for recycling") {
+          const label = removal === "Take it away for recycling" ? "Load the old dishwasher for approved recycling" : "Move the old dishwasher to the confirmed area in the building";
+          add({ id: `handle_old_appliance${suffix}`, domain: "appliance_installation", label, low: 15, likely: 30, high: 60, minimumCrew: 2, recommendedCrew: 2, dependencies: ["approved destination", "clear carrying path"], locationIndex: target.locationIndex, ...metadata });
+        }
+      }
       add({ id: `inspect_appliance_fit${suffix}`, domain: "appliance_installation", label: dishwasher ? "Inspect opening, model, services and required parts" : range ? "Verify stove model, clearances, energy supply and anti-tip requirements" : refrigeratorTarget ? "Verify refrigerator model, fit, power and requested water connection" : `Inspect ${itemName} location and required connections`, low: 15, likely: 25, high: 45, qualification: "skilled_executor", dependencies: ["model", "dimensions", "connection scope"], locationIndex: target.locationIndex, ...metadata });
       if (partsMissing) add({ id: `source_appliance_parts${suffix}`, domain: "appliance_installation", label: `Source and verify model-compatible ${itemName} installation parts`, low: 20, likely: 40, high: 90, qualification: "skilled_executor", dependencies: ["model", "approved purchase"], locationIndex: target.locationIndex, ...metadata });
       add({ id: `position_level_appliance${suffix}`, domain: "appliance_installation", label: `Position and level ${itemName}`, low: 15, likely: 25, high: 45, minimumCrew: 2, recommendedCrew: 2, qualification: "skilled_executor", dependencies: ["clear opening", "floor protection"], locationIndex: target.locationIndex, ...metadata });
@@ -441,13 +522,43 @@ function phasesFor(analysis: PlannerAnalysis, domains: WorkDomain[]): TaskPrimit
   }
 
   if (domains.includes("cleaning")) {
-    const bedrooms = numberFor(text, /\b(\d+|one|two|three|four|five|six)\s+bedrooms?/, 1);
-    const bathrooms = numberFor(text, /\b(\d+|one|two|three|four)\s+bathrooms?/, /bathroom/.test(text) ? 1 : 0);
-    add({ id: "cleaning_setup", domain: "cleaning", label: "Prepare products, equipment and room sequence", low: 10, likely: 20, high: 30, dependencies: ["surface restrictions", "product availability"] });
+    const floorWork = requestedFloorCleaning(analysis.sourceText);
+    const confirmedScope = analysis.extractedAnswers.cleaning_scope;
+    let roomScope = floorWork.remaining;
+    if (typeof confirmedScope === "string" && !analysis.sourceText.toLowerCase().includes(confirmedScope.toLowerCase())) {
+      const answer = requestedFloorCleaning(confirmedScope);
+      for (const step of answer.steps) {
+        if (!floorWork.steps.some(existing => existing.method === step.method && existing.surface === step.surface)) floorWork.steps.push(step);
+      }
+      roomScope += `. clean ${answer.remaining}`;
+    }
+    const rooms = roomScope.split(/[.!?;]/).filter(clause => /\b(?:clean(?:ing)?|sanitize|housekeeping|bedrooms|bathrooms)\b/.test(clause))
+      .map(clause => clause.split(/\b(?:except|exclude|skip|avoid|do not|don['’]t|no need to)\b/)[0]).join(" ");
+    const bedrooms = numberFor(rooms, /\b(\d+|one|two|three|four|five|six)[ -]bedrooms?\b/, /\bbedroom\b/.test(rooms) ? 1 : 0);
+    const bathrooms = numberFor(rooms, /\b(\d+|one|two|three|four)[ -]bathrooms?\b/, /\bbathroom\b/.test(rooms) ? 1 : 0);
+    const floorSurface = /\bsealed hardwood\b/.test(text) && new Set(floorWork.steps.map(step => step.surface)).size === 1 ? "sealed hardwood" : "the floor finish";
+    const setup = floorWork.steps.some(step => step.method === "mop")
+      ? `Check the cleaner label for use on ${floorSurface} and follow the customer's product restrictions. If a substitute is needed, get approval before mopping.`
+      : "Prepare products, equipment and room sequence";
+    add({ id: "cleaning_setup", domain: "cleaning", stage: "preparation", label: setup, low: 10, likely: 20, high: 30, dependencies: ["surface restrictions", "product availability"] });
+    for (const [index, { method, surface }] of floorWork.steps.entries()) {
+      const action = method === "mop" ? "Mop" : "Vacuum";
+      add({ id: `clean_floor_${index + 1}`, domain: "cleaning", label: `${action} the ${surface}`, low: 5, likely: 15, high: 35,
+        dependencies: method === "mop" ? ["surface-compatible product", "mop"] : ["surface-compatible vacuum"] });
+    }
     if (bedrooms) add({ id: "clean_bedrooms", domain: "cleaning", label: `Clean ${bedrooms} bedroom${bedrooms > 1 ? "s" : ""}`, low: bedrooms * 20, likely: bedrooms * 30, high: bedrooms * 50, recommendedCrew: bedrooms > 3 ? 2 : 1, parallelizable: true });
     if (bathrooms) add({ id: "clean_bathrooms", domain: "cleaning", label: `Clean and sanitize ${bathrooms} bathroom${bathrooms > 1 ? "s" : ""}`, low: bathrooms * 25, likely: bathrooms * 40, high: bathrooms * 65, recommendedCrew: bathrooms > 1 ? 2 : 1, parallelizable: true });
-    if (/kitchen/.test(text)) add({ id: "clean_kitchen", domain: "cleaning", label: "Clean kitchen surfaces and floors", low: 30, likely: 50, high: 90, parallelizable: true });
-    add({ id: "cleaning_finish", domain: "cleaning", label: "Final walkthrough and visit update", low: 10, likely: 15, high: 25 });
+    const kitchen = /\bkitchen\b/.test(rooms);
+    if (kitchen) add({ id: "clean_kitchen", domain: "cleaning", label: "Clean kitchen surfaces and floors", low: 30, likely: 50, high: 90, parallelizable: true });
+    const serviceArea = analysis.sourceText.split(/[.!?;\n]+/).filter(line => !/\b(?:do not|don't|never|skip|exclude|unless|if)\b/i.test(line))
+      .map(line => line.match(/\bclean(?:ing)?\s+(?:(?:visits?|service)\s+(?:for|in|at)\s+)?(?:the |our |my )?(?:(?:heated|indoor|outdoor)\s+)*(loading bay|loading dock|warehouse floor)\b/i)?.[1]).find(Boolean);
+    if (serviceArea) {
+      const washer = requiresPressureWasher(analysis.sourceText);
+      add({ id: "clean_service_area", domain: "cleaning", label: `Clean the ${serviceArea}${washer ? " with a surface-compatible pressure washer" : ""}. Leave the area dry and clear before reopening.`,
+        low: 25, likely: 45, high: 90, dependencies: washer ? ["verify surface, drainage and equipment suitability for the work area"] : [] });
+    }
+    if (!floorWork.steps.length && !bedrooms && !bathrooms && !kitchen && !serviceArea) add({ id: "clean_requested_area", domain: "cleaning", label: "Clean the requested area with suitable products", low: 15, likely: 30, high: 65 });
+    add({ id: "cleaning_finish", domain: "cleaning", stage: "verification", label: "Final walkthrough and visit update", low: 10, likely: 15, high: 25 });
   }
 
   if (domains.includes("elder_support")) {
@@ -459,6 +570,10 @@ function phasesFor(analysis: PlannerAnalysis, domains: WorkDomain[]): TaskPrimit
 
   if (!phases.length) add({ id: "general_assess", domain: "general_maintenance", label: "Assess and complete confirmed household task", low: 30, likely: 60, high: 150, qualification: "skilled_executor", dependencies: ["exact scope", "condition", "materials"] });
   return phases;
+}
+
+function requiresPressureWasher(source: string) {
+  return /(?:^|[.!?;])\s*(?:rent|bring|use) (?:a |the |a rented )?(?:pressure|power)[- ]washer\b/i.test(source);
 }
 
 function resourceIds(domains: WorkDomain[], analysis: PlannerAnalysis) {
@@ -477,6 +592,7 @@ function resourceIds(domains: WorkDomain[], analysis: PlannerAnalysis) {
   if (domains.includes("mounting")) ["drill", "stud_finder", "level", "mounting_hardware", "ladder"].forEach(id => ids.add(id));
   if (domains.includes("furniture_assembly")) ["assembly_tools", "level", "anti_tip"].forEach(id => ids.add(id));
   if (domains.includes("cleaning")) ["cleaning_equipment", "cleaning_products"].forEach(id => ids.add(id));
+  if (domains.includes("cleaning") && requiresPressureWasher(analysis.sourceText)) ids.add("pressure_washer");
   const routeTransport = domains.includes("transport_handling") && isRouteTransport(analysis);
   catalogResourceIds(analysis.sourceText)
     .filter(id => routeTransport || !["vehicle", "straps", "ramp"].includes(id))
@@ -485,9 +601,28 @@ function resourceIds(domains: WorkDomain[], analysis: PlannerAnalysis) {
 }
 
 export function buildHouseholdWorkModel(analysis: PlannerAnalysis) {
+  const compound = planGroundedRouteWork(analysis, RESOURCE_CATALOG) ?? planCompoundHouseholdWork(analysis, RESOURCE_CATALOG);
+  if (compound) {
+    const primitives = compound.taskDetails.flatMap(task => task.phases);
+    const domains = [...new Set(compound.taskDetails.map(task => task.primitive.domain as WorkDomain))];
+    return {
+      compound, domains, primitives, equipment: compound.equipment, questions: compound.questions,
+      minimumCrew: Math.max(1, ...primitives.map(phase => phase.minimumCrew ?? 1)),
+      recommendedCrew: Math.max(1, ...primitives.map(phase => phase.recommendedCrew ?? 1)),
+      qualifications: [...new Set(primitives.map(item => item.qualification || "general_helper" as const))],
+      domainDetails: domains.map(id => {
+        const definition = DOMAIN_DEFINITIONS.find(item => item.id === id)!;
+        return { id, label: definition.label, qualification: primitives.find(phase => phase.domain === id)?.qualification ?? definition.qualification,
+          phaseCount: primitives.filter(phase => phase.domain === id).length };
+      }),
+    };
+  }
   analysis = { ...analysis, sourceText: normalizeIntakeForInference(analysis.sourceText) };
+  const jobItems = householdItemScope(analysis.sourceText)
+    .replace(/\b(?:after|before) the (?:last|first|scheduled|next) deliver(?:y|ies)\b/gi, "during the requested window")
+    .replace(/\b(?:water and )?(?:a |the )?floor drains? (?:is|are) available\b/gi, "site utilities available");
   const rawDetected = DOMAIN_DEFINITIONS
-    .map((definition, catalogOrder) => ({ definition, catalogOrder, sourceOrder: analysis.sourceText.search(definition.pattern) }))
+    .map((definition, catalogOrder) => ({ definition, catalogOrder, sourceOrder: jobItems.search(definition.pattern) }))
     .filter(item => item.sourceOrder >= 0)
     .sort((left, right) => left.sourceOrder - right.sourceOrder || left.catalogOrder - right.catalogOrder)
     .map(item => item.definition);
@@ -499,8 +634,10 @@ export function buildHouseholdWorkModel(analysis: PlannerAnalysis) {
     ? rawDetected.filter(definition => definition.id !== "transport_handling")
     : rawDetected;
   const applianceDetected = contextFiltered.some(definition => definition.id === "appliance_installation");
-  const applianceServiceIntent = /\b(?:install|instal|unstall|connect|hook\s*up|set\s*up|commission|repair|replace|disconnect)\b/i.test(analysis.sourceText);
-  const transportOnlyAppliance = applianceDetected && isRouteTransport(analysis) && !applianceServiceIntent;
+  const applianceScope = withoutNegatedApplianceActions(analysis.sourceText);
+  const applianceServiceIntent = /\b(?:install|instal|unstall|connect|hook[-\s]*up|set\s*up|commission|repair|replace|disconnect)\b/i.test(applianceScope);
+  const transportOnlyAppliance = applianceDetected && !applianceServiceIntent
+    && (isRouteTransport(analysis) || applianceScope !== analysis.sourceText && contextFiltered.some(definition => definition.id === "transport_handling"));
   const standalonePlumbing = /faucet|\btap\b|toilet|sink|\bpipe\b|clog|blocked drain|water heater|plumbing repair/i.test(analysis.sourceText);
   const standaloneElectrical = /outlet|socket|switch|breaker|circuit|panel|new wiring|light fixture|ceiling light|\blamp\b|\bbulb\b/i.test(analysis.sourceText);
   const applianceScoped = transportOnlyAppliance ? contextFiltered.filter(definition => definition.id !== "appliance_installation") : contextFiltered;
@@ -511,7 +648,7 @@ export function buildHouseholdWorkModel(analysis: PlannerAnalysis) {
   const domains = detected.length ? detected.map(item => item.id) : ["general_maintenance" as const];
   const primitives = phasesFor(analysis, domains);
   const equipment = resourceIds(domains, analysis).map(id => RESOURCE_CATALOG[id]).filter(Boolean);
-  const questions = questionsForDomains(domains, analysis.sourceText);
+  const questions = questionsForDomains(domains, analysis.sourceText, isRouteTransport(analysis));
   const minimumCrew = Math.max(1, ...primitives.map(item => item.minimumCrew || 1));
   const recommendedCrew = Math.max(minimumCrew, ...primitives.map(item => item.recommendedCrew || 1));
   const qualifications = Array.from(new Set(primitives.map(item => item.qualification || "general_helper")));
@@ -536,6 +673,8 @@ export function buildHouseholdWorkModel(analysis: PlannerAnalysis) {
 }
 
 export function augmentWithHouseholdKnowledge(analysis: PlannerAnalysis): PlannerAnalysis {
+  if (analysis.handlingAndDelivery) return analysis;
+  const sofaIntake = marketplaceSofaIntake(analysis);
   const source = normalizeIntakeForInference(analysis.sourceText).toLowerCase();
   const inferenceAnalysis = { ...analysis, sourceText: source };
   const derivedAnswers = { ...analysis.extractedAnswers };
@@ -550,10 +689,27 @@ export function augmentWithHouseholdKnowledge(analysis: PlannerAnalysis): Planne
   if (/\bbag(?:ged|ging)?\b.{0,25}\bclippings\b|\bclippings\b.{0,25}\bbag(?:ged|ging)?\b/i.test(source)) derivedAnswers.yard_disposal = "Leave bagged onsite";
   analysis = { ...analysis, extractedAnswers: derivedAnswers };
   const model = buildHouseholdWorkModel(analysis);
+  if (model.compound) {
+    const { compound } = model;
+    const tasks = compound.taskDetails.map(task => task.primitive.label);
+    return {
+      ...analysis, compoundTaskPlan: true, localTaskModel: compound.localTaskModel,
+      category: "general", title: tasks.length === 1 ? tasks[0] : "Coordinated household work",
+      summary: tasks.length === 1 ? "Doneeo will coordinate the work through your final review."
+        : `Doneeo identified ${tasks.length} ordered tasks and will coordinate them as one work order.`,
+      tasks, equipment: compound.equipment, executionSteps: model.primitives.map(phase => phase.label), questions: compound.questions,
+      recommendedTeamSize: Math.max(analysis.recommendedTeamSize, model.recommendedCrew),
+      skillRequirements: model.domainDetails.map(domain => `${domain.label} · ${domain.qualification.replaceAll("_", " ")}`),
+      stops: compound.routeNodes.map(node => node.location), routeNodes: compound.routeNodes, items: compound.items,
+      estimate: { ...analysis.estimate, travelMinutes: compound.routeNodes.length ? Math.max(20, analysis.estimate.travelMinutes) : 0,
+        materialsSummary: compound.equipment.map(item => item.name).join(", ") },
+    };
+  }
   const recognizedItems = recognizeHouseholdItems(source);
   const transportDetected = model.domains.includes("transport_handling");
   const routeTransport = transportDetected && isRouteTransport(inferenceAnalysis);
-  const recurring = explicitRecurrence(source);
+  const dishwasherComposite = isCompositeDishwasherRequest(source);
+  const recurrence = readServiceRecurrence(source, derivedAnswers.frequency);
   const compatibleBaseEquipment = analysis.equipment.filter(item => {
     if (!routeTransport && ["vehicle", "straps", "blankets"].includes(item.id)) return false;
     if (model.domains.includes("mounting") && item.id !== "mounting_hardware" && /anchor|fastener|mounting hardware/i.test(`${item.id} ${item.name}`)) return false;
@@ -587,16 +743,18 @@ export function augmentWithHouseholdKnowledge(analysis: PlannerAnalysis): Planne
     if (transportDetected && !routeTransport && (["pickup_address", "service_address", "delivery_address", "item", "pickup_contact_help", "customer_help", "floor", "elevator", "vehicle", "straps"].includes(question.id)
       || /^stop_\d+_(?:floor|elevator|vehicle_access)$/.test(question.id)
       || /pickup|final delivery|delivery address|loading area|vehicle|elevator/.test(concept))) return false;
-    if (routeTransport && recognizedItems.some(item => item.traits.includes("two_person")) && ["handling_destination", "handling_access", "handling_size_weight", "pickup_contact_help", "customer_help"].includes(question.id)) return false;
-    if (!recurring && /frequency|how often|recurr|repeat|same provider each|preferred provider/.test(concept)) return false;
+    if (routeTransport && !question.taskBlockId && recognizedItems.some(item => item.traits.includes("two_person")) && ["handling_destination", "handling_access", "handling_size_weight", "pickup_contact_help", "customer_help"].includes(question.id)) return false;
+    if (!recurrence.recurring && /frequency|how often|recurr|repeat|same provider each|preferred provider/.test(concept)) return false;
     if (!/shel/i.test(analysis.sourceText) && question.id === "fasteners") return false;
     return true;
   });
+  const needsTaskDescription = compatibleBaseQuestions.some(question => question.id === "task_details");
   const questions = [...model.questions, ...compatibleBaseQuestions]
     .filter(question => {
-      const concept = `${question.id} ${question.label}`.toLowerCase();
-      if (suppliedSchedule?.arrivalTime && /when|schedule|date|time|arrival|start/.test(concept)) return false;
-      if (suppliedSchedule?.deadlineTime && /deadline|finish|complete by/.test(concept)) return false;
+      if (needsTaskDescription && ["maintenance_item", "maintenance_condition"].includes(question.id)) return false;
+      const topic = schedulingQuestionTopic(question);
+      if (suppliedSchedule?.arrivalTime && topic === "arrival") return false;
+      if (suppliedSchedule?.deadlineTime && topic === "deadline") return false;
       return true;
     })
     .filter((item, index, all) => all.findIndex(candidate => candidate.id === item.id) === index)
@@ -604,19 +762,22 @@ export function augmentWithHouseholdKnowledge(analysis: PlannerAnalysis): Planne
   const steps = model.primitives.map(item => item.label);
   const category = analysis.category === "moving" && !routeTransport ? "general" : analysis.category;
   const domainTitle = model.domainDetails.length === 1 ? model.domainDetails[0].label : model.domainDetails.map(domain => domain.label).join(" + ");
-  const onsiteBoxCount = numberFor(source, /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|twenty[- ]five)\s+box(?:es)?\b/, 0);
+  const boxClause = internalBoxClause(source);
+  const onsiteBoxCount = numberFor(boxClause || source, countedBoxes, 0);
   const primaryItemName = recognizedItems.find(item => item.id !== "boxes")?.name.toLowerCase();
   const recognizedAppliances = recognizedItems.filter(item => item.family === "major_appliance");
   const routeApplianceName = recognizedAppliances.length === 1 ? recognizedAppliances[0].name.toLowerCase() : undefined;
   const oneRecognizedRouteItem = recognizedItems.filter(item => item.id !== "boxes").length === 1 ? primaryItemName : undefined;
-  const routeNodes = routeTransport ? analysis.routeNodes.map((node, index, nodes) => oneRecognizedRouteItem
+  const routeNodes = routeTransport ? analysis.routeNodes.map((node, index, nodes) => oneRecognizedRouteItem && !dishwasherComposite
     ? { ...node, actions: index === 0 ? [`Pick up ${oneRecognizedRouteItem}`] : index === nodes.length - 1 ? [`Deliver ${oneRecognizedRouteItem}`] : node.actions }
     : node) : [];
   const stops = routeTransport ? routeNodes.map(node => node.location) : [];
   const taskForDomain = (domain: string) => {
     if (domain === "transport_handling") return onsiteBoxCount && !routeTransport
       ? `Carry and place ${onsiteBoxCount} boxes within the property`
-      : primaryItemName ? `Pick up, transport and place the ${primaryItemName}` : "Pick up, transport and place the confirmed items";
+      : !routeTransport
+        ? (primaryItemName ? `Move and position the ${primaryItemName} within the property` : "Move and position the confirmed items within the property")
+        : (primaryItemName ? `Pick up, transport and place the ${primaryItemName}` : "Pick up, transport and place the confirmed items");
     if (domain === "mounting") return /\btv\b|television/i.test(source)
       ? "Wall-mount the television, level it and verify the finished installation"
       : "Mount and verify the requested wall item";
@@ -633,17 +794,32 @@ export function augmentWithHouseholdKnowledge(analysis: PlannerAnalysis): Planne
   };
   const detectedTasks = model.domains.map(taskForDomain)
     .filter((task, index, all) => all.findIndex(candidate => candidate.toLowerCase() === task.toLowerCase()) === index);
-  const boxLocations = internalBoxLocations(source);
+  const boxLocations = internalBoxLocations(source, derivedAnswers.handling_origin);
   const mountLocation = requestedMountLocation(source);
   const externalAppliance = hasExternalAppliancePickup(source) && Boolean(routeApplianceName) && routeNodes.length >= 2;
-  const coordinatedCompositeTasks = externalAppliance ? [
-    `Pick up the ${routeApplianceName} at ${routeNodes[0].location}`,
-    `Transport and deliver the ${routeApplianceName} to ${routeNodes.at(-1)!.location}`,
-    ...(hasApplianceInstallationIntent(source) ? [`Install, connect and test the ${routeApplianceName} in the ${requestedApplianceLocation(source)}`] : []),
-    ...(model.domains.includes("mounting") ? [`Wall-mount the television in the ${mountLocation}, level it and verify the finished installation`] : []),
-    ...(onsiteBoxCount && hasInternalBoxMove(source) ? [`Carry ${onsiteBoxCount} boxes from the ${boxLocations.origin} to the ${boxLocations.destination}`] : []),
+  const pickupNode = routeNodes.find(node => node.actions.some(action => /^pick\s*up\b/i.test(action)));
+  const deliveryNode = [...routeNodes].reverse().find(node => node.actions.some(action => /^deliver\b/i.test(action)));
+  const installationRoom = requestedApplianceLocation(source);
+  const applianceTasks = externalAppliance || dishwasherComposite ? [
+    `Pick up the ${routeApplianceName} at ${pickupNode?.location || "the pickup location"}`,
+    `Transport and deliver the ${routeApplianceName} to ${deliveryNode?.location || "the installation address"}`,
+    ...(hasApplianceInstallationIntent(source) ? [`Install, connect and test the ${routeApplianceName} ${installationRoom ? `in the ${installationRoom}` : "at the installation address"}${dishwasherComposite && derivedAnswers.old_dishwasher === true ? " after disconnecting the existing dishwasher" : ""}`] : []),
   ] : [];
-  const recognizedRouteTasks = routeTransport && oneRecognizedRouteItem && routeNodes.length >= 2 ? [
+  const boxTask = onsiteBoxCount && boxClause ? `Carry ${onsiteBoxCount} boxes from the ${boxLocations.origin} to the ${boxLocations.destination}` : "";
+  const coordinatedCompositeTasks = applianceTasks.length ? [
+    { position: source.indexOf(routeApplianceName === "kitchen range" ? "stove" : routeApplianceName || ""), tasks: applianceTasks },
+    ...model.domains.filter(domain => !["transport_handling", "appliance_installation"].includes(domain))
+      .map(domain => ({
+        position: source.search(DOMAIN_DEFINITIONS.find(definition => definition.id === domain)!.pattern),
+        tasks: [domain === "mounting" ? `Wall-mount the television in the ${mountLocation}, level it and verify the finished installation` : taskForDomain(domain)],
+      })),
+    ...(boxTask ? [{ position: source.indexOf(boxClause) + boxClause.search(countedBoxes), tasks: [boxTask] }] : []),
+  ].sort((left, right) => left.position - right.position).flatMap(group => group.tasks) : [];
+  const recognizedRouteTasks = sofaIntake ? [
+    `Pick up the couch at ${routeNodes[0]?.location ?? "the seller’s address"}`,
+    `Transport and deliver the couch to ${routeNodes[1]?.location ?? "the customer’s apartment"}`,
+    ...model.domains.filter(domain => domain !== "transport_handling").map(taskForDomain),
+  ] : routeTransport && oneRecognizedRouteItem && routeNodes.length >= 2 ? [
     `Pick up the ${oneRecognizedRouteItem} at ${routeNodes[0].location}`,
     `Transport and deliver the ${oneRecognizedRouteItem} to ${routeNodes.at(-1)!.location}`,
   ] : [];
@@ -670,9 +846,11 @@ export function augmentWithHouseholdKnowledge(analysis: PlannerAnalysis): Planne
     .filter(domain => !representedRouteDomains.has(domain))
     .map(taskForDomain)
     .filter(task => !(onsiteBoxCount && /pick up, transport and place/i.test(task)));
-  if (onsiteBoxCount && hasInternalBoxMove(source)) supplementalMultiTasks.push(`Carry ${onsiteBoxCount} boxes from the ${boxLocations.origin} to the ${boxLocations.destination}`);
+  if (boxTask) supplementalMultiTasks.push(boxTask);
   const genericMultiTasks = multiWorkflowRoute ? [...canonicalRouteTasks, ...supplementalMultiTasks] : [];
-  const tasks = genericMultiTasks.length ? genericMultiTasks : coordinatedCompositeTasks.length ? coordinatedCompositeTasks : recognizedRouteTasks.length ? recognizedRouteTasks : routeTasks.length ? routeTasks : detectedTasks.length ? detectedTasks : analysis.tasks;
+  const primaryTasks = genericMultiTasks.length ? genericMultiTasks : coordinatedCompositeTasks.length ? coordinatedCompositeTasks : recognizedRouteTasks.length ? recognizedRouteTasks : routeTasks.length ? routeTasks : detectedTasks.length ? detectedTasks : analysis.tasks;
+  const shelfCarry = routeTransport ? followupShelfCarry(analysis.sourceText) : undefined;
+  const tasks = shelfCarry ? [...primaryTasks, shelfCarry] : primaryTasks;
   const compatibleBaseSkills = analysis.skillRequirements.filter(skill => {
     if (transportDetected && !routeTransport && /route|handoff|driver|vehicle|load securement|product assembly/i.test(skill)) return false;
     if (!model.domains.includes("furniture_assembly") && /furniture|product assembly/i.test(skill)) return false;
@@ -701,8 +879,8 @@ export function augmentWithHouseholdKnowledge(analysis: PlannerAnalysis): Planne
     understoodFacts: [...analysis.understoodFacts, ...catalogKnowledgeFacts(source)]
       .filter((fact, index, all) => all.findIndex(candidate => candidate.toLowerCase() === fact.toLowerCase()) === index)
       .slice(0, 24),
-    recurrence: recurring ? analysis.recurrence : { recurring: false, frequency: "One-time" },
+    recurrence,
     recommendedTeamSize,
-    estimate: { ...analysis.estimate, travelMinutes: routeTransport ? analysis.estimate.travelMinutes : 0, people: recommendedTeamSize, recurringVisits: recurring ? analysis.recurrence.frequency : "One-time", materialsSummary: equipment.map(item => item.name).join(", ") },
+    estimate: { ...analysis.estimate, travelMinutes: routeTransport ? analysis.estimate.travelMinutes : 0, people: recommendedTeamSize, recurringVisits: recurrence.frequency, materialsSummary: equipment.map(item => item.name).join(", ") },
   };
 }

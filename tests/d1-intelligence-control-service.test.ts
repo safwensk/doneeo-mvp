@@ -90,7 +90,15 @@ function analysis(): PlannerAnalysis {
   const intelligence: JobIntelligence = {
     version: "test",
     facts: [],
-    primitives: [],
+    primitives: [{
+      id: "carry_couch",
+      label: "Carry couch upstairs",
+      quantity: 1,
+      unitMinutes: 30,
+      personMinutes: 60,
+      parallelizable: false,
+      dependencies: [],
+    }],
     resources: [],
     workstreams: [{
       id: "task-1",
@@ -98,7 +106,7 @@ function analysis(): PlannerAnalysis {
       title: "Carry couch",
       domain: "transport_handling",
       qualification: "general_helper",
-      phaseIds: [],
+      phaseIds: ["carry_couch"],
       resourceIds: [],
       minimumCrew: 2,
       recommendedCrew: 2,

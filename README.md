@@ -4,6 +4,16 @@ Doneeo is the intelligence layer between a customer's problem and the successful
 
 The full order is the product. Planning does not end at booking.
 
+## Customer application preview
+
+The integrated React + Spring Boot customer application is in [`customer-app/`](customer-app/README.md). It preserves the landing-page visuals and opens the full-page Doneeo conversation after login, followed by the existing planning options, resource approvals and demo progress flow. The TypeScript engine in this repository remains authoritative for planning and work control.
+
+For Windows, configure Java 21 and Maven, then run `customer-app/START_DONEEO_WINDOWS.bat` and open http://localhost:5173/. See the [portable setup guide](customer-app/README.md) and [progress/handoff record](docs/customer-app-progress.md). This is a local preview; dispatch, payments and tracking remain demo-only.
+
+The instructions below continue to apply to the canonical planner itself.
+
+For a multi-day test, [the persistent preview container](deploy/preview/README.md) packages all three services with a shared data volume and an explicit expiry. Hosting activation is separate from publishing source.
+
 ## Requirements
 
 - Node.js `>=22.13.0`
@@ -34,11 +44,11 @@ Secrets live only in `.env.local`, which is git-ignored and never committed.
 
 | Variable | Purpose | Required |
 |---|---|---|
-| `GEMINI_API_KEY` | The drafting model. Without it the deterministic planner handles every request. | Recommended |
-| `GEMINI_MODEL` | Defaults to `gemini-3.6-flash`. | No |
-| `GEMINI_THINKING_LEVEL` | Defaults to `medium`. Lower it if responses hit the token ceiling. | No |
+| `OPENAI_API_KEY` | Enables OpenAI drafting for unresolved planning scope. | No |
+| `OPENAI_MODEL` | Defaults to `gpt-6-luna`. | No |
+| `DONEEO_PLAN_AI` | Set to `off` to run local planning only. | No |
+| `DONEEO_PLAN_AI_VALIDATION` | Set to `on` to opt in to independent reviews of accepted OpenAI drafts. | No |
 | `XAI_API_KEY` | Enables the Grok validator. | No |
-| `OPENAI_API_KEY` | Enables the OpenAI validator. | No |
 | `ANTHROPIC_API_KEY` | Enables the Claude validator. `CLAUDE_MODEL` overrides the default. | No |
 | `GOOGLE_MAPS_API_KEY` | Multi-stop routing and traffic-aware ETAs. The legacy name `GOOglemap_API_KEY` is still honoured. | No |
 
@@ -54,15 +64,9 @@ Every customer request receives one stable `WorkCase` and one stable `JobOrder`.
 
 The planning engine actively implements L01 Intake & Context and L02 Intelligence & Planning. L03–L13 are integrated as guarded control contracts and can be filled in incrementally without changing identity or inventing parallel workflows. Creating an operational work order now links it to the existing WorkCase, JobOrder and Requirement Contract, then records the L03 governance and L04 fulfillment handoff.
 
-Three stages run on every planning request, in this order:
+The local planner drafts every request. When the rules find an unresolved scope, OpenAI can propose a draft within a single call for that scope. Doneeo keeps the local draft if the call fails or the proposed changes fail validation.
 
-**1. Architect — Gemini drafts.** Drafting is deliberately not split across model families. If Gemini is unavailable or fails, the deterministic rule-based planner takes over: a narrower plan, but a predictable one. No other vendor drafts.
-
-**2. Deterministic core — always runs.** The rules gate and job intelligence execute regardless of which architect produced the draft, and regardless of whether any model ran at all. This is where the product's actual guarantees live.
-
-**3. Independent validation — parallel, flag-only.** Grok, OpenAI and Claude review the finished plan against the customer's original words, concurrently and independently. They flag; they never rewrite. If any validator that ran rejects the plan, the audit status is marked `corrected` so a human sees that something needs a second look.
-
-The value is in stage 2. Models are replaceable; the rules, schemas, ontology and accumulated execution data are not.
+The rules gate checks coverage, equipment, staffing and qualifications before a draft can reach customer confirmation. With independent validation enabled, configured Grok and Claude accounts can review an accepted OpenAI draft in parallel and flag material issues for review.
 
 ## Layout
 
