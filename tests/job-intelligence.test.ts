@@ -17,6 +17,59 @@ function questionConcepts(result: ReturnType<typeof plan>) {
   return result.questions.map(question => `${question.id} ${question.label}`.toLowerCase()).join(" | ");
 }
 
+test("confirmed participation reduces paid staffing only for the scoped safe activity", () => {
+  const answers = {
+    customer_help__onsite_handling: true,
+    handling_access: "Clear path on one level, no stairs",
+    handling_size_weight: "20 kg",
+    delivery_item_size: "40 inch, 15 kg",
+    delivery_packaging: true,
+    delivery_pickup_access: "Ground floor, clear level path",
+    delivery_dropoff_access: "Second floor, stairs, no elevator",
+    schedule: "Tomorrow at 10:00 AM",
+  };
+  const request = "Help move couch form one room to another then take tv from enjou to sherbook";
+  const unknown = plan(request, { ...answers, customer_help__onsite_handling: false });
+  const result = plan(request, answers);
+  assert.deepEqual(result.intelligence?.workstreams.map(stream => stream.minimumCrew), [2, 1, 2]);
+  assert.deepEqual(result.intelligence?.workstreams.map(stream => stream.customerContribution?.paidCrew), [1, undefined, undefined]);
+  assert.ok(unknown.intelligence?.workstreams.every(stream => !stream.customerContribution));
+  const unsafe = plan(request, { ...answers, handling_access: "There are stairs and a tight turn." });
+  assert.ok(unsafe.intelligence?.workstreams.every(stream => !stream.customerContribution));
+});
+
+test("volunteered sorting applies to the organization task and preserves qualified electrical work", () => {
+  const result = plan("Help me to organize my garage, then install the hardwired light fixture. I can help with sorting.", {
+    schedule: "Tomorrow at 10:00 AM",
+    service_address: "200 Rue Exemple, Montréal",
+    organization_size: "Small single garage, lightly filled",
+    organization_heavy_items: "None",
+    sorting_decisions: "I will decide during the job",
+    disposal_scope: "Organize only",
+    fixture_parts: "Replacement fixture available",
+    work_height: "8 feet",
+  });
+  const [organization, electrical] = result.intelligence?.workstreams ?? [];
+  assert.equal(organization?.domain, "organization");
+  assert.equal(organization?.customerContribution?.paidCrew, 1);
+  assert.equal(electrical?.qualification, "licensed_professional");
+  assert.equal(electrical?.customerContribution, undefined);
+  assert.ok(!result.intelligence?.unresolved.some(detail => detail.includes("missing this requested work")));
+});
+
+test("a plan cannot become ready when its streams omit a second explicit task", () => {
+  const incomplete = plan("Clean a small bathroom at 200 Rue Exemple, Montréal tomorrow at 10 AM");
+  const result = buildJobIntelligence({
+    ...incomplete,
+    sourceText: "Clean a small bathroom at 200 Rue Exemple, Montréal tomorrow at 10 AM, then mount a 50-inch TV.",
+    questions: [],
+    rulesGate: incomplete.rulesGate && { ...incomplete.rulesGate, status: "cleared" },
+  });
+  assert.equal(result.intelligence?.estimate.ready, false);
+  assert.equal(result.rulesGate?.status, "blocked");
+  assert.ok(result.rulesGate?.issues.some(issue => issue.code === "scope.unplanned_outcome" && issue.detail.includes("mount a 50-inch TV")));
+});
+
 test("household item aliases prefer the specific item without losing separate mentions", () => {
   assert.deepEqual(recognizeHouseholdItems("Move a dish washer").map(item => item.id), ["dishwasher"]);
   assert.deepEqual(recognizeHouseholdItems("Move a pool table").map(item => item.id), ["pool_table"]);
@@ -486,6 +539,10 @@ test("garage organization does not invent a transport route", () => {
 
   assert.ok(result.intelligence?.domains?.some(domain => domain.id === "organization"));
   assert.ok(!result.intelligence?.domains?.some(domain => domain.id === "transport_handling"));
+  const [workstream] = result.intelligence?.workstreams ?? [];
+  assert.equal(workstream?.domain, "organization");
+  assert.ok(workstream?.phaseIds.includes("organization_sort"));
+  assert.ok(workstream?.phaseIds.includes("organization_store"));
   assert.ok(!result.intelligence?.resources.some(resource => resource.id === "vehicle"));
   assert.ok((result.intelligence?.estimate.executionMinutes || 0) >= 180);
 });

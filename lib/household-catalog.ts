@@ -123,7 +123,15 @@ function aliasPattern(alias: string) {
   return new RegExp(`\\b${escaped}s?\\b`, "i");
 }
 
+// A tool name or a destination is not a request to service that appliance or
+// move the building. Other mentions of the same item remain available.
+export function householdItemScope(text: string) {
+  return text.replace(/\b(?:pressure|power)[- ]washers?\b|\blaveuses? [àa] pression\b/gi, "jet tool")
+    .replace(/\b(?:from|to|into|inside|in) (?:the |my |our |a )?(?:garden |storage )?shed\b/gi, "at the outbuilding");
+}
+
 export function recognizeHouseholdItems(text: string) {
+  text = householdItemScope(text);
   const matches = HOUSEHOLD_ITEM_CATALOG.flatMap((item, catalogOrder) => {
     const aliases = item.aliases.flatMap(alias => {
       const match = aliasPattern(alias).exec(text);

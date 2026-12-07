@@ -1,4 +1,7 @@
-import { extractScheduleWindow, intakeCleaningDepth, normalizeIntakeForInference, type PlannerAnalysis, type PlannerQuestion } from "./planner";
+import { customerParticipationFromText, extractScheduleWindow, intakeCleaningDepth, marketplaceSofaIntake, normalizeCustomerParticipationAnswer, normalizeIntakeForInference, type PlannerAnalysis, type PlannerQuestion } from "./planner";
+import { isTaskHelpAnswer } from "./task-participation";
+import { tasksNeedingExecutionDetail, verifyPlanCoverage } from "./plan-scope";
+import { unrepresentedStaffing } from "./staffing-requirements";
 
 // A provider outage must not replace an established WorkCase with a new,
 // less-informed interpretation of the original request.
@@ -54,19 +57,20 @@ function asksAnotherQuestion(label: string) {
 
 function questionLabelKey(question: QuestionRef) {
   const stop = question.id.match(/^(?:stop_\d+|pickup|delivery)_/i);
-  return (stop?.[0] || "") + words(question.label);
+  return (stop?.[0] || question.taskBlockId || "") + words(question.label);
 }
 
 function topic(question: QuestionRef, analysis: Pick<PlannerAnalysis, "category" | "routeNodes">): string | undefined {
   const id = question.id.toLowerCase();
   const label = words(question.label);
+  const known = aliases[id] || id;
+  if (isTaskHelpAnswer(id) && id !== "customer_help") return id;
+  if (known === "customer_help") return known;
   if (/^(?:stop_\d+_|pickup_|delivery_)/.test(id) || /\b(?:stop \d+|at pickup|at delivery|at the destination|at the pickup)\b/.test(label)) return undefined;
   if (scopedDetail(label)) return undefined;
   if (asksAnotherQuestion(label)) return undefined;
-  const known = aliases[id] || id;
   if (["schedule", "deadline"].includes(known)) return known;
-  if (!/\b(?:load|unload|deliver|carry down|carry up)\b/.test(label)
-    && (known === "customer_help" || /\b(?:can|could|will) (?:you|the customer) (?:safely )?(?:help|assist)\b/.test(label))) return "customer_help";
+  if (/\b(?:can|could|will) (?:you|the customer) (?:safely )?(?:take part|participate|(?:help|assist) (?:carry|with (?:carrying|lifting|the work)))\b/.test(label)) return "customer_help";
   if (analysis.category !== "cleaning") return undefined;
   if (/\b(?:standard|regular|routine)\b.*\bdeep\b|\bdeep\b.*\b(?:standard|regular|routine)\b|^cleaning (?:depth|type)\b/.test(label)) return "cleaning_depth";
   if (!/\b(?:behave|secure|crate|allerg\w*|friendly|kind|type|number|how many)\b/.test(label)
@@ -116,7 +120,8 @@ function requestFacts(analysis: PlannerAnalysis, includeTiming = true): Record<s
   const timing = includeTiming ? extractScheduleWindow(text) : null;
   if (timing?.arrivalTime) facts.schedule = timing.arrivalLabel;
   if (timing?.deadlineTime) facts.deadline = timing.deadlineLabel || timing.deadlineTime;
-  if (/\b(?:i|we)\s+(?:can(?:not|'t)|won't|will not|am unable to|are unable to)\s+(?:safely\s+)?(?:help|lift|carry|assist)\b/i.test(text)) facts.customer_help = false;
+  const participation = customerParticipationFromText(text);
+  if (includeTiming && participation !== undefined) facts.customer_help = participation;
   if (analysis.category !== "cleaning") return facts;
 
   if (/\b(?:no pets|(?:don't|do not) have (?:any )?pets|pets? (?:will not|won't) be (?:home|present|on site|there))\b/i.test(text)) facts.pets = false;
@@ -151,6 +156,9 @@ export function retainKnownIntakeFacts(analysis: PlannerAnalysis, answers: Recor
   const replyFacts = requestFacts({ ...analysis, sourceText: replies.join("\n") }, false);
   const explicit = { ...facts, ...replyFacts, ...answers };
   const known = { ...analysis.extractedAnswers, ...explicit };
+  const participation = normalizeCustomerParticipationAnswer(known.customer_help);
+  if (participation === undefined) delete known.customer_help;
+  else known.customer_help = participation;
   const prompts = new Set(history.map(questionLabelKey));
   const confirmedFacts: string[] = [];
   for (const question of history) {
@@ -158,7 +166,10 @@ export function retainKnownIntakeFacts(analysis: PlannerAnalysis, answers: Recor
     if (!supplied(answer)) continue;
     confirmedFacts.push(`${question.label}: ${typeof answer === "boolean" ? (answer ? "Yes" : "No") : answer}`);
     const key = topic(question, analysis);
-    if (key) explicit[key] = known[key] = answer;
+    if (key === "customer_help") {
+      const choice = normalizeCustomerParticipationAnswer(answers.customer_help ?? answer);
+      if (choice !== undefined) explicit[key] = known[key] = choice;
+    } else if (key) explicit[key] = known[key] = answer;
   }
 
   // A saved or model-extracted "surface_notes" value may contain only one
@@ -216,8 +227,28 @@ export function retainKnownIntakeFacts(analysis: PlannerAnalysis, answers: Recor
     extractedAnswers: known,
     answeredQuestions: history,
     understoodFacts: [...new Set([...analysis.understoodFacts, ...confirmedFacts])].slice(0, 24),
-    customerCanHelp: typeof known.customer_help === "boolean" ? known.customer_help : analysis.customerCanHelp,
+    customerCanHelp: typeof known.customer_help === "boolean" ? known.customer_help : null,
   };
+}
+
+const customerParticipationQuestion: PlannerQuestion = {
+  id: "customer_help",
+  label: "Can you take part in the work, or should Doneeo handle the whole job?",
+  help: "Choose yes if you can be there for the agreed task window. Doneeo will still provide the required crew, qualifications and equipment.",
+  type: "boolean",
+  required: true,
+};
+
+export function withCustomerParticipationQuestion(analysis: PlannerAnalysis): PlannerAnalysis {
+  if (analysis.handlingAndDelivery) return analysis;
+  const source = normalizeIntakeForInference(analysis.sourceText);
+  const asksForExtraHands = /\b(?:extra|second|another|spare) (?:set of |pair of )?hands?\b/i.test(source);
+  const asksForHelp = /\b(?:help|assist)\s+(?:me|us|with|to|lifting|carrying|moving|loading|unloading|assembl(?:y|ing)|sorting|organi[sz]ing)\b|\b(?:helper|assistant)\s+(?:to|for)\b/i.test(source);
+  const questions = analysis.questions.filter(question => topic(question, analysis) !== "customer_help");
+  if (analysis.customerCanHelp === null && (asksForExtraHands || (asksForHelp && analysis.recommendedTeamSize >= 2))) {
+    questions.push(customerParticipationQuestion);
+  }
+  return { ...analysis, questions };
 }
 
 function isRoutineReply(value: Answer) {
@@ -240,21 +271,29 @@ export function canContinueIntake(analysis: PlannerAnalysis, previous: PlannerAn
 }
 
 export function isReadyForPlanReview(analysis: PlannerAnalysis) {
-  return analysis.rulesGate?.status === "cleared" && analysis.intelligence?.estimate.ready === true
-    && analysis.intelligence.unresolved.length === 0;
+  const model = analysis.intelligence;
+  const sofaIntake = marketplaceSofaIntake(analysis);
+  if (sofaIntake && (sofaIntake.questions.length > 0 || sofaIntake.routeNodes.length !== 2
+    || analysis.routeNodes.length !== 2 || (model?.manpower.minimum ?? 0) < 2)) return false;
+  return analysis.rulesGate?.status === "cleared" && model?.estimate.ready === true
+    && model.unresolved.length === 0 && !analysis.questions.some(question => question.required !== false)
+    && tasksNeedingExecutionDetail(analysis).length === 0
+    && verifyPlanCoverage(analysis, model.workstreams, model.primitives).length === 0
+    && unrepresentedStaffing(analysis).length === 0;
 }
 
 // These facts are applied by the deterministic planner to an existing draft.
 // An open-ended scope or safety answer still needs the architect.
 const deterministicReviewAnswers = new Set([
   "schedule", "arrival_window", "home_access", "cleaning_depth", "pets",
-  "handling_access", "handling_size_weight", "handling_contents",
+  "handling_access", "handling_size_weight", "handling_contents", "customer_help",
   "retailer_pickup_status", "retailer_release_details", "dishwasher_parts", "dishwasher_access_fit",
   "pickup_address", "service_address", "delivery_address",
+  "onsite_address", "delivery_item_size", "delivery_item_weight", "delivery_screen_size", "delivery_packaging", "delivery_pickup_access", "delivery_dropoff_access",
 ]);
 
 export function canReviewSavedPlan(analysis: PlannerAnalysis, previous: PlannerAnalysis | null, changes: Record<string, Answer>) {
   return isReadyForPlanReview(analysis) && analysis.rulesGate?.riskLevel !== "high"
     && routineReplies(previous, changes)
-    && Object.keys(changes).every(id => deterministicReviewAnswers.has(id) || /^stop_\d+_(?:floor|elevator|vehicle_access)$/.test(id));
+    && Object.keys(changes).every(id => deterministicReviewAnswers.has(id) || isTaskHelpAnswer(id) || /^stop_\d+_(?:floor|elevator|vehicle_access)$/.test(id));
 }

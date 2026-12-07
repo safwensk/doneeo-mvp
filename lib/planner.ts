@@ -1,3 +1,8 @@
+import { customerParticipationFromText } from "./customer-participation";
+import { enrichHandlingAndDelivery, type HandlingAndDelivery } from "./handling-delivery";
+import { readRecurringVisitWindow, readServiceRecurrence, type ServiceRecurrence } from "./recurrence";
+export { customerParticipationFromText, normalizeCustomerParticipationAnswer } from "./customer-participation";
+
 export type JobCategory = "moving" | "installation" | "cleaning" | "elder_support" | "general";
 
 export type PlannerQuestion = {
@@ -17,6 +22,12 @@ export type CustomerTaskBlock = {
   workstreamIds: string[];
 };
 
+export type CustomerTaskContribution = {
+  description: string;
+  paidCrew: number;
+  paidMinutesSaved: number;
+};
+
 export type RulesGateDomain = "request" | "scope" | "locations" | "people" | "equipment" | "safety" | "schedule" | "routing" | "commercial" | "execution";
 
 export type RulesGateIssue = {
@@ -33,6 +44,9 @@ export type RulesGateResult = {
   status: "blocked" | "needs_information" | "cleared";
   riskLevel: "standard" | "elevated" | "high";
   providerClass: "general_helper" | "skilled_executor" | "licensed_professional" | "regulated_care_provider" | "specialist_only";
+  requestedPaidCrew?: number;
+  requestedTotalCrew?: number;
+  requestedTrades?: string[];
   summary: string;
   issues: RulesGateIssue[];
   safeguards: string[];
@@ -49,6 +63,12 @@ export type PlannerAnalysis = {
   extractedAnswers: Record<string, string | boolean>;
   tasks: string[];
   taskBlocks?: CustomerTaskBlock[];
+  compoundTaskPlan?: true;
+  localTaskModel?: string;
+  aiAssisted?: true;
+  /** Exact customer clauses accepted by a local operation builder. Rechecked on every revision. */
+  verifiedTaskClauses?: string[];
+  handlingAndDelivery?: HandlingAndDelivery;
   planEdits?: Array<{ stepId: string; title: string; revision: string }>;
   planConfirmed?: boolean;
   stops: string[];
@@ -58,7 +78,7 @@ export type PlannerAnalysis = {
   items: string[];
   customerCanHelp: boolean | null;
   equipment: EquipmentRequirement[];
-  recurrence: { recurring: boolean; frequency: string };
+  recurrence: ServiceRecurrence;
   recommendedTeamSize: number;
   skillRequirements: string[];
   executionSteps: string[];
@@ -87,6 +107,7 @@ export type TaskPrimitive = {
   parallelizable: boolean;
   dependencies: string[];
   domain?: string;
+  stage?: "preparation" | "verification";
   lowMinutes?: number;
   highMinutes?: number;
   minimumCrew?: number;
@@ -119,6 +140,7 @@ export type JobIntelligence = {
     title: string;
     domain: string;
     qualification: string;
+    requiredTrades?: string[];
     phaseIds: string[];
     resourceIds: string[];
     minimumCrew: number;
@@ -130,6 +152,7 @@ export type JobIntelligence = {
     serviceGroup: "transport" | "in_home" | "shared";
     assignedRole: string;
     handoffRequired: boolean;
+    customerContribution?: CustomerTaskContribution;
   }>;
   fulfillment: {
     mode: "single_team" | "coordinated_specialists";
@@ -217,7 +240,24 @@ export type EquipmentRequirement = {
 const clockPattern = String.raw`(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)`;
 
 export function normalizeIntakeForInference(sourceText: string) {
-  return sourceText
+  const applianceText = /\b(?:lave[ -]vaisselle|dish\s*washer)\b/i.test(sourceText) ? sourceText
+    // Translate task expressions for inference only. Keep the original request
+    // and the customer’s place names in the persisted plan.
+    .replace(/\b(?:aller\s+)?(?:ramasser|r[ée]cup[ée]rer|chercher|pick\s*up)\s+(?:(?:le|un|mon)\s+)?(?:lave[ -]vaisselle|dish\s*washer)\s+(?:chez|du|au|de|à)\s+/gi, "pick up the dishwasher from ")
+    .replace(/\blave[ -]vaisselle\b/gi, "dishwasher")
+    .replace(/\b(Costco|IKEA|Walmart|Rona)\s+à\s+([\p{L}][\p{L}-]*)/giu, "$1 $2")
+    .replace(/(?:\bet\s+)?\bl['’](?:apporter|amener|emmener|emm[eè]ne|livrer)\s+(?:dans|à|en)\s+(?:(?:mon|notre|l[ea])\s+)?(?:appart(?:ement)?|condo)\b/gi, "and bring it to my apartment")
+    .replace(/\bd[ée]brancher\s+l['’]ancien(?:\s+dishwasher)?\b/gi, "disconnect the existing dishwasher")
+    .replace(/\binstaller\s+(?:(?:et|pis)\s+)?tester\s+le\s+nouveau(?:\s+dishwasher)?\b/gi, "install and test the new dishwasher")
+    : sourceText;
+  return applianceText
+    .replace(/\b(?:au|sur le)\s+([2-9])(?:e|è|ieme|ième)(?:\s+[ée]tage)?\b/gi, (_phrase, floor) => "on the " + floor + (floor === "2" ? "nd" : floor === "3" ? "rd" : "th") + " floor")
+    .replace(/\b(?:au\s+rez[ -]de[ -]chauss[ée]e|au\s+rez[ -]chauss[ée]e)\b/gi, "on the ground floor")
+    .replace(/\bsans\s+ascenseur\b/gi, "without elevator")
+    .replace(/\bavec\s+(?:un\s+)?ascenseur\b/gi, "with elevator")
+    .replace(/\b(?:descendre|monter|d[ée]placer|transporter|porter)\s+(?:(?:mes|les|nos)\s+)?(\d+\s+)(?:bo[îi]tes|cartons)\s+(?:au|dans le|jusqu['’]au)\s+garage\s+(?:du|au)\s+sous[ -]sol\b/gi, "carry $1boxes to the basement garage")
+    .replace(/\b(?:apr[eè]s\s+(?:ça|cela)|apr[eè]s(?=\s*,)|ensuite|puis)\b,?/gi, "then")
+    .replace(/\bje\s+(?:ne\s+)?peux\s+pas\s+(?:porter|soulever|aider)\b/gi, "I cannot lift")
     .replace(/\b(?:coscto|costico|costo)\b/gi, "costco")
     .replace(/\bform(?=\s+(?:costco|ikea|walmart|home depot|rona|the (?:store|warehouse|retailer))\b)/gi, "from")
     .replace(/\bstive\b/gi, "stove")
@@ -226,6 +266,9 @@ export function normalizeIntakeForInference(sourceText: string) {
     .replace(/\bdishwacher\b/gi, "dishwasher")
     .replace(/\b(?:frige|refridgerator|refrigerater)\b/gi, "refrigerator")
     .replace(/\b(?:appartement|apartement|appartment|appratment)\b/gi, "apartment")
+    .replace(/\bmarket\s+place\b/gi, "Marketplace")
+    .replace(/\bbaught\b/gi, "bought")
+    .replace(/(\b(?:pick\s*up|collect)\s+(?:(?:the|my|a)\s+)?)coach(?=\s+(?:(?:(?:i|we)\s+)?bought\s+)?(?:from|on|at)\s+(?:(?:facebook|the)\s+)?(?:marketplace|seller)\b)/gi, "$1couch")
     .replace(/\b(?:bassment|baisment)\b/gi, "basement")
     .replace(/\b(?:kistchen|kitcehn|kithcen|kichen)\b/gi, "kitchen")
     .replace(/\b(?:bathrom|bathoom|batroom)(s?)\b/gi, "bathroom$1")
@@ -268,12 +311,13 @@ function titleCaseDate(value: string) {
 
 export function extractScheduleWindow(sourceText: string): ScheduleWindow | null {
   sourceText = normalizeIntakeForInference(sourceText);
+  const visitWindow = readRecurringVisitWindow(sourceText);
   const dateMatch = sourceText.match(/\b(today|tomorrow|next\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b/i);
-  const dateLabel = titleCaseDate(dateMatch?.[1] || "Requested date");
+  const dateLabel = titleCaseDate(dateMatch?.[1] || visitWindow?.day || "Requested date");
   const deadlineRegex = new RegExp(String.raw`\b(?:finish|complete|completed|done|end)[^.;\n]{0,35}?\b(?:before|by)\s+${clockPattern}`, "i");
   const looseDeadlineRegex = new RegExp(String.raw`\b(?:before|no later than)\s+${clockPattern}`, "i");
   const deadlineMatch = sourceText.match(deadlineRegex) || sourceText.match(looseDeadlineRegex);
-  const deadlineTime = deadlineMatch ? normalizeClock(deadlineMatch[1], deadlineMatch[2], deadlineMatch[3]) : undefined;
+  const deadlineTime = deadlineMatch ? normalizeClock(deadlineMatch[1], deadlineMatch[2], deadlineMatch[3]) : visitWindow?.deadlineTime;
 
   const explicitArrivalRegex = new RegExp(String.raw`\b(?:arrive|arrival|start|starting|begin|be there|show up)\s+(?:at|by)\s+${clockPattern}`, "i");
   const datedArrivalRegex = new RegExp(String.raw`\b(?:today|tomorrow|next\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b[^.;\n]{0,30}?\bat\s+${clockPattern}`, "i");
@@ -299,7 +343,7 @@ export function extractScheduleWindow(sourceText: string): ScheduleWindow | null
       ? normalizeClock(looseStartMatch[1], looseStartMatch[2], "AM")
       : datedLooseStartMatch
         ? normalizeClock(datedLooseStartMatch[1], datedLooseStartMatch[2], "AM")
-      : "";
+        : visitWindow?.arrivalTime ?? "";
   if (!arrivalTime && !deadlineTime) return null;
   return {
     dateLabel,
@@ -314,6 +358,7 @@ function cleanRouteText(value: string) {
   return value
     .split(/\b(?:I|we|the customer)\s+(?:cannot|can't|can not|won't|will not|am unable|are unable)\b|\b(?:finish|complete|completed|done|deadline)\b/i)[0]
     .split(/[.!?]\s+(?=(?:The|There|This|It|Both|All|Each|I|We|Pick|Collect|Deliver|Bring|Carry|Move|Install|Mount|Remove)\b)/i)[0]
+    .split(/\b(?:then|after (?:that|this|delivery)|next)\s*,?\s+(?=(?:move|carry|lift|shift|relocate|reposition)\b)/i)[0]
     .split(/\b(?:both|all|each)\s+(?:tables?|items?|pieces?|objects?)\s+(?:are|is|weigh|have)\b/i)[0]
     .split(/\s+(?:and\s+)?(?:then\s+)?(?:install|instal|connect|hook\s*up|set\s*up|commission)\b/i)[0]
     .replace(/\s+(?:on\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)(?:\s+at\s+\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)?)?(?:\s+and)?$/i, "")
@@ -349,7 +394,7 @@ function addRouteNode(nodes: RouteNode[], location: string, action: string) {
 }
 
 function installsCarriedItem(clause: string) {
-  return /\b(?:install|instal|connect|hook\s*up|set\s*up|commission)(?:\s+and\s+test)?\s+(?:it|them|this|that|the\s+(?:item|unit|appliance))\b/i.test(clause);
+  return /\b(?:install|instal|connect|hook[-\s]*up|set\s*up|commission)(?:\s+and\s+test)?\s+(?:it|them|this|that|the\s+(?:item|unit|appliance))\b/i.test(withoutNegatedApplianceActions(clause));
 }
 
 export function deriveRouteNodes(sourceText: string): RouteNode[] {
@@ -465,7 +510,6 @@ const questionSets: Record<JobCategory, PlannerQuestion[]> = {
     { id: "item", label: "What is being moved?", help: "Include approximate size or weight if known.", type: "text", required: true },
     { id: "floor", label: "Delivery access", type: "choice", options: ["Ground floor", "2nd floor", "3rd floor", "4th+ floor"], required: true },
     { id: "elevator", label: "Is there a usable elevator?", type: "boolean" },
-    { id: "customer_help", label: "Can you safely help carry?", type: "boolean" },
     { id: "straps", label: "Do you already have moving straps?", type: "boolean" },
     commonTiming,
   ],
@@ -518,7 +562,7 @@ function stopAccessQuestions(stops: string[]): PlannerQuestion[] {
       required: true,
     }];
     return [
-      { id: `stop_${number}_floor`, label: `${role} · What floor is the item on?`, help: `${stop} — include basement or ground floor.`, type: "choice" as const, options: ["Ground floor", "2nd floor", "3rd floor", "4th+ floor"], required: true },
+      { id: `stop_${number}_floor`, label: `${role} · What floor is the item on?`, help: `${stop} — include basement or ground floor.`, type: "choice" as const, options: ["Basement", "Ground floor", "2nd floor", "3rd floor", "4th+ floor"], required: true },
       { id: `stop_${number}_elevator`, label: `${role} · Is there a usable elevator?`, help: "This changes handling time and team size for this location only.", type: "boolean" as const, required: true },
       { id: `stop_${number}_vehicle_access`, label: `${role} · Can the vehicle stop close to the entrance?`, help: "Consider loading zones, parking restrictions, gates and long walking distances.", type: "choice" as const, options: ["Yes — close access", "Limited access", "No — remote parking"], required: true },
     ];
@@ -560,7 +604,8 @@ function contextMakesElevatorIrrelevant(context: string) {
 export function deriveStopAccessNote(sourceText: string, stops: string[], index: number) {
   const context = `${stopContext(sourceText, stops, index)} ${stops[index] || ""}`;
   const details: string[] = [];
-  const floor = context.match(/\bground[ -]?floor\b|\bstreet[ -]?level\b|\b(?:floor|level)\s*(?:#\s*)?\d+\b|\b\d+(?:st|nd|rd|th)?\s*(?:floor|level)\b/i)?.[0];
+  const floor = /\bbasement\b/i.test(stops[index] || "") ? "Basement"
+    : context.match(/\bground[ -]?floor\b|\bstreet[ -]?level\b|\b(?:floor|level)\s*(?:#\s*)?\d+\b|\b\d+(?:st|nd|rd|th)?\s*(?:floor|level)\b/i)?.[0];
   const stairs = context.match(/\b(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+flights?\s+of\s+stairs?\b/i)?.[0];
   const elevator = context.match(/\b(?:no|without)\s+(?:usable\s+)?elevator\b|\b(?:has|with|there is|usable)\s+(?:an?\s+)?elevator\b/i)?.[0];
   if (floor) details.push(floor);
@@ -574,7 +619,7 @@ function contextualQuestions(category: JobCategory, text: string, recurring: boo
   if (category === "elder_support") {
     return [
       { id: "service_address", label: "What is your father’s service address?", help: "Used to match a nearby provider and estimate travel.", type: "text", required: true },
-      ...(!/(monday|tuesday|wednesday|thursday|friday|saturday|sunday|morning|afternoon|evening|\d{1,2}\s*(?:am|pm))/i.test(text) ? [{ id: "preferred_visits", label: recurring ? "Which two days and time windows work best?" : "What day and time works best?", help: "For example: Tuesday and Friday, 10 a.m.–1 p.m.", type: "text" as const, required: true }] : []),
+      ...(!/(monday|tuesday|wednesday|thursday|friday|saturday|sunday|morning|afternoon|evening|\d{1,2}\s*(?:am|pm))/i.test(text) ? [{ id: "preferred_visits", label: recurring ? "Which days and visit windows work best?" : "What day and time works best?", type: "text" as const, required: true }] : []),
       { id: "grocery_method", label: "How should groceries be ordered and paid for?", type: "choice", options: ["Provider shops from my list", "Order prepared for pickup", "Decide with my father"], required: true },
       { id: "visit_update", label: "What should the visit update include?", type: "choice", options: ["Completion note", "Note and photos", "Phone call after each visit"], required: true },
       { id: "home_access", label: "How will the provider enter or meet your father?", help: "Doorbell, concierge, key arrangement, or your father answers.", type: "text", required: true },
@@ -588,7 +633,6 @@ function contextualQuestions(category: JobCategory, text: string, recurring: boo
     { id: "item", label: "What is being moved?", help: "Include approximate dimensions or weight if known.", type: "text", required: true },
     ...stopAccessQuestions(stops),
     { id: "pickup_contact_help", label: "Can the pickup contact safely help load?", help: "This is separate from whether the customer can help at delivery.", type: "boolean", required: true },
-    { id: "customer_help", label: "Can you safely help carry at final delivery?", type: "boolean", required: true },
     commonTiming,
   ];
   if (category === "installation") return [
@@ -651,11 +695,69 @@ function providedStreetAddresses(sourceText: string) {
   return extractStreetAddresses(sourceText);
 }
 
+export const sofaStopAddressIds = ["stop_1_address", "stop_2_address"] as const;
+
+export function confirmedSofaStopAddress(value: unknown) {
+  return typeof value === "string" && extractStreetAddresses(value.trim()).length > 0 ? value.trim() : undefined;
+}
+
+export function marketplaceSofaIntake(analysis: Pick<PlannerAnalysis, "sourceText" | "extractedAnswers">) {
+  const source = normalizeIntakeForInference(analysis.sourceText);
+  const deliveryVerb = /\b(?:bring|deliver|drop\s*off|take|carry)\b[^.;\n]{0,100}\bto\b/i;
+  const delivery = deliveryVerb.exec(source);
+  if (!delivery) return;
+  const pickupText = source.slice(0, delivery.index);
+  if (!/\b(?:pick\s*up|collect)\b[^.;\n]{0,110}\b(?:sofa|couch|sectional|loveseat)\b/i.test(pickupText)
+    || !/\b(?:marketplace|seller)\b/i.test(pickupText)) return;
+  const deliveryText = source.slice(delivery.index);
+  const parsedStops = deriveRouteNodes(pickupText + deliveryText.replace(/^(?:carry|take)\b/i, "bring"));
+  if (parsedStops.length > 2 || parsedStops.reduce((count, node) => count + node.actions.filter(action => /^pick\s*up\b/i.test(action)).length, 0) > 1) return;
+
+  const answers = analysis.extractedAnswers;
+  const parsedPickup = parsedStops.find(node => node.actions.some(action => /^pick\s*up\b/i.test(action)));
+  const parsedDelivery = parsedStops.find(node => node.actions.some(action => /^deliver\b/i.test(action)));
+  const pickup = confirmedSofaStopAddress(answers.stop_1_address ?? answers.pickup_address)
+    ?? confirmedSofaStopAddress(parsedPickup?.location);
+  const dropoff = confirmedSofaStopAddress(answers.stop_2_address ?? answers.delivery_address ?? answers.service_address)
+    ?? confirmedSofaStopAddress(parsedDelivery?.location);
+  const addressKey = (address: string) => extractStreetAddresses(address)[0].toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  const sameAddress = Boolean(pickup && dropoff && addressKey(pickup) === addressKey(dropoff));
+  const routeNodes: RouteNode[] = pickup && dropoff && !sameAddress ? [
+    { location: pickup, actions: ["Pick up the couch"] },
+    { location: dropoff, actions: ["Deliver the couch"] },
+  ] : [];
+  const questions: PlannerQuestion[] = [];
+  const ask = (id: string, label: string, help: string, deliveryStop = false) => {
+    questions.push({ id, label, help, required: true, type: "text",
+      taskBlockId: `task_${deliveryStop ? 2 : 1}_transport_handling` });
+  };
+  const answered = (id: string) => typeof answers[id] === "string" && String(answers[id]).trim().length > 2
+    && !/^(?:unknown|not sure|i don['’]?t know|n\/?a|none)$/i.test(String(answers[id]).trim());
+  if (!pickup) ask("stop_1_address", "Pickup · What is the seller’s exact pickup address?", "Enter the street number, street name, city, and unit if applicable.");
+  if (!dropoff || sameAddress) ask("stop_2_address", "Delivery · What is your exact delivery address?", "Enter the street number, street name, city, and your apartment or unit. Pickup and delivery are separate stops.", true);
+  const dimensionsAndWeight = /\b\d+(?:\.\d+)?\s*(?:kg|lb|lbs|pounds?)\b/i.test(pickupText)
+    && /\b\d+(?:\.\d+)?\s*(?:x|×)\s*\d+/i.test(pickupText);
+  if (!answered("sofa_details") && !dimensionsAndWeight) ask("sofa_details", "How large and heavy is the couch?", "Give its approximate length, depth, height and weight if known. Mention removable legs or sections that come apart.");
+  if (!answered("pickup_contact")) ask("pickup_contact", "Pickup · Who will hand over the couch, and how should the crew coordinate with them?", "Give the seller’s name and agreed contact method, or say if you will coordinate. Include the agreed pickup window and whether the couch is ready.");
+  const pathDetails = (text: string) => /\b(?:stairs?|elevator|ground floor|no steps)\b/i.test(text)
+    && /\b(?:doorway|turns?|hallway|clear path|narrow)\b/i.test(text)
+    && /\b(?:parking|driveway|loading|curb)\b/i.test(text);
+  if (!answered("stop_1_access") && !pathDetails(pickupText)) ask("stop_1_access", "Pickup · What is the path from the couch to the vehicle?", "Include the floor, stairs or elevator, narrow doors or turns, and where a moving vehicle can park.");
+  if (!answered("stop_2_access") && !pathDetails(deliveryText)) ask("stop_2_access", "Delivery · What is the path from the vehicle to the couch’s final room?", "Include your floor, stairs or elevator, narrow doors or turns, parking, and where the couch should go.", true);
+  return { questions, routeNodes, sameAddress };
+}
+
+export function withoutNegatedApplianceActions(source: string) {
+  return source.replace(
+    /\b(?:no|without|do\s+not|don['’]t|does\s+not\s+need|doesn['’]t\s+need|skip|sans|pas de)\s+(?:(?:any|an?|the|new)\s+)*(?:install(?:ation|ing)?|hook(?:\s+(?:it|them))?[-\s]*ups?|connect(?:ion|ions|ing)?|disconnect(?:ion|ing)?|set[-\s]*up|commission(?:ing)?|replace(?:ment)?|repair)\b/gi,
+    " ",
+  );
+}
+
 export function isCompositeDishwasherRequest(sourceText: string) {
   const text = normalizeIntakeForInference(sourceText).toLowerCase();
   const dishwasher = /\bdish\s*washer\b/.test(text);
-  const installation = /\b(?:install|connect|hook\s*up|fit)\b/.test(text)
-    && !/\b(?:no installation|(?:do not|don't) install)\b/.test(text);
+  const installation = /\b(?:install|connect|hook[-\s]*up|fit)\b/.test(withoutNegatedApplianceActions(text));
   const transport = /\b(?:pick\s*up|collect|deliver|bring|transport)\b|\bfrom\b.{0,180}\bto\b/.test(text);
   const pickupWithinProperty = /\b(?:pick\s*up|collect|bring|move)\b[^.;]{0,35}\bdish\s*washer\b[^.;]{0,25}\bfrom\s+(?:(?:my|our|the)\s+)?(?:garage|basement|kitchen|storage room|upstairs|downstairs)\b/.test(text)
     && !/\b(?:another|different)\s+(?:property|building|house|apartment)\b/.test(text)
@@ -740,11 +842,16 @@ function enrichCompositeRequest(analysis: PlannerAnalysis): PlannerAnalysis {
   if (/\bexisting\b[^.]{0,100}\b(?:water|drain|electrical|power)\b[^.]{0,120}\b(?:connection|hookup|supply)/.test(source) || /\bexisting (?:accessible )?(?:water,?\s*drain and (?:electrical|power)|connections?)\b/.test(source)) extractedAnswers.dishwasher_connection_scope ??= "Yes — existing connections";
   if (/\b(?:new|modified|relocat(?:e|ed|ing))\b[^.]{0,100}\b(?:water|drain|electrical|connection|hookup)/.test(source)) extractedAnswers.dishwasher_connection_scope = "New or modified connections";
   if (/\b(?:no|without)\s+(?:old|existing)\s+dish\s*washer\b|\b(?:old|existing)\s+dish\s*washer\s+(?:is\s+)?not\s+installed\b/.test(source)) extractedAnswers.old_dishwasher ??= false;
-  else if (/\b(?:old|existing)\s+dish\s*washer\s+(?:is\s+)?(?:installed|onsite|in place)\b/.test(source)) extractedAnswers.old_dishwasher ??= true;
+  else if (/\b(?:old|existing)\s+dish\s*washer\s+(?:is\s+)?(?:installed|onsite|in place)\b|\bdisconnect\s+(?:the\s+)?(?:old|existing)\s+dish\s*washer\b/.test(source)) extractedAnswers.old_dishwasher ??= true;
   if (/\b(?:all|required|installation)\s+(?:parts|fittings|hardware|kit)\s+(?:are\s+|is\s+)?(?:included|available|ready)\b/.test(source)) extractedAnswers.dishwasher_parts ??= "Yes — all included";
   if (/\b(?:building|condo|landlord)\s+(?:permission|approval)\s+(?:is\s+)?(?:confirmed|approved|not required)\b/.test(source)) extractedAnswers.building_permission ??= "Yes — approved";
   if (/\b(?:hardwired|hard-wired|hard wired)\b/.test(source)) extractedAnswers.dishwasher_power_connection = "Hardwired";
   else if (/\b(?:regular|standard)\s+(?:wall\s+)?(?:plug|outlet)\b|\bplug(?:s)? into\b/.test(source)) extractedAnswers.dishwasher_power_connection ??= "Plug-in outlet";
+  const deliveryAccess = source.match(/\b(?:deliver|bring|transport)\s+(?:it|(?:the\s+)?dish\s*washer)\s+to\s+([^.;!?]+)/)?.[1] ?? "";
+  const floor = deliveryAccess.match(/\b(?:ground floor|[2-9](?:nd|rd|th) floor)\b/)?.[0];
+  if (floor) extractedAnswers.stop_2_floor ??= floor === "ground floor" ? "Ground floor" : /^[4-9]/.test(floor) ? "4th+ floor" : floor;
+  if (/\b(?:no|without)\s+(?:an?\s+)?elevator\b/.test(deliveryAccess)) extractedAnswers.stop_2_elevator ??= false;
+  else if (/\b(?:with|has)\s+(?:an?\s+)?elevator\b/.test(deliveryAccess)) extractedAnswers.stop_2_elevator ??= true;
   if (extractedAnswers.old_dishwasher === true && /\b(?:haul|take)\b[^.;]{0,65}\b(?:old|existing) (?:dishwasher|unit)\b[^.;]{0,35}\baway\b|\b(?:recycle|dispose of)\s+(?:the\s+)?(?:old|existing) (?:dishwasher|unit)\b/.test(source)) extractedAnswers.old_dishwasher_removal ??= "Take it away for recycling";
   const accessQuestions: PlannerQuestion[] = [
     { id: "stop_1_vehicle_access", label: "Can the pickup team park or load close to the dishwasher?", help: "Include curbside pickup, a loading bay or parking restrictions.", type: "choice", options: ["Yes — close access", "Limited access", "No — remote parking", "Not sure"], required: true },
@@ -882,7 +989,7 @@ export function requestAlreadyAnswersQuestion(question: PlannerQuestion, analysi
       ? source.split(/\b(?:after (?:this|that)|before leaving|then|next)\b(?=[^.;]{0,100}\bboxes?\b)/i)[0]
       : source;
     const context = `${stopContext(stopSource, routeStops, index)} ${routeStops[index] || ""}`;
-    if (stopQuestion[2] === "floor" && contextHasFloor(context)) return true;
+    if (stopQuestion[2] === "floor" && (contextHasFloor(context) || /\bbasement\b/i.test(routeStops[index] || ""))) return true;
     if (stopQuestion[2] === "elevator" && (/\belevator\b/i.test(context) || contextMakesElevatorIrrelevant(context))) return true;
     if (stopQuestion[2] === "vehicle_access" && /\b(?:loading zone|parking|vehicle|truck|van|driveway|curb|entrance|remote parking)\b/i.test(context)) return true;
     if (stopQuestion[2] === "access" && contextHasFloor(context) && /\b(?:elevator|stairs?|loading zone|parking|vehicle|truck|van|driveway|curb|entrance|close access|remote parking)\b/i.test(context)) return true;
@@ -910,7 +1017,7 @@ export function requestAlreadyAnswersQuestion(question: PlannerQuestion, analysi
   }
   if ((question.id === "task_details" || question.id === "tasks" || /^(?:what )?(?:tasks?|work scope|support needed)\b/.test(question.label.toLowerCase()))
     && analysis.tasks.length > 0 && (analysis.category !== "general" || hasPracticalOutcome(source))) return true;
-  if (/(recurring|frequency|how often)/.test(concept) && analysis.recurrence.recurring && analysis.recurrence.frequency !== "Recurring schedule to confirm") return true;
+  if ((question.id === "frequency" || /\b(?:how often|visit frequency|visits per week|one visit or recurring)\b/.test(concept)) && analysis.recurrence.cadence) return true;
   if (/(instruction|product model)/.test(concept) && /instructions? (?:are|is) (?:included|available)|product model\s+(?:is\s+)?(?:included|provided)/.test(source)) return true;
   return false;
 }
@@ -918,7 +1025,8 @@ export function requestAlreadyAnswersQuestion(question: PlannerQuestion, analysi
 export function fallbackAnalysis(request: string): PlannerAnalysis {
   const normalizedRequest = normalizeIntakeForInference(request);
   const text = normalizedRequest.toLowerCase();
-  const recurring = /\b(?:each|every|weekly|daily|monthly|recurring|twice\s+(?:a|per)\s+week|biweekly)\b/i.test(normalizedRequest);
+  const recurrence = readServiceRecurrence(normalizedRequest);
+  const { recurring, frequency } = recurrence;
   const category: JobCategory = /(father|mother|parent|elder|senior|grocer|companionship|wellness|lives alone)/.test(text)
     ? "elder_support"
     : /\b(?:clean(?:ing|s|ed)?|vacuum|mop|housekeeping)\b/.test(text)
@@ -937,7 +1045,7 @@ export function fallbackAnalysis(request: string): PlannerAnalysis {
     general: "Custom practical task",
   };
 
-  const customerCanHelp = /(cannot|can't|can not|unable|won't)\s+(help|assist|carry|lift)/i.test(normalizedRequest) ? false : null;
+  const customerCanHelp = customerParticipationFromText(normalizedRequest) ?? null;
   const items = Array.from(new Set((normalizedRequest.match(/\b(sofa|couch|table|chair|bed|dresser|wardrobe|cabinet|desk|furniture|appliance|box|boxes)\b/gi) || []).map(item => item.toLowerCase())));
   const rawTasks = normalizedRequest.split(/,\s*(?=(?:then\s+)?(?:pick|deliver|take|move|carry|install|remove|assemble|clean))|\b(?:then|after that|after this|next)\b|[.;]\s*/i).map(task => task.replace(/^(?:and\s+)?/i, "").trim()).filter(task => task.length > 5 && !/^(?:today|tomorrow|this\s+(?:morning|afternoon|evening)|(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))(?:\s+at\s+\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)?)?$/i.test(task));
   // Route identity is independent of the primary category. A composite order
@@ -953,12 +1061,11 @@ export function fallbackAnalysis(request: string): PlannerAnalysis {
   ].filter((value): value is string => Boolean(value)).map(value => value.trim()).filter(value => !isTimingFragment(value)) : [];
   const stops = routeNodes.length ? routeNodes.map(node => node.location) : movingStops.length >= 2 ? movingStops : providedStreetAddresses(request);
   const scheduleWindow = extractScheduleWindow(normalizedRequest);
-  const frequency = normalizedRequest.match(/(?:each|every)\s+(?:day|week|month)|weekly|daily|monthly|twice\s+(?:a|per)\s+week|biweekly/i)?.[0] || (recurring ? "Recurring schedule to confirm" : "One-time");
   const largeInstallation = category === "installation" && /(?:twelve|12).{0,35}(?:desk|chair)|(?:six|6).{0,25}(?:shelf|shelves)|three rooms/i.test(normalizedRequest);
   const recommendedTeamSize = category === "moving" && (customerCanHelp === false || /heavy|large|couch|sofa|appliance|stairs/i.test(normalizedRequest)) ? 2 : /(?:four|4)\s+(?:people|helpers|workers)/i.test(normalizedRequest) ? 4 : /(?:three|3)\s+(?:people|helpers|workers)/i.test(normalizedRequest) || largeInstallation ? 3 : 1;
   const skillRequirements = category === "moving" ? ["Safe lifting and carrying", "Load securement", "Route and handoff coordination"] : category === "installation" ? ["Product assembly", "Accurate measurement", "Task-specific installation"] : category === "cleaning" ? ["Residential cleaning", "Kitchen and bathroom sanitation", "Surface-safe product use"] : category === "elder_support" ? ["Reliable practical support", "Clear family communication", "Relevant screening"] : ["Relevant task experience", "Reliable completion history", "Task-specific preparation"];
   const executionSteps = ["Confirm scope, access and timing", "Verify skills, team capacity and equipment", ...(recurring ? ["Confirm recurring schedule and continuity provider"] : []), "Execute the work in planned order", "Record checkpoints and customer confirmation"];
-  const extractedAnswers: Record<string, string | boolean> = customerCanHelp === false ? { customer_help: false } : {};
+  const extractedAnswers: Record<string, string | boolean> = customerCanHelp === null ? {} : { customer_help: customerCanHelp };
   if (category === "installation" && /assemble|install|mount/i.test(normalizedRequest)) extractedAnswers.item = normalizedRequest;
   if (category === "installation" && /wall shel|install.{0,30}shel|mount/i.test(normalizedRequest)) extractedAnswers.mounting = true;
   if (category === "installation" && !/(electric|wiring|outlet|gas|plumb|pipe|water connection)/i.test(normalizedRequest)) extractedAnswers.utilities = false;
@@ -969,7 +1076,7 @@ export function fallbackAnalysis(request: string): PlannerAnalysis {
   if (/walks? independently|independent/i.test(request)) extractedAnswers.independent = true;
   if (/does not need|no\s+(?:medication|personal care)/i.test(request) && /medication/i.test(request)) extractedAnswers.medication = false;
   if (/does not need|no\s+(?:medication|personal care)/i.test(request) && /personal care/i.test(request)) extractedAnswers.personal_care = false;
-  if (/twice\s+(?:a|per)\s+week/i.test(request)) extractedAnswers.frequency = "Twice weekly";
+  if (recurrence.cadence) extractedAnswers.frequency = frequency;
   const understoodFacts = category === "elder_support" ? [
     ...(request.match(/\b\d{2,3}-year-old\s+(?:father|mother|parent|senior)/i)?.[0] ? [request.match(/\b\d{2,3}-year-old\s+(?:father|mother|parent|senior)/i)![0]] : []),
     ...(/lives alone/i.test(request) ? ["Lives alone"] : []),
@@ -1004,7 +1111,7 @@ export function fallbackAnalysis(request: string): PlannerAnalysis {
     items,
     customerCanHelp,
     equipment: equipmentFor(category, normalizedRequest),
-    recurrence: { recurring, frequency },
+    recurrence,
     recommendedTeamSize,
     skillRequirements,
     executionSteps,
@@ -1016,9 +1123,14 @@ export function fallbackAnalysis(request: string): PlannerAnalysis {
 }
 
 export function enforceSafety(analysis: PlannerAnalysis): PlannerAnalysis {
+  const recurrence = readServiceRecurrence(analysis.sourceText, analysis.extractedAnswers?.frequency);
+  analysis = { ...analysis, recurrence, estimate: { ...analysis.estimate, recurringVisits: recurrence.frequency } };
+  const mixed = enrichHandlingAndDelivery(analysis);
+  if (mixed) return mixed;
   analysis = enrichCompositeRequest(analysis);
   const answered = analysis.extractedAnswers || {};
   const normalizedSource = normalizeIntakeForInference(analysis.sourceText);
+  const sofaIntake = marketplaceSofaIntake(analysis);
   const source = normalizedSource.toLowerCase();
   const questions = analysis.questions.filter(question => {
     const concept = `${question.id} ${question.label}`.toLowerCase();
@@ -1034,7 +1146,6 @@ export function enforceSafety(analysis: PlannerAnalysis): PlannerAnalysis {
     if (question.id === "schedule" && /\b(?:today|tomorrow|(?:next|every)\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b/.test(source)) return false;
     if (analysis.category === "cleaning" && ["tools", "equipment"].includes(question.id) && !question.required) return false;
     if (["utilities", "regulated"].includes(question.id) && !/(electric|wiring|outlet|gas|plumb|pipe|water connection)/.test(source)) return false;
-    if (/(frequency|how often|visits? per week|one visit or recurring)/.test(concept) && analysis.recurrence.recurring && analysis.recurrence.frequency !== "Recurring schedule to confirm") return false;
     if (/(independent|walk|mobility)/.test(concept) && /walks? independently|independent/.test(source)) return false;
     if (/(medication|medicine)/.test(concept) && /(?:no|does not need|doesn't need)[^.]{0,35}(?:medication|medicine)/.test(source)) return false;
     if (/(personal care|bathing|dressing)/.test(concept) && /(?:no|does not need|doesn't need)[^.]{0,35}personal care/.test(source)) return false;
@@ -1045,12 +1156,12 @@ export function enforceSafety(analysis: PlannerAnalysis): PlannerAnalysis {
     return !(typeof value === "boolean" || (typeof value === "string" && value.trim().length > 1));
   });
   const dishwasherDelivery = isCompositeDishwasherRequest(normalizedSource);
-  const derivedRoute = dishwasherDelivery ? analysis.routeNodes : deriveRouteNodes(normalizedSource);
-  const routeNodes = dishwasherDelivery || derivedRoute.length >= 2 ? derivedRoute : (analysis.routeNodes || []);
-  const stops = routeNodes.length ? routeNodes.map(node => node.location) : analysis.stops;
+  const derivedRoute = dishwasherDelivery || analysis.compoundTaskPlan ? analysis.routeNodes : deriveRouteNodes(normalizedSource);
+  const routeNodes = sofaIntake?.routeNodes ?? (dishwasherDelivery || derivedRoute.length >= 2 ? derivedRoute : (analysis.routeNodes || []));
+  const stops = sofaIntake || routeNodes.length ? routeNodes.map(node => node.location) : analysis.stops;
   const confirmedSchedule = typeof answered.schedule === "string" ? extractScheduleWindow(answered.schedule) : null;
   const scheduleWindow = extractScheduleWindow(analysis.sourceText) || confirmedSchedule || analysis.scheduleWindow || null;
-  const useNumberedStops = !dishwasherDelivery || routeNodes.length > 2;
+  const useNumberedStops = !sofaIntake && !analysis.compoundTaskPlan && (!dishwasherDelivery || routeNodes.length > 2);
   const requiredStopAccess = useNumberedStops && routeNodes.length >= 2 ? stopAccessQuestions(stops) : [];
   const requiredStopAddresses: PlannerQuestion[] = (useNumberedStops ? routeNodes : []).flatMap((node, index) => {
     const location = node.location.trim();
@@ -1067,6 +1178,7 @@ export function enforceSafety(analysis: PlannerAnalysis): PlannerAnalysis {
     }];
   });
   const mergedQuestions = [...requiredStopAddresses, ...requiredStopAccess, ...questions]
+    .filter(question => !sofaIntake || !/^(?:stop_[12]_|sofa_details$|sofa_access_fit$|pickup_contact(?:_help)?$|pickup_address$|delivery_address$|service_address$|item$)/.test(question.id))
     .filter(question => !(routeNodes.length >= 2 && ["pickup_address", "service_address", "delivery_address"].includes(question.id)))
     .filter(question => !requestAlreadyAnswersQuestion(question, analysis))
     .filter(question => {
@@ -1081,7 +1193,7 @@ export function enforceSafety(analysis: PlannerAnalysis): PlannerAnalysis {
   const understoodFacts = [...analysis.understoodFacts, ...addressFacts]
     .filter((fact, index, all) => all.findIndex(candidate => candidate.toLowerCase() === fact.toLowerCase()) === index)
     .slice(0, 16);
-  return { ...analysis, stops, routeNodes, scheduleWindow, understoodFacts, questions: mergedQuestions };
+  return { ...analysis, stops, routeNodes, scheduleWindow, understoodFacts, questions: [...(sofaIntake?.questions ?? []), ...mergedQuestions] };
 }
 
 /**

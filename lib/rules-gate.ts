@@ -1,4 +1,6 @@
-import { extractStreetAddresses, isCompositeDishwasherRequest, normalizeIntakeForInference, type PlannerAnalysis, type PlannerQuestion, type RulesGateDomain, type RulesGateIssue, type RulesGateResult } from "./planner";
+import { extractStreetAddresses, isCompositeDishwasherRequest, marketplaceSofaIntake, normalizeIntakeForInference, type PlannerAnalysis, type PlannerQuestion, type RulesGateDomain, type RulesGateIssue, type RulesGateResult } from "./planner";
+import { affirmativeWorkText, explicitlyLicensedTrade, requestedCrew, requestedProviderTrades } from "./staffing-requirements";
+import { groundedRouteAddressId } from "./grounded-route-work";
 
 const domainLabels: Record<RulesGateDomain, string> = {
   request: "Request integrity",
@@ -77,7 +79,9 @@ export function applyDoneeoRulesGate(input: PlannerAnalysis): PlannerAnalysis {
     && /\b(?:install|instal|connect|hook\s*up|fit|set\s*up|commission)\b/i.test(source)
     && !/\b(?:no installation|(?:do not|don't) install)\b/i.test(source)
     && (input.routeNodes.length > 1 || /\b(?:pick\s*up|deliver|from|to)\b/i.test(source));
-  let providerClass: RulesGateResult["providerClass"] = input.category === "installation" || mixedApplianceInstallation ? "skilled_executor" : "general_helper";
+  const requestedTrades = requestedProviderTrades(input.sourceText);
+  const workSource = affirmativeWorkText(source);
+  let providerClass: RulesGateResult["providerClass"] = input.category === "installation" || mixedApplianceInstallation || requestedTrades.length ? "skilled_executor" : "general_helper";
   let riskLevel: RulesGateResult["riskLevel"] = "standard";
 
   const regulatedCare = /(administer|give).{0,20}(?:medication|medicine)|personal care|bathing|dressing|clinical|nursing|medical procedure/i.test(source) || answers.medication === true || answers.personal_care === true;
@@ -88,9 +92,9 @@ export function applyDoneeoRulesGate(input: PlannerAnalysis): PlannerAnalysis {
   const applianceEnergy = String(answers.range_energy_source || "").toLowerCase();
   const rangeConnectionScope = String(answers.range_connection_scope || "").toLowerCase();
   const simpleBulbOnly = /(?:change|replace).{0,24}(?:bulb|plug-in lamp)/i.test(source) && !/(hardwire|fixture|switch|outlet|circuit|panel|wiring)/i.test(source);
-  const plumbingWork = /\bplumb(?:ing|er)?\b|water line|drain line|pipe|faucet|toilet|water heater/i.test(source);
-  const electricalWork = !simpleBulbOnly && /\belectrical?\b|hardwire|wiring|outlet|switch|breaker|circuit|panel|light fixture/i.test(source);
-  const regulatedTrade = plumbingWork || electricalWork || /(electrical panel|new circuit|rewir|gas line|gas appliance|plumb(?:ing)? connection|water line|load-bearing|structural wall|fire alarm|refrigerant)/i.test(source) || /new or modified/.test(connectionScope) || /hardwired/.test(dishwasherPower) || /new or modified/.test(plumbingScope) || /new or modified|gas/.test(rangeConnectionScope) || /hardwired|circuit|panel|wiring/.test(electricalScope) || /gas|dual fuel/.test(applianceEnergy) || answers.utilities === true || answers.regulated === true;
+  const plumbingWork = requestedTrades.includes("Plumbing") || /\bplumb(?:ing|er)?\b|water line|drain line|pipe|faucet|toilet|water heater|\b(?:plomberie|siphon)\b/i.test(workSource);
+  const electricalWork = requestedTrades.includes("Electrical") || !simpleBulbOnly && /\belectrical?\b|hardwire|wiring|outlet|switch|breaker|circuit|panel|light fixture|\b(?:gradateur|plafonnier cable|cablage electrique)\b/i.test(workSource);
+  const regulatedTrade = plumbingWork || electricalWork || requestedTrades.includes("Gas appliance service") || explicitlyLicensedTrade(source, requestedTrades) || /(electrical panel|new circuit|rewir|gas line|gas appliance|plumb(?:ing)? connection|water line|load-bearing|structural wall|fire alarm|refrigerant)/i.test(workSource) || /new or modified/.test(connectionScope) || /hardwired/.test(dishwasherPower) || /new or modified/.test(plumbingScope) || /new or modified|gas/.test(rangeConnectionScope) || /hardwired|circuit|panel|wiring/.test(electricalScope) || /gas|dual fuel/.test(applianceEnergy) || answers.utilities === true || answers.regulated === true;
   const specialistRisk = /(asbestos|lead paint|black mold|biohazard|chemical spill|roof work|tree.{0,35}power line|pest infestation)/i.test(source);
   const elevatedWork = /(roof|ladder|ceiling|high wall|above.{0,10}(?:3|three) metres?|exterior window)/i.test(source);
 
@@ -129,7 +133,15 @@ export function applyDoneeoRulesGate(input: PlannerAnalysis): PlannerAnalysis {
   }
 
   const heavyOrBulky = input.category === "moving" && /(large|heavy|oversized|couch|sofa|piano|appliance|wardrobe|table)/i.test(source);
-  let recommendedTeamSize = Math.max(1, Math.min(4, input.recommendedTeamSize));
+  const crew = requestedCrew(input.sourceText);
+  const requestedCrewSize = Math.max(crew.paidMinimum, crew.totalMinimum);
+  let recommendedTeamSize = Math.min(4, Math.max(1, input.recommendedTeamSize, requestedCrewSize));
+  if (requestedCrewSize > 4) {
+    addIssue({ code: "people.crew_size_out_of_scope", domain: "people", severity: "block", title: "Requested crew exceeds preview capacity", detail: "The requested crew is larger than the four-person crew that can be scheduled in this preview." });
+  } else if (requestedCrewSize > 1) {
+    safeguards.push("Keep the requested crew size. Count customer assistance only where the customer explicitly participates and the task permits it.");
+  }
+  if (requestedTrades.length) safeguards.push(`Match the requested trade for the relevant work: ${requestedTrades.join(", ")}.`);
   if (heavyOrBulky && (input.customerCanHelp === false || /stairs|no elevator/i.test(source))) {
     recommendedTeamSize = Math.max(2, recommendedTeamSize);
     riskLevel = riskLevel === "high" ? "high" : "elevated";
@@ -139,15 +151,25 @@ export function applyDoneeoRulesGate(input: PlannerAnalysis): PlannerAnalysis {
 
   const addresses = extractStreetAddresses(input.sourceText);
   const dishwasherDelivery = isCompositeDishwasherRequest(source);
+  const sofaIntake = marketplaceSofaIntake(input);
   const unresolvedExternalRoute = input.routeNodes.length === 1
     && /\b(?:pick\s*up|collect)\b.{0,180}\b(?:from|at)\s+(?:costco|ikea|walmart|home depot|rona|store|shop|retailer|warehouse|marketplace|seller)\b/i.test(input.sourceText);
-  const hasDrivingRoute = dishwasherDelivery || input.routeNodes.length > 1 || addresses.length >= 2 || unresolvedExternalRoute;
+  const hasDrivingRoute = Boolean(sofaIntake) || dishwasherDelivery || input.routeNodes.length > 1 || addresses.length >= 2 || unresolvedExternalRoute;
   const transportsItems = input.category === "moving" || unresolvedExternalRoute
     || /\b(?:move|deliver|transport|carry|haul|pick\s*up|drop\s*off)\b/i.test(source);
   const hasServiceAnswer = ["service_address", "pickup_address", "delivery_address"].some(id => hasMeaningfulValue(answers[id]));
-  const scheduleKnown = hasMeaningfulValue(answers.schedule) || /\b(?:today|tomorrow|next\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|every\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|at\s+\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?))/i.test(source);
+  const knownArrival = Boolean(input.scheduleWindow?.arrivalTime);
+  const scheduleKnown = hasMeaningfulValue(answers.schedule) || hasMeaningfulValue(answers.preferred_visits)
+    || (input.recurrence.recurring ? knownArrival && Boolean(input.recurrence.cadence?.weekdays?.length)
+      : knownArrival || /\b(?:today|tomorrow|next\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|at\s+\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?))/i.test(source));
 
-  if (dishwasherDelivery && input.routeNodes.length < 2) {
+  if (sofaIntake) {
+    recommendedTeamSize = Math.max(2, recommendedTeamSize);
+    safeguards.push("Assign at least two capable movers for couch loading and delivery. Confirm seller release and carry-path fit at both stops before dispatch.");
+    if (sofaIntake.routeNodes.length < 2) addIssue({ code: "routing.destination_pending", domain: "routing",
+      severity: "information", title: "Pickup and delivery addresses required",
+      detail: "Confirm separate street addresses for the seller pickup and the customer delivery." });
+  } else if (dishwasherDelivery && input.routeNodes.length < 2) {
     if (!input.routeNodes.some(node => node.actions.some(action => /^pick\s*up\b/i.test(action)))) {
       addQuestion(
         { id: "pickup_address", label: "Where should we pick up the dishwasher?", help: "Enter a street address or the store name and branch.", type: "text", required: true },
@@ -176,7 +198,8 @@ export function applyDoneeoRulesGate(input: PlannerAnalysis): PlannerAnalysis {
       { id: "item", label: "Exactly what must be moved?", help: "Include quantity and approximate dimensions or weight when known.", type: "text", required: true },
       { code: "scope.moving_items", domain: "scope", severity: "information", title: "Moved items are not defined", detail: "Vehicle, team and handling requirements cannot be validated without the item scope." },
     );
-  } else if (!hasServiceAnswer && addresses.length === 0 && !input.stops.length) {
+  } else if (!hasServiceAnswer && addresses.length === 0 && !input.stops.length
+    && !questions.some(question => groundedRouteAddressId.test(question.id))) {
     addQuestion(
       { id: "service_address", label: "Where will the service be performed?", help: "Enter the address or a uniquely identifiable location.", type: "text", required: true },
       { code: "locations.service", domain: "locations", severity: "information", title: "Service location missing", detail: "Location affects eligibility, travel, access, schedule and price." },
@@ -243,6 +266,9 @@ export function applyDoneeoRulesGate(input: PlannerAnalysis): PlannerAnalysis {
     status,
     riskLevel,
     providerClass,
+    ...(crew.paidMinimum > 1 ? { requestedPaidCrew: crew.paidMinimum } : {}),
+    ...(crew.totalMinimum > 1 ? { requestedTotalCrew: crew.totalMinimum } : {}),
+    ...(requestedTrades.length ? { requestedTrades } : {}),
     summary,
     issues,
     safeguards: uniqueStrings(safeguards),

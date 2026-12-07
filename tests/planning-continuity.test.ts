@@ -1,9 +1,73 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { canContinueIntake, canReviewSavedPlan, rememberClarifications, retainKnownIntakeFacts, savedPlanningFallback } from "../lib/planning-continuity";
-import { fallbackAnalysis } from "../lib/planner";
+import { canContinueIntake, canReviewSavedPlan, rememberClarifications, retainKnownIntakeFacts, savedPlanningFallback, withCustomerParticipationQuestion } from "../lib/planning-continuity";
+import { enforceSafety, fallbackAnalysis, normalizeCustomerParticipationAnswer } from "../lib/planner";
+import { augmentWithHouseholdKnowledge } from "../lib/work-ontology";
 import { applyCustomerAnswers, buildJobIntelligence } from "../lib/job-intelligence";
 import { applyDoneeoRulesGate } from "../lib/rules-gate";
+
+test("extra hands and help with two-person work asks one explicit participation question", () => {
+  const requests = [
+    "I need an extra set of hands to sort and organize my garage.",
+    "Help me carry a heavy sofa from the living room to the garage.",
+  ];
+  for (const request of requests) {
+    const draft = augmentWithHouseholdKnowledge(fallbackAnalysis(request));
+    draft.questions.push({ id: "customer_assistance", label: "Can you help carry?", type: "boolean" });
+    const intake = withCustomerParticipationQuestion(draft);
+    const participation = intake.questions.filter(question => /customer_help|customer_assistance/.test(question.id));
+    assert.equal(participation.length, 1);
+    assert.equal(participation[0].id, "customer_help");
+    assert.equal(participation[0].type, "boolean");
+    assert.equal(participation[0].required, true);
+    assert.match(participation[0].label, /take part.*Doneeo handle the whole job/i);
+    const answers = { customer_help: true };
+    const answered = retainKnownIntakeFacts(intake, answers, rememberClarifications(intake, answers));
+    const continued = withCustomerParticipationQuestion(answered);
+    assert.equal(continued.extractedAnswers.customer_help, true);
+    assert.ok(!continued.questions.some(question => question.id === "customer_help"));
+  }
+
+  const single = augmentWithHouseholdKnowledge(fallbackAnalysis("Can you help me clean a small bathroom?"));
+  assert.ok(!withCustomerParticipationQuestion(single).questions.some(question => question.id === "customer_help"));
+});
+
+test("explicit participation in the request is retained while uncertain replies stay unresolved", () => {
+  const request = "Help me move a large dresser to the next room.";
+  for (const [reply, expected] of [
+    ["I'll be there to help carry it.", true],
+    ["I can take part in the work.", true],
+    ["I can’t help lift it.", false],
+    ["Please have Doneeo handle the whole job.", false],
+  ] as const) {
+    const draft = augmentWithHouseholdKnowledge(fallbackAnalysis(`${request} ${reply}`));
+    const intake = withCustomerParticipationQuestion(retainKnownIntakeFacts(draft, {}, []));
+    assert.equal(intake.customerCanHelp, expected);
+    assert.equal(intake.extractedAnswers.customer_help, expected);
+    assert.ok(!intake.questions.some(question => question.id === "customer_help"));
+    assert.equal(normalizeCustomerParticipationAnswer(reply), expected);
+  }
+  for (const reply of ["I'm not sure if I can help", "I can help if I am home", "I'll be home to let them in", "I can help with payment"]) {
+    assert.equal(normalizeCustomerParticipationAnswer(reply), undefined);
+  }
+  assert.equal(normalizeCustomerParticipationAnswer("Yes"), true);
+  assert.equal(normalizeCustomerParticipationAnswer("No"), false);
+});
+
+test("participation does not relax lifting, transport, or licensed requirements", () => {
+  for (const request of [
+    "Help me pick up a heavy sofa from 100 Example Avenue and deliver it to 200 Example Road.",
+    "I need an extra hand to replace a hardwired ceiling light at 25 Pine Street.",
+  ]) {
+    const draft = enforceSafety(augmentWithHouseholdKnowledge(fallbackAnalysis(request)));
+    const input = withCustomerParticipationQuestion(draft);
+    const baseline = buildJobIntelligence(applyDoneeoRulesGate(input));
+    const withHelp = buildJobIntelligence(applyDoneeoRulesGate(retainKnownIntakeFacts(input, { customer_help: true }, [])));
+    assert.equal(withHelp.intelligence?.manpower.minimum, baseline.intelligence?.manpower.minimum);
+    assert.equal(withHelp.rulesGate?.providerClass, baseline.rulesGate?.providerClass);
+    assert.deepEqual(withHelp.intelligence?.resources.map(item => item.id), baseline.intelligence?.resources.map(item => item.id));
+  }
+});
 
 test("an AI outage preserves the last architecture and applies the new confirmed answer", () => {
   const request = "Prepare a room for a community event.";

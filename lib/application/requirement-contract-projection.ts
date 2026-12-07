@@ -30,8 +30,15 @@ export function buildTaskAcceptanceProjections(
         domain: stream.domain,
         phases: phases.map(phase => ({ id: phase.id, label: phase.label, quantity: phase.quantity, dependencies: phase.dependencies })),
       },
-      qualification: stream.qualification,
-      crew: { minimum: stream.minimumCrew, recommended: stream.recommendedCrew },
+      qualification: stream.requiredTrades?.length
+        ? { class: stream.qualification, trades: stream.requiredTrades }
+        : stream.qualification,
+      crew: {
+        minimum: stream.minimumCrew,
+        recommended: stream.recommendedCrew,
+        ...(analysis.rulesGate?.requestedPaidCrew ? { orderPaidMinimum: analysis.rulesGate.requestedPaidCrew } : {}),
+        ...(stream.customerContribution ? { customerContribution: stream.customerContribution } : {}),
+      },
       duration: { likelyMinutes: stream.likelyMinutes, rangeLow: stream.rangeLow, rangeHigh: stream.rangeHigh },
       equipmentAndMaterials: resources.map(resource => ({ id: resource.id, name: resource.name, kind: resource.kind, resolution: resource.resolution })),
       accessAndLocations: {

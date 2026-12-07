@@ -14,7 +14,7 @@ export async function POST(request: Request) {
     const response = await fetch("https://routes.googleapis.com/directions/v2:computeRoutes", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Goog-Api-Key": key, "X-Goog-FieldMask": "routes.duration,routes.distanceMeters,routes.legs.duration,routes.legs.distanceMeters,routes.polyline.encodedPolyline,routes.optimizedIntermediateWaypointIndex" },
-      body: JSON.stringify({ origin: { address: addresses[0] }, destination: { address: addresses[addresses.length - 1] }, intermediates: addresses.slice(1, -1).map(address => ({ address })), travelMode: "DRIVE", routingPreference: "TRAFFIC_AWARE", optimizeWaypointOrder: addresses.length > 2, languageCode: "en-CA", units: "METRIC" }),
+      body: JSON.stringify({ origin: { address: addresses[0] }, destination: { address: addresses[addresses.length - 1] }, intermediates: addresses.slice(1, -1).map(address => ({ address })), travelMode: "DRIVE", routingPreference: "TRAFFIC_AWARE", languageCode: "en-CA", units: "METRIC" }),
     });
     const data = await response.json() as { routes?: Array<{ duration?: string; distanceMeters?: number; legs?: Array<{ duration?: string; distanceMeters?: number }>; polyline?: { encodedPolyline?: string }; optimizedIntermediateWaypointIndex?: number[] }>; error?: { message?: string } };
     if (!response.ok || !data.routes?.[0]) return Response.json({ error: data.error?.message || "Google could not calculate this route" }, { status: response.status || 502 });

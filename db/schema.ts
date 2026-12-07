@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export const executors = sqliteTable("executors", {
   id: text("id").primaryKey(),
@@ -565,3 +565,35 @@ export const settlements = sqliteTable("settlements", {
   ratePolicyName: text("rate_policy_name").notNull(),
   calculatedAt: text("calculated_at").notNull(),
 });
+
+export const confirmedPlanTemplates = sqliteTable("confirmed_plan_templates", {
+  sourceKey: text("source_key").primaryKey().notNull(),
+  signature: text("signature").notNull(),
+  definitionJson: text("definition_json").notNull(),
+  confirmedAt: text("confirmed_at").notNull(),
+}, (table) => [
+  index("confirmed_plan_templates_signature_idx").on(table.signature, table.confirmedAt, table.sourceKey),
+]);
+
+export const jobLearningCases = sqliteTable("job_learning_cases", {
+  caseId: text("case_id").notNull().unique(),
+  workCaseId: text("work_case_id").notNull().references(() => workCases.workCaseId),
+  requirementRef: text("requirement_ref").notNull(),
+  featuresJson: text("features_json").notNull(),
+  labelSource: text("label_source", { enum: ["customer_confirmed_plan"] }).notNull().default("customer_confirmed_plan"),
+  reviewStatus: text("review_status", { enum: ["pending", "approved", "rejected"] }).notNull().default("pending"),
+  confirmedAt: text("confirmed_at").notNull(),
+  completedAt: text("completed_at"),
+  completionSource: text("completion_source", { enum: ["sample_checkpoints", "recorded_order_status"] }),
+}, (table) => [
+  primaryKey({ columns: [table.workCaseId, table.requirementRef] }),
+  index("job_learning_cases_review_idx").on(table.reviewStatus, table.confirmedAt),
+]);
+
+export const plannerAiAttempts = sqliteTable("planner_ai_attempts", {
+  workCaseId: text("work_case_id").notNull().references(() => workCases.workCaseId, { onDelete: "cascade" }),
+  scopeFingerprint: text("scope_fingerprint").notNull(),
+  claimedAt: text("claimed_at").notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.workCaseId, table.scopeFingerprint] }),
+]);

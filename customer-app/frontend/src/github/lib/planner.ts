@@ -26,6 +26,9 @@ export type RulesGateResult = {
   status: "blocked" | "needs_information" | "cleared";
   riskLevel: "standard" | "elevated" | "high";
   providerClass: "general_helper" | "skilled_executor" | "licensed_professional" | "regulated_care_provider" | "specialist_only";
+  requestedPaidCrew?: number;
+  requestedTotalCrew?: number;
+  requestedTrades?: string[];
   summary: string;
   issues: RulesGateIssue[];
   safeguards: string[];
@@ -40,6 +43,7 @@ export type PlannerAnalysis = {
   questions: PlannerQuestion[];
   extractedAnswers: Record<string, string | boolean>;
   tasks: string[];
+  handlingAndDelivery?: { onsiteAddress: string; pickupHint: string; deliveryHint: string };
   stops: string[];
   routeNodes: RouteNode[];
   scheduleWindow: ScheduleWindow | null;
@@ -110,6 +114,7 @@ export type JobIntelligence = {
     title: string;
     domain: string;
     qualification: string;
+    requiredTrades?: string[];
     phaseIds: string[];
     resourceIds: string[];
     minimumCrew: number;
@@ -121,6 +126,7 @@ export type JobIntelligence = {
     serviceGroup: "transport" | "in_home" | "shared";
     assignedRole: string;
     handoffRequired: boolean;
+    customerContribution?: { description: string; paidCrew: number; paidMinutesSaved: number };
   }>;
   fulfillment: {
     mode: "single_team" | "coordinated_specialists";
