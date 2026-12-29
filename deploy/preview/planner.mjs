@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 const root=process.cwd();
 const config=JSON.parse(await readFile(resolve(root,'dist/server/wrangler.json'),'utf8'));
 const bindings={};
-for(const key of ['OPENAI_API_KEY','OPENAI_MODEL','DONEEO_PLAN_AI','DONEEO_PLAN_AI_VALIDATION','XAI_API_KEY','XAI_MODEL','ANTHROPIC_API_KEY','CLAUDE_MODEL','GOOGLE_MAPS_API_KEY','GOOglemap_API_KEY']) {
+for(const key of ['OPENAI_API_KEY','OPENAI_MODEL','DONEEO_PLAN_AI','DONEEO_PLAN_AI_QUESTION_REVIEW','DONEEO_PLAN_AI_FINAL_DRAFT','DONEEO_PLAN_AI_VALIDATION','DONEEO_PHOTO_VISION','DONEEO_PHOTO_VISION_MODEL','XAI_API_KEY','XAI_MODEL','ANTHROPIC_API_KEY','CLAUDE_MODEL','GOOGLE_MAPS_API_KEY','GOOglemap_API_KEY','DONEEO_PLANNER_INTERNAL_TOKEN']) {
   if(process.env[key]) bindings[key]=process.env[key];
 }
 const serverRoot=resolve(root,'dist/server');

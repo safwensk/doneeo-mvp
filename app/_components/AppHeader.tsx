@@ -14,10 +14,10 @@ const NAV_LINKS = [
 
 export function AppHeader({ stage, progress }: { stage: number; progress: number }) {
   return (
-    <>
+    <div className="order-workspace-header">
       <header className="flex h-[76px] items-center justify-between border-b border-line-r px-[5%]">
         <img className="block h-auto w-[168px] max-w-[42vw]" src="/brand/doneeo-logo.png" alt="Doneeo" />
-        <nav className="hidden items-center gap-2 md:flex" aria-label="Demo views">
+        <nav className="order-workspace-navigation hidden items-center gap-2 md:flex" aria-label="Demo views">
           <Badge tone="brand">Customer planner</Badge>
           {NAV_LINKS.map(link => (
             <a
@@ -30,7 +30,7 @@ export function AppHeader({ stage, progress }: { stage: number; progress: number
           ))}
         </nav>
       </header>
-      <ProgressBar percent={progress} label={`Step ${stage + 1} of 4`} />
-    </>
+      <div className="order-workspace-progress"><ProgressBar percent={progress} label={`Step ${stage + 1} of 4`} /></div>
+    </div>
   );
 }

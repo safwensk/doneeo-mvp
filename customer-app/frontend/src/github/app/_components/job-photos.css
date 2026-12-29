@@ -1,0 +1,129 @@
+.doneeo-photo-picker {
+  display: grid;
+  gap: .65rem;
+  min-width: 0;
+}
+
+.doneeo-photo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .75rem;
+}
+
+.doneeo-photo-add,
+.doneeo-photo-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  border: 1px solid #c6ded8;
+  border-radius: .75rem;
+  background: #fff;
+  color: #075b50;
+  font: inherit;
+  cursor: pointer;
+}
+
+.doneeo-photo-add {
+  gap: .4rem;
+  max-width: 100%;
+  padding: .45rem .7rem;
+  font-size: .875rem;
+  font-weight: 650;
+  text-align: left;
+}
+
+.doneeo-photo-add svg { flex: none; }
+
+.doneeo-photo-add:hover:not(:disabled),
+.doneeo-photo-remove:hover:not(:disabled) { background: #e6f7f0; }
+
+.doneeo-photo-add:focus-visible,
+.doneeo-photo-remove:focus-visible {
+  outline: 2px solid #08675a;
+  outline-offset: 2px;
+}
+
+.doneeo-photo-add:disabled,
+.doneeo-photo-remove:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
+.doneeo-photo-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doneeo-photo-tile {
+  flex: 0 1 6rem;
+  min-width: 0;
+}
+
+.doneeo-photo-preview {
+  position: relative;
+  aspect-ratio: 1;
+  border: 1px solid #d7e7e3;
+  border-radius: .75rem;
+  background: #f0f8f6;
+}
+
+.doneeo-photo-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.doneeo-photo-remove {
+  position: absolute;
+  inset: .2rem .2rem auto auto;
+  width: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px #163a3226;
+}
+
+.doneeo-photo-hint,
+.doneeo-photo-status,
+.doneeo-photo-error,
+.doneeo-photo-caption {
+  margin: 0;
+  color: #50636c;
+  font-size: .8125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.doneeo-photo-hint { flex: 1 1 12rem; }
+.doneeo-photo-hint span { display: block; }
+.doneeo-photo-error { color: #943b36; }
+.doneeo-photo-caption { margin-top: .3rem; }
+
+.doneeo-photo-request,
+.doneeo-photo-insight {
+  display: grid;
+  gap: .35rem;
+  padding: .75rem .85rem;
+  border: 1px solid #c6ded8;
+  border-radius: .75rem;
+  background: #f1faf7;
+  color: #153d36;
+  font-size: .875rem;
+  line-height: 1.45;
+}
+
+.doneeo-photo-request p,
+.doneeo-photo-insight p { margin: 0; overflow-wrap: anywhere; }
+
+.doneeo-photo-request .doneeo-photo-request-byline {
+  color: #075b50;
+  font-size: .75rem;
+  font-weight: 650;
+}

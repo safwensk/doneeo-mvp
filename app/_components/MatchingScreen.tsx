@@ -11,11 +11,10 @@ import type {
   ScheduleWindow,
 } from "../../lib/planner";
 import type { Answers, GoogleRoute, PlanKey, PlanOption, ServiceAssignment } from "../_domain/plan-types";
-import { serviceForTask } from "../_domain/plan-options";
+import { equipmentApproved, serviceForTask } from "../_domain/plan-options";
 import { addMinutesToSchedule } from "../_domain/schedule-format";
-import { EXECUTOR_PORTRAITS } from "../_domain/executor-pool";
+import { EquipmentChoice, OrderTeams } from "./OrderTeams";
 import { Badge } from "./ui/Badge";
-import { Button } from "./ui/Button";
 import { Card } from "./ui/Card";
 import { Disclosure } from "./ui/Disclosure";
 
@@ -51,19 +50,6 @@ function SectionHead({ eyebrow, title, badge }: { eyebrow: string; title: string
         <h3 className="mt-1 text-base font-bold text-ink-r">{title}</h3>
       </div>
       {badge && <Badge tone="neutral">{badge}</Badge>}
-    </div>
-  );
-}
-
-function MatchingIntro({ selected }: { selected: PlanKey }) {
-  const score = selected === "recommended" ? 94 : selected === "complete" ? 96 : 82;
-  return (
-    <div className="mb-2">
-      <div className="text-xs font-bold tracking-[0.17em] text-brand-600-r">YOUR JOB, ARCHITECTED</div>
-      <h2 className="mt-2 text-[clamp(28px,4.5vw,42px)] font-extrabold leading-tight text-ink-r">
-        Three transparent ways to get it done.
-      </h2>
-      <div className="mt-3 text-sm text-muted-r">Fit score for the highlighted plan: <strong className="text-brand-600-r">{score}/100</strong></div>
     </div>
   );
 }
@@ -458,224 +444,12 @@ function RouteSection({
   );
 }
 
-function PlanGrid({
-  plans,
-  selected,
-  setSelected,
-  analysis,
-  requestedSchedule,
-  assignmentWindow,
-}: {
-  plans: PlanOption[];
-  selected: PlanKey;
-  setSelected: Dispatch<SetStateAction<PlanKey>>;
-  analysis: PlannerAnalysis;
-  requestedSchedule: string;
-  assignmentWindow: (assignment: ServiceAssignment, index: number, count: number) => AssignmentWindow;
-}) {
+function TransparencyCard({ chosen }: { chosen: PlanOption }) {
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
-      {plans.map(plan => {
-        const isSelected = selected === plan.key;
-        return (
-          <button
-            key={plan.key}
-            onClick={() => setSelected(plan.key)}
-            className={`relative rounded-2xl-r border p-5 text-left transition-all ${
-              isSelected ? "border-brand-500-r bg-brand-50-r/30 shadow-raised-r" : "border-line-r bg-surface-r shadow-card-r hover:-translate-y-0.5"
-            }`}
-          >
-            {isSelected && (
-              <span className="absolute -top-2.5 left-4 rounded px-2 py-1 text-[7px] font-black tracking-[0.11em] text-white" style={{ background: "var(--color-ink-r)" }}>
-                SELECTED PLAN
-              </span>
-            )}
-            <Badge tone="brand">{plan.badge}</Badge>
-            <h3 className="mt-3 text-lg font-bold text-ink-r">{plan.name}</h3>
-            <div className="mt-1 text-xs font-semibold text-brand-600-r">{plan.strategy}</div>
-            <div className="mt-2 font-sans-r text-3xl font-extrabold text-ink-r">
-              ${plan.price}
-              <small className="ml-1 text-xs font-normal text-muted-r">CAD estimate</small>
-            </div>
-
-            <div className="mt-3 flex items-center gap-2 border-y border-line-r py-3">
-              <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-brand-50-r text-xs font-bold text-brand-600-r">✓</span>
-              <div>
-                <small className="block text-[8px] font-bold tracking-[0.08em] text-brand-600-r">{plan.formationType.toUpperCase()}</small>
-                <strong className="block text-xs text-ink-r">{plan.provider}</strong>
-                <em className="text-[10px] not-italic text-muted-r">{plan.providerRating}</em>
-              </div>
-            </div>
-
-            <div className="mt-3">
-              <small className="block text-[9px] font-bold tracking-[0.08em] text-brand-600-r">WHO HANDLES EACH PART</small>
-              <div className="mt-1.5 grid gap-2">
-                {plan.serviceAssignments.map((assignment, index) => {
-                  const window = assignmentWindow(assignment, index, plan.serviceAssignments.length);
-                  return (
-                    <div key={`${plan.key}-${assignment.title}`}>
-                      <b className="block text-[9px] font-bold text-muted-r">
-                        {plan.serviceAssignments.length > 1 ? `TEAM ${String.fromCharCode(65 + index)}` : "ONE TEAM"}
-                      </b>
-                      <strong className="block text-xs text-ink-r">{assignment.executors}</strong>
-                      <em className="block text-[10px] not-italic text-muted-r">{assignment.tasks}</em>
-                      <small className="block text-[10px] text-subtle-r">
-                        {addMinutesToSchedule(requestedSchedule, window.startOffset)} at {window.startLocation} →{" "}
-                        {addMinutesToSchedule(requestedSchedule, window.finishOffset)} at {window.finishLocation}
-                      </small>
-                    </div>
-                  );
-                })}
-              </div>
-              {plan.serviceAssignments.length > 1 && (
-                <p className="mt-2 text-[10px] text-muted-r">
-                  Doneeo releases Team B only after Team A’s delivery is approved. Same order, price and tracker.
-                </p>
-              )}
-            </div>
-
-            <div className="mt-3">
-              <small className="block text-[9px] font-bold tracking-[0.08em] text-brand-600-r">ESTIMATED PRICE DECOMPOSITION</small>
-              <div className="mt-1.5 grid gap-1">
-                {plan.breakdown.map(line => {
-                  const [label, value] = line.split(" $");
-                  return (
-                    <div key={`${plan.key}-${line}`} className="flex justify-between text-[11px] text-muted-r">
-                      <span>{label}</span>
-                      <strong className="text-ink-r">${value || 0}</strong>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="mt-3 border-t border-line-r pt-2.5">
-              <small className="block text-[9px] font-bold tracking-[0.08em] text-brand-600-r">SCREENING / CREDENTIALS</small>
-              <strong className="mt-1 block text-xs text-ink-r">{plan.credential}</strong>
-            </div>
-
-            <div className="mt-3 grid gap-1.5">
-              {plan.teamFormation.map(member => (
-                <div key={member.name} className="flex items-center gap-2">
-                  <b className="grid h-7 w-7 flex-none place-items-center overflow-hidden rounded-full bg-brand-50-r text-[9px] font-bold text-brand-600-r">
-                    {EXECUTOR_PORTRAITS[member.name] ? (
-                      <img src={EXECUTOR_PORTRAITS[member.name]} alt={member.name} className="h-full w-full object-cover" />
-                    ) : (
-                      member.name.slice(0, 1)
-                    )}
-                  </b>
-                  <span>
-                    <strong className="block text-xs text-ink-r">{member.name}</strong>
-                    <small className="block text-[10px] text-muted-r">{member.role}</small>
-                    <em className="block text-[10px] not-italic text-muted-r">{member.rating}</em>
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-3 grid grid-cols-3 gap-2 text-[10px]">
-              <div>
-                <small className="block font-bold text-brand-600-r">TOTAL TIME</small>
-                <strong className="block text-ink-r">{plan.duration}</strong>
-              </div>
-              <div>
-                <small className="block font-bold text-brand-600-r">TEAM</small>
-                <strong className="block text-ink-r">
-                  {plan.teamFormation.length} · {plan.formationType}
-                </strong>
-              </div>
-              <div>
-                <small className="block font-bold text-brand-600-r">FREQUENCY</small>
-                <strong className="block text-ink-r">
-                  {analysis.recurrence.recurring ? analysis.recurrence.frequency : "One-time"}
-                </strong>
-              </div>
-            </div>
-
-            <div className="mt-3">
-              <small className="block text-[9px] font-bold tracking-[0.08em] text-brand-600-r">EQUIPMENT AVAILABILITY</small>
-              <div className="mt-1.5 grid gap-1.5">
-                {plan.equipmentRows.map(row => (
-                  <div
-                    key={row.name}
-                    className={`flex items-center justify-between gap-2 rounded-md-r px-2 py-1.5 text-[10px] ${
-                      row.source === "Rental" || row.source === "Purchase" ? "bg-[#fff3e8]" : "bg-canvas-r"
-                    }`}
-                  >
-                    <b className="text-ink-r">{row.name}</b>
-                    <em className={`not-italic ${row.source === "Rental" || row.source === "Purchase" ? "font-bold text-[#9c4b22]" : "text-muted-r"}`}>
-                      {row.source}
-                      {row.cost ? ` · +$${row.cost}` : " · included"}
-                    </em>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className={`mt-3 rounded-lg-r p-2.5 ${plan.rentalTotal ? "bg-[#fff3e8]" : "bg-brand-50-r"}`}>
-              <small className="block text-[9px] font-bold tracking-[0.08em] text-brand-600-r">RENTAL COORDINATION</small>
-              <strong className="mt-0.5 block text-xs text-ink-r">{plan.rentalLogistics}</strong>
-              <span className="mt-0.5 block text-[10px] text-muted-r">
-                {plan.rentalTotal ? `$${plan.rentalTotal} resource cost · ${plan.rentalMinutes} min sourcing impact` : "No additional rental or purchase cost"}
-              </span>
-            </div>
-
-            <ul className="mt-3 list-disc space-y-1 pl-4 text-xs text-ink-r/80">
-              {plan.inclusions.map(item => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-
-            <div className="mt-3 border-t border-line-r pt-2.5">
-              {plan.breakdown.map(line => {
-                const [label, value] = line.split(" $");
-                return (
-                  <div key={line} className="flex justify-between py-0.5 text-[11px] text-muted-r">
-                    <span>{label}</span>
-                    <strong className="text-ink-r">{value ? `$${value}` : "Included"}</strong>
-                  </div>
-                );
-              })}
-              <div className="mt-1.5 flex justify-between text-sm">
-                <span className="text-ink-r">Estimated total</span>
-                <strong className="text-ink-r">${plan.price} CAD</strong>
-              </div>
-            </div>
-
-            <div className="mt-3 rounded-lg-r bg-[#fff3e8] p-2.5">
-              <strong className="block text-xs text-[#9c4b22]">Why this option</strong>
-              <span className="mt-0.5 block text-[11px] text-[#805338]">{plan.why}</span>
-            </div>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-function TransparencyCard({ chosen, selected, hasDrivingRoute }: { chosen: PlanOption | undefined; selected: PlanKey; hasDrivingRoute: boolean }) {
-  const score = selected === "recommended" ? 94 : selected === "complete" ? 96 : 82;
-  return (
-    <Card className="flex items-center justify-between gap-6 bg-canvas-r">
-      <div>
-        <small className="block text-[9px] font-bold tracking-[0.08em] text-brand-600-r">WHY DONEEO RECOMMENDS THIS MATCH</small>
-        <h3 className="mt-1 text-base font-bold text-ink-r">{chosen?.provider}</h3>
-        <p className="mt-1.5 max-w-[560px] text-xs leading-relaxed text-muted-r">
-          Selected from a simulated database of individual executors and established teams. Ranked job-fit
-          first—not highest price: <strong className="text-ink-r">35% expertise and task history</strong>,{" "}
-          <strong className="text-ink-r">25% {hasDrivingRoute ? "equipment and vehicle" : "equipment"} coverage</strong>,{" "}
-          <strong className="text-ink-r">20% rating and reliability</strong>, <strong className="text-ink-r">10% availability</strong>,
-          and <strong className="text-ink-r">10% total customer cost</strong>. If no complete team is available, Doneeo combines
-          compatible solo executors, assigns one lead, and verifies that their combined skills and equipment cover the full work order.
-        </p>
-      </div>
-      <div className="grid h-20 w-20 flex-none place-items-center rounded-full border-[6px] border-brand-500-r text-center">
-        <span className="text-xl font-extrabold text-brand-600-r">
-          {score}
-          <br />
-          <small className="text-[8px] font-normal">/100 fit</small>
-        </span>
-      </div>
+    <Card className="bg-canvas-r">
+      <h3 className="text-base font-bold text-ink-r">{chosen.provider}</h3>
+      <p className="mt-1.5 max-w-[560px] text-xs leading-relaxed text-muted-r">{chosen.why}</p>
+      <p className="mt-1.5 text-xs font-semibold text-ink-r">{chosen.credential}</p>
     </Card>
   );
 }
@@ -811,9 +585,7 @@ function CustomerJourneyPlan({
   finalTotal,
   protectionCost,
   assignmentWindow,
-  resourcesApproved,
   resourcesRequiringApproval,
-  resourceApprovalKey,
   resourceTask,
   answers,
   setAnswers,
@@ -828,10 +600,8 @@ function CustomerJourneyPlan({
   finalTotal: number;
   protectionCost: number;
   assignmentWindow: (assignment: ServiceAssignment, index: number, count: number) => AssignmentWindow;
-  resourcesApproved: boolean;
   resourcesRequiringApproval: PlanOption["equipmentRows"];
-  resourceApprovalKey: (name: string) => string;
-  resourceTask: (name: string) => { sequence: number; title: string };
+  resourceTask: (row: PlanOption["equipmentRows"][number]) => { sequence: number; title: string };
   answers: Answers;
   setAnswers: Dispatch<SetStateAction<Answers>>;
   billablePreparation: PreparationStep[];
@@ -977,27 +747,23 @@ function CustomerJourneyPlan({
 
       <div className="mt-4 rounded-2xl-r border border-line-r p-4">
         <div className="flex items-baseline justify-between">
-          <small className="text-[9px] font-bold tracking-[0.08em] text-brand-600-r">TOOLS & MATERIALS · CONFIRMATION AND ORDERING</small>
+          <small id="order-team-resource-review" tabIndex={-1} className="text-[9px] font-bold tracking-[0.08em] text-brand-600-r">TOOLS & MATERIALS · CONFIRMATION AND ORDERING</small>
           <strong className="text-xs text-ink-r">
-            {resourcesApproved
-              ? "Ready for plan confirmation"
-              : `${resourcesRequiringApproval.filter(row => answers[resourceApprovalKey(row.name)] !== true).length} approval needed`}
+            {resourcesRequiringApproval.length ? "Included in your estimate" : "Equipment accounted for"}
           </strong>
         </div>
         <p className="mt-1.5 text-[11px] text-muted-r">
-          Every resource is tied to the task and team that uses it. Provider-owned items are verified automatically;
-          Doneeo books rentals or purchases only after your approval.
+          Doneeo coordinates equipment for each task. Review and approve any rental or purchase in your order total.
         </p>
         <div className="mt-3 grid gap-2">
           {chosen.equipmentRows.length ? (
             chosen.equipmentRows.map(row => {
-              const task = resourceTask(row.name);
+              const task = resourceTask(row);
               const team = serviceForTask(chosen.serviceAssignments, task.sequence);
-              const approvalRequired = row.source === "Rental" || row.source === "Purchase";
-              const approved = !approvalRequired || answers[resourceApprovalKey(row.name)] === true;
+              const approved = equipmentApproved(row, answers);
               return (
                 <div
-                  key={`${row.name}-resolution`}
+                  key={row.id}
                   className={`grid gap-2 rounded-lg-r border p-3 sm:grid-cols-3 sm:items-center ${
                     approved ? "border-brand-200-r bg-brand-50-r/40" : "border-[#efc9a7] bg-[#fff9f2]"
                   }`}
@@ -1019,20 +785,7 @@ function CustomerJourneyPlan({
                   </div>
                   <div>
                     <small className="block text-[9px] font-bold text-brand-600-r">ORDER STATUS</small>
-                    {approvalRequired ? (
-                      <button
-                        onClick={() => setAnswers(current => ({ ...current, [resourceApprovalKey(row.name)]: true }))}
-                        className={`mt-1 rounded-lg-r border px-3 py-2 text-xs font-semibold ${
-                          approved ? "border-brand-500-r bg-brand-50-r text-brand-600-r" : "border-line-r bg-surface-r text-ink-r"
-                        }`}
-                      >
-                        {approved ? "✓ Approved · Doneeo will arrange" : `Approve ${row.source.toLowerCase()} · $${row.cost}`}
-                      </button>
-                    ) : (
-                      <strong className="mt-1 block text-xs text-brand-600-r">
-                        ✓ {row.source === "Provider" ? "Provider inventory verified" : "Customer supply confirmed"}
-                      </strong>
-                    )}
+                    <EquipmentChoice row={row} setAnswers={setAnswers} />
                   </div>
                 </div>
               );
@@ -1284,7 +1037,7 @@ function StopCoordination({
 export function MatchingScreen({
   analysis,
   setStage,
-  selected,
+  onViewPlan,
   setSelected,
   chosen,
   plans,
@@ -1314,9 +1067,7 @@ export function MatchingScreen({
   protectionCost,
   protection,
   setProtection,
-  resourcesApproved,
   resourcesRequiringApproval,
-  resourceApprovalKey,
   resourceTask,
   answers,
   setAnswers,
@@ -1325,7 +1076,7 @@ export function MatchingScreen({
 }: {
   analysis: PlannerAnalysis;
   setStage: (stage: number) => void;
-  selected: PlanKey;
+  onViewPlan: () => void;
   setSelected: Dispatch<SetStateAction<PlanKey>>;
   chosen: PlanOption | undefined;
   plans: PlanOption[];
@@ -1355,42 +1106,55 @@ export function MatchingScreen({
   protectionCost: number;
   protection: "none" | "standard";
   setProtection: Dispatch<SetStateAction<"none" | "standard">>;
-  resourcesApproved: boolean;
   resourcesRequiringApproval: PlanOption["equipmentRows"];
-  resourceApprovalKey: (name: string) => string;
-  resourceTask: (name: string) => { sequence: number; title: string };
+  resourceTask: (row: PlanOption["equipmentRows"][number]) => { sequence: number; title: string };
   answers: Answers;
   setAnswers: Dispatch<SetStateAction<Answers>>;
   setProviderStatus: (status: "not_sent" | "awaiting" | "accepted") => void;
   setActiveCheckpoint: (checkpoint: number) => void;
 }) {
+  if (!chosen) return null;
+
   return (
-    <section className="mx-auto max-w-[1040px] px-[6%] pb-16 pt-10">
-      <button onClick={() => setStage(1)} className="mb-6 text-sm text-muted-r transition-colors hover:text-ink-r">
-        ← Back
-      </button>
-
-      <div className="grid gap-5">
-        <MatchingIntro selected={selected} />
-
-        {chosen && (
-          <Card className="bg-canvas-r">
-            <small className="block text-[9px] font-bold tracking-[0.08em] text-brand-600-r">HOW THE SELECTED OPTION WILL BE FULFILLED</small>
-            <h3 className="mt-1 text-sm font-bold text-ink-r">{chosen.fulfillmentLabel}</h3>
-            <p className="mt-1 text-xs text-muted-r">The customer keeps one Doneeo work order, one combined price and one completion tracker.</p>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              {chosen.serviceAssignments.map(assignment => (
-                <article key={assignment.title} className="rounded-lg-r border border-line-r bg-surface-r p-3">
-                  <strong className="block text-xs text-ink-r">{assignment.title}</strong>
-                  <span className="mt-0.5 block text-[10px] text-muted-r">
-                    {assignment.executors} · {assignment.tasks}
-                  </span>
-                  <small className="mt-0.5 block text-[10px] text-subtle-r">{assignment.handoff}</small>
-                </article>
-              ))}
-            </div>
-          </Card>
-        )}
+    <OrderTeams
+      title={analysis.title}
+      tasks={analysis.tasks}
+      plans={plans}
+      chosen={chosen}
+      recommended={plans[0]?.key ?? chosen.key}
+      finalTotal={finalTotal}
+      travelAllowance={Boolean(analysis.handlingAndDelivery && (!googleRoute || chosen.repositionMinutes))}
+      canContinue
+      onSelect={setSelected}
+      onViewPlan={onViewPlan}
+      onContinue={() => {
+        setProviderStatus("not_sent");
+        setActiveCheckpoint(0);
+        setStage(3);
+      }}
+    >
+      <Disclosure summary={
+        <span>
+          Confirmed scope, route, and equipment
+          {analysis.taskBlocks?.length ? <small className="mt-1 block font-normal text-muted-r">{analysis.taskBlocks.map(block => block.title).join(" · ")}</small> : null}
+        </span>
+      }>
+        <Card className="bg-canvas-r">
+          <small className="block text-[9px] font-bold tracking-[0.08em] text-brand-600-r">HOW THE SELECTED OPTION WILL BE FULFILLED</small>
+          <h3 className="mt-1 text-sm font-bold text-ink-r">{chosen.fulfillmentLabel}</h3>
+          <p className="mt-1 text-xs text-muted-r">The customer keeps one Doneeo work order, one combined price and one completion tracker.</p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {chosen.serviceAssignments.map(assignment => (
+              <article key={assignment.title} className="rounded-lg-r border border-line-r bg-surface-r p-3">
+                <strong className="block text-xs text-ink-r">{assignment.title}</strong>
+                <span className="mt-0.5 block text-[10px] text-muted-r">
+                  {assignment.executors} · {assignment.tasks}
+                </span>
+                <small className="mt-0.5 block text-[10px] text-subtle-r">{assignment.handoff}</small>
+              </article>
+            ))}
+          </div>
+        </Card>
 
         <div className="grid grid-cols-3 divide-x divide-line-r rounded-2xl-r border border-line-r bg-canvas-r">
           <div className="p-4">
@@ -1424,16 +1188,11 @@ export function MatchingScreen({
           totalHigh={totalHigh}
         />
 
-        <PlanGrid
-          plans={plans}
-          selected={selected}
-          setSelected={setSelected}
-          analysis={analysis}
-          requestedSchedule={requestedSchedule}
-          assignmentWindow={assignmentWindow}
-        />
 
-        <TransparencyCard chosen={chosen} selected={selected} hasDrivingRoute={hasDrivingRoute} />
+      </Disclosure>
+
+      <Disclosure summary="Team selection and estimated timing">
+        <TransparencyCard chosen={chosen} />
 
         <ExecutionSummary
           requestedSchedule={requestedSchedule}
@@ -1449,45 +1208,27 @@ export function MatchingScreen({
           hasDrivingRoute={hasDrivingRoute}
         />
 
-        {chosen && (
-          <CustomerJourneyPlan
-            chosen={chosen}
-            analysis={analysis}
-            routeNodes={routeNodes}
-            requestedSchedule={requestedSchedule}
-            plannedExecutionMinutes={plannedExecutionMinutes}
-            finalTotal={finalTotal}
-            protectionCost={protectionCost}
-            assignmentWindow={assignmentWindow}
-            resourcesApproved={resourcesApproved}
-            resourcesRequiringApproval={resourcesRequiringApproval}
-            resourceApprovalKey={resourceApprovalKey}
-            resourceTask={resourceTask}
-            answers={answers}
-            setAnswers={setAnswers}
-            billablePreparation={billablePreparation}
-            executionTimeline={executionTimeline}
-          />
-        )}
+      </Disclosure>
 
-        <ProtectionCard protection={protection} setProtection={setProtection} />
-        <StopCoordination routeNodes={routeNodes} answers={answers} setAnswers={setAnswers} />
+      <CustomerJourneyPlan
+        chosen={chosen}
+        analysis={analysis}
+        routeNodes={routeNodes}
+        requestedSchedule={requestedSchedule}
+        plannedExecutionMinutes={plannedExecutionMinutes}
+        finalTotal={finalTotal}
+        protectionCost={protectionCost}
+        assignmentWindow={assignmentWindow}
+        resourcesRequiringApproval={resourcesRequiringApproval}
+        resourceTask={resourceTask}
+        answers={answers}
+        setAnswers={setAnswers}
+        billablePreparation={billablePreparation}
+        executionTimeline={executionTimeline}
+      />
 
-        <Button
-          variant="primary"
-          size="lg"
-          disabled={!resourcesApproved}
-          onClick={() => {
-            if (!resourcesApproved) return;
-            setProviderStatus("not_sent");
-            setActiveCheckpoint(0);
-            setStage(3);
-          }}
-        >
-          {resourcesApproved ? `Confirm complete work order · $${finalTotal}` : "Approve rental and purchase items to continue"}
-          <span aria-hidden="true">→</span>
-        </Button>
-      </div>
-    </section>
+      <Disclosure summary="Optional service protection"><ProtectionCard protection={protection} setProtection={setProtection} /></Disclosure>
+      <Disclosure summary="Add a contact for pickup or service"><StopCoordination routeNodes={routeNodes} answers={answers} setAnswers={setAnswers} /></Disclosure>
+    </OrderTeams>
   );
 }

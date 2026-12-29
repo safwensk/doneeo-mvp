@@ -1,4 +1,5 @@
 // Extracted from app/page.tsx — behavior unchanged.
+import type { QuoteTiming } from "./quote-feasibility";
 
 export type PlanKey = "budget" | "recommended" | "complete";
 export type Answers = Record<string, string | boolean>;
@@ -30,6 +31,7 @@ export type PlanOption = {
   customerParticipation?: string;
   rentalLogistics: string;
   rentalMinutes: number;
+  timing?: QuoteTiming;
   fulfillmentLabel: string;
   serviceAssignments: ServiceAssignment[];
 };

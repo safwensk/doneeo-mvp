@@ -1,4 +1,5 @@
 import type { PlannerAnalysis } from "../../lib/planner";
+import type { ReactNode } from "react";
 import { Button } from "./ui/Button";
 import { Card } from "./ui/Card";
 
@@ -23,6 +24,8 @@ type PlanReviewProps = {
   analysis: PlannerAnalysis;
   busy: boolean;
   error?: string;
+  blockedRentals?: Array<{ id: string; name: string }>;
+  onSupplyEquipment?: (id: string) => void;
   confirmed?: boolean;
   title?: string;
   editor: PlanReviewEditor | null;
@@ -30,6 +33,7 @@ type PlanReviewProps = {
   onEdit: (stepId: string, revision: string) => Promise<boolean>;
   onConfirm: () => Promise<void> | void;
   onBack?: () => void;
+  requestPhotos?: ReactNode;
 };
 
 function focusStepChange(field: HTMLTextAreaElement | null) {
@@ -101,6 +105,7 @@ function ReviewSteps({ steps, busy, editor, setEditor, analysis, onEdit, error }
     <ol className="mt-4 grid gap-3">
       {steps.map((step, index) => {
         const savedRevision = savedEdits.get(step.id);
+        const planningNote = analysis.planningNotes?.[step.id];
         const activeEditor = editor?.stepId === step.id ? editor : null;
         return (
           <li key={step.id} className="rounded-xl-r border border-line-r bg-canvas-r px-4 py-3">
@@ -108,6 +113,7 @@ function ReviewSteps({ steps, busy, editor, setEditor, analysis, onEdit, error }
               <div className="min-w-0">
                 <strong className="block break-words text-sm text-ink-r">{index + 1}. {step.title}</strong>
                 {step.detail && <p className="mt-1 break-words text-xs text-muted-r">{step.detail}</p>}
+                {planningNote && <p className="mt-1 break-words text-sm text-muted-r">{planningNote}</p>}
                 {savedRevision && <p className="mt-2 break-words text-sm text-brand-600-r">{savedRevision}</p>}
               </div>
               {step.editable && !activeEditor && (
@@ -165,6 +171,8 @@ export function PlanReview({
   analysis,
   busy,
   error,
+  blockedRentals = [],
+  onSupplyEquipment,
   confirmed,
   title = "Review your job plan",
   editor,
@@ -172,6 +180,7 @@ export function PlanReview({
   onEdit,
   onConfirm,
   onBack,
+  requestPhotos,
 }: PlanReviewProps) {
   const tasks = reviewTasks(analysis);
   const preparation = analysis.preparation.map((step, index) => ({
@@ -219,8 +228,18 @@ export function PlanReview({
           )}
         </Card>
       ))}
+      {requestPhotos && <Card>{requestPhotos}</Card>}
       {error && !editor && (
         <p role="alert" className="rounded-xl-r border border-[#efcaca] bg-[#fff1f1] px-4 py-3 text-sm text-[#9b2c2c]">{error}</p>
+      )}
+      {!editor && onSupplyEquipment && blockedRentals.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-2" aria-label="Use equipment you already have">
+          {blockedRentals.map(item => (
+            <Button key={item.id} type="button" variant="ghost" disabled={busy} onClick={() => onSupplyEquipment(item.id)}>
+              I have it: {item.name}
+            </Button>
+          ))}
+        </div>
       )}
       <div className="flex flex-wrap items-center justify-end gap-2">
         {onBack && <Button type="button" variant="ghost" disabled={busy || editor !== null} onClick={onBack}>Back to conversation</Button>}

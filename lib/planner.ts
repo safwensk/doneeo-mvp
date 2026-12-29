@@ -54,6 +54,7 @@ export type RulesGateResult = {
 };
 
 export type PlannerAnalysis = {
+  decisionState?: import("./planning-decisions").PlanningDecisions;
   category: JobCategory;
   title: string;
   summary: string;
@@ -64,16 +65,27 @@ export type PlannerAnalysis = {
   tasks: string[];
   taskBlocks?: CustomerTaskBlock[];
   compoundTaskPlan?: true;
+  twoLegRoute?: true;
   localTaskModel?: string;
   aiAssisted?: true;
+  planningNotes?: Record<string, string>;
+  questionGuidance?: Record<string, string>;
   /** Exact customer clauses accepted by a local operation builder. Rechecked on every revision. */
   verifiedTaskClauses?: string[];
+  operations?: import("./architect-operations").OperationDraft;
   handlingAndDelivery?: HandlingAndDelivery;
   planEdits?: Array<{ stepId: string; title: string; revision: string }>;
   planConfirmed?: boolean;
   stops: string[];
   routeNodes: RouteNode[];
   scheduleWindow: ScheduleWindow | null;
+  visitSchedule?: {
+    visitsPerCycle: number;
+    firstDate?: string;
+    requestedWindows?: string;
+    attendancePhaseIds: string[];
+    returnCondition: string;
+  };
   preparation: PreparationStep[];
   items: string[];
   customerCanHelp: boolean | null;
@@ -108,6 +120,7 @@ export type TaskPrimitive = {
   dependencies: string[];
   domain?: string;
   stage?: "preparation" | "verification";
+  coordinatedByDoneeo?: true;
   lowMinutes?: number;
   highMinutes?: number;
   minimumCrew?: number;
@@ -117,13 +130,14 @@ export type TaskPrimitive = {
   workAction?: "pickup" | "delivery" | "installation";
   itemId?: string;
   occurrence?: number;
+  firstVisitOnly?: true;
 };
 
 export type ResourceGap = {
   id: string;
   name: string;
   kind: "tool" | "equipment" | "vehicle" | "material" | "consumable";
-  status: "customer_confirmed" | "executor_to_verify" | "purchase_required" | "rental_fallback";
+  status: "customer_confirmed" | "executor_to_verify" | "purchase_required" | "rental_fallback" | "rental_requested";
   resolution: string;
   estimatedCost: number;
 };
@@ -205,6 +219,9 @@ export type ScheduleWindow = {
   deadlineTime?: string;
   arrivalLabel: string;
   deadlineLabel?: string;
+  /** Hard on-site access bounds from the request, distinct from an arrival commitment. */
+  accessWindow?: { opensAt: string; closesAt: string };
+  arrivalIsFlexible?: true;
   /**
    * Derived backward from arrivalTime when the job needs preparation. This is
    * when the executor's day starts, NOT when the customer is owed anyone on
@@ -235,6 +252,7 @@ export type EquipmentRequirement = {
   required: boolean;
   rentalEstimate: number;
   supplyType?: "reusable" | "consumable";
+  suppliedOnSite?: true;
 };
 
 const clockPattern = String.raw`(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)`;
@@ -309,25 +327,80 @@ function titleCaseDate(value: string) {
   return value.trim().replace(/\b\w/g, letter => letter.toUpperCase());
 }
 
+const unknownScheduleDate = "Requested Date";
+const accessClock = String.raw`\d{1,2}(?::[0-5]\d|\s*h(?:\s*[0-5]\d)?)?(?:\s*[ap]\.?m\.?)?`;
+const accessSite = String.raw`(?:venue|site|premises|building|on[- ]site work|salle|lieu|site|local|batiment)`;
+const hardAccessCue = String.raw`(?:${accessSite}\s+(?:only\s+(?:allows?|permits?)\s+access|access\s+(?:is\s+)?(?:only|restricted)|(?:is\s+)?(?:accessible\s+only|open\s+only)|must\s+(?:happen|be\s+completed)|n['’](?:est\s+accessible|ouvre)\s+que)|(?:access|acces)\s+(?:(?:to\s+the|au|a\s+la|a\s+l['’])\s+${accessSite}\s+)?(?:(?:is|est)\s+)?(?:(?:allowed|permitted|autorise|permis|restreint)\s+)?(?:only|uniquement|seulement|restricted))`;
+const hardAccessRange = new RegExp(String.raw`\b${hardAccessCue}\s*(?:[:=]\s*)?(?:(?:from|between|de|entre)\s+)?(${accessClock})\s*(?:[-–—]|\b(?:to|and|a|et)\b)\s*(${accessClock})(?![\w:])`, "i");
+
+function foldScheduleText(text: string) {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+function accessClockParts(token: string) {
+  const match = /^(\d{1,2})(?:\s*([:h])\s*([0-5]\d)?)?(?:\s*([ap])\.?m\.?)?$/.exec(token.trim());
+  if (!match) return;
+  return { hour: Number(match[1]), minute: Number(match[3] ?? 0), meridiem: match[4], separator: match[2], padded: match[1].startsWith("0") };
+}
+
+function readHardAccessWindow(source: string) {
+  const folded = foldScheduleText(source);
+  const range = hardAccessRange.exec(folded) ?? new RegExp(
+    String.raw`\b(?:we have only|we only have|i only have|nous avons seulement)\s+(${accessClock})\s*[-–—]\s*(${accessClock})(?![\w:])`, "i",
+  ).exec(folded);
+  if (!range) return;
+  const start = accessClockParts(range[1]);
+  const end = accessClockParts(range[2]);
+  if (!start || !end) return;
+  const ticks = (value: typeof start) => (value.hour % 12) * 60 + value.minute;
+  const enteredMeridiem = start.meridiem ?? end.meridiem;
+  if (enteredMeridiem) {
+    if ([start, end].some(value => value.hour < 1 || value.hour > 12 || value.separator === "h")) return;
+    if ((!start.meridiem || !end.meridiem) && ticks(start) > ticks(end)) return;
+  } else if (![start, end].every(value => value.hour < 24 && value.separator)
+    || ![start, end].some(value => value.separator === "h" || value.hour > 12 || value.padded)) return;
+  const format = (value: typeof start) => {
+    const meridiem = value.meridiem ?? enteredMeridiem ?? (value.hour < 12 ? "a" : "p");
+    return normalizeClock(String(value.hour % 12 || 12), String(value.minute), meridiem + "m");
+  };
+  const opensAt = format(start);
+  const closesAt = format(end);
+  return { opensAt, closesAt };
+}
+
+export function accessServiceDate(value: string) {
+  const source = foldScheduleText(value);
+  const iso = source.match(/\b[0-9]{4}-[0-9]{2}-[0-9]{2}\b/)?.[0];
+  const canonical = iso && new Date(iso + "T12:00:00Z");
+  if (canonical && Number.isFinite(canonical.valueOf()) && canonical.toISOString().slice(0, 10) === iso) return iso;
+  const label = source.match(/\b(?:(?:next\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|today|tomorrow|(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)(?:\s+prochain)?|demain|aujourd['’]hui)\b/)?.[0];
+  return label ? titleCaseDate(label) : undefined;
+}
+
 export function extractScheduleWindow(sourceText: string): ScheduleWindow | null {
   sourceText = normalizeIntakeForInference(sourceText);
+  const accessWindow = readHardAccessWindow(sourceText);
   const visitWindow = readRecurringVisitWindow(sourceText);
   const dateMatch = sourceText.match(/\b(today|tomorrow|next\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b/i);
-  const dateLabel = titleCaseDate(dateMatch?.[1] || visitWindow?.day || "Requested date");
+  const dateLabel = (accessWindow && accessServiceDate(sourceText)) || titleCaseDate(dateMatch?.[1] || visitWindow?.day || unknownScheduleDate);
   const deadlineRegex = new RegExp(String.raw`\b(?:finish|complete|completed|done|end)[^.;\n]{0,35}?\b(?:before|by)\s+${clockPattern}`, "i");
-  const looseDeadlineRegex = new RegExp(String.raw`\b(?:before|no later than)\s+${clockPattern}`, "i");
-  const deadlineMatch = sourceText.match(deadlineRegex) || sourceText.match(looseDeadlineRegex);
-  const deadlineTime = deadlineMatch ? normalizeClock(deadlineMatch[1], deadlineMatch[2], deadlineMatch[3]) : visitWindow?.deadlineTime;
+  const looseDeadlineRegex = new RegExp(String.raw`\b(?:before|no later than)\s+${clockPattern}`, "gi");
+  const deadlineMatch = sourceText.match(deadlineRegex) || [...sourceText.matchAll(looseDeadlineRegex)].find(match => {
+    const prior = sourceText.slice(Math.max(0, match.index - 48), match.index);
+    return !/\b(?:rental|equipment) return\s+(?:is\s+)?(?:due\s+)?$/i.test(prior);
+  });
+  const deadlineTime = deadlineMatch ? normalizeClock(deadlineMatch[1], deadlineMatch[2], deadlineMatch[3]) : accessWindow?.closesAt ?? visitWindow?.deadlineTime;
 
   const explicitArrivalRegex = new RegExp(String.raw`\b(?:arrive|arrival|start|starting|begin|be there|show up)\s+(?:at|by)\s+${clockPattern}`, "i");
   const datedArrivalRegex = new RegExp(String.raw`\b(?:today|tomorrow|next\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b[^.;\n]{0,30}?\bat\s+${clockPattern}`, "i");
-  let arrivalMatch = sourceText.match(explicitArrivalRegex) || sourceText.match(datedArrivalRegex);
+  const shortArrival = new RegExp(String.raw`^(?:today|tomorrow|(?:next\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))\s+${clockPattern}\s*$`, "i");
+  let arrivalMatch = sourceText.match(explicitArrivalRegex) || sourceText.match(datedArrivalRegex) || sourceText.match(shortArrival);
 
   if (!arrivalMatch) {
     const allAtTimes = Array.from(sourceText.matchAll(new RegExp(String.raw`\bat\s+${clockPattern}`, "gi")));
     arrivalMatch = allAtTimes.find(match => {
       const prefix = sourceText.slice(Math.max(0, (match.index || 0) - 35), match.index || 0);
-      return !/(?:finish|complete|completed|done|end|before|no later than)\s*$/i.test(prefix);
+      return !/(?:finish|complete|completed|done|end|before|no later than|opens?|closes?|pickup|pick up|return)\s*$/i.test(prefix);
     }) || null;
   }
 
@@ -343,14 +416,18 @@ export function extractScheduleWindow(sourceText: string): ScheduleWindow | null
       ? normalizeClock(looseStartMatch[1], looseStartMatch[2], "AM")
       : datedLooseStartMatch
         ? normalizeClock(datedLooseStartMatch[1], datedLooseStartMatch[2], "AM")
-        : visitWindow?.arrivalTime ?? "";
+        : accessWindow?.opensAt ?? visitWindow?.arrivalTime ?? "";
   if (!arrivalTime && !deadlineTime) return null;
+  const flexible = accessWindow && !arrivalMatch && !looseStartMatch && !datedLooseStartMatch;
   return {
     dateLabel,
     arrivalTime,
     deadlineTime,
-    arrivalLabel: arrivalTime ? `${dateLabel} at ${arrivalTime}` : `${dateLabel} · arrival time to confirm`,
-    deadlineLabel: deadlineTime ? `${dateLabel} by ${deadlineTime}` : undefined,
+    arrivalLabel: flexible ? `${dateLabel} · access opens at ${arrivalTime}`
+      : arrivalTime ? `${dateLabel} at ${arrivalTime}` : `${dateLabel} · arrival time to confirm`,
+    deadlineLabel: deadlineTime ? accessWindow && deadlineTime === accessWindow.closesAt ? `${dateLabel} · access closes at ${deadlineTime}` : `${dateLabel} by ${deadlineTime}` : undefined,
+    ...(accessWindow ? { accessWindow } : {}),
+    ...(flexible ? { arrivalIsFlexible: true as const } : {}),
   };
 }
 
@@ -358,7 +435,7 @@ function cleanRouteText(value: string) {
   return value
     .split(/\b(?:I|we|the customer)\s+(?:cannot|can't|can not|won't|will not|am unable|are unable)\b|\b(?:finish|complete|completed|done|deadline)\b/i)[0]
     .split(/[.!?]\s+(?=(?:The|There|This|It|Both|All|Each|I|We|Pick|Collect|Deliver|Bring|Carry|Move|Install|Mount|Remove)\b)/i)[0]
-    .split(/\b(?:then|after (?:that|this|delivery)|next)\s*,?\s+(?=(?:move|carry|lift|shift|relocate|reposition)\b)/i)[0]
+    .split(/\b(?:then|after (?:that|this|delivery)|next)\s*,?\s+(?=(?:move|carry|lift|shift|relocate|reposition|assemble|disassemble|replace|change)\b)/i)[0]
     .split(/\b(?:both|all|each)\s+(?:tables?|items?|pieces?|objects?)\s+(?:are|is|weigh|have)\b/i)[0]
     .split(/\s+(?:and\s+)?(?:then\s+)?(?:install|instal|connect|hook\s*up|set\s*up|commission)\b/i)[0]
     .replace(/\s+(?:on\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)(?:\s+at\s+\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)?)?(?:\s+and)?$/i, "")
@@ -701,7 +778,8 @@ export function confirmedSofaStopAddress(value: unknown) {
   return typeof value === "string" && extractStreetAddresses(value.trim()).length > 0 ? value.trim() : undefined;
 }
 
-export function marketplaceSofaIntake(analysis: Pick<PlannerAnalysis, "sourceText" | "extractedAnswers">) {
+export function marketplaceSofaIntake(analysis: Pick<PlannerAnalysis, "sourceText" | "extractedAnswers" | "twoLegRoute">) {
+  if (analysis.twoLegRoute) return;
   const source = normalizeIntakeForInference(analysis.sourceText);
   const deliveryVerb = /\b(?:bring|deliver|drop\s*off|take|carry)\b[^.;\n]{0,100}\bto\b/i;
   const delivery = deliveryVerb.exec(source);
@@ -785,6 +863,15 @@ export function confirmedDishwasherAddress(id: typeof dishwasherAddressIds[numbe
   const location = cleanRouteText(value).replace(/^at\s+/i, "");
   const namedStreet = /^\d{1,6}[a-z]?\s+\p{L}[\p{L}\p{M}'’.-]+\s+\p{L}[\p{L}\p{M}'’.-]+/iu;
   return namedStreet.test(location) && !countedObjectPattern.test(location) ? location : "";
+}
+
+export function confirmedNumberedStopAddress(value: unknown) {
+  const address = confirmedDishwasherAddress("delivery_address", value);
+  if (address || typeof value !== "string") return address;
+  const location = cleanRouteText(value);
+  const namedRetailer = /\b(?:costco|ikea|walmart|home depot|rona|store|shop|retailer|warehouse)\b/i.test(location)
+    && !/^(?:(?:my|our|the|a|an)\s+)?(?:costco|ikea|walmart|home depot|rona|store|shop|retailer|warehouse)$/i.test(location);
+  return namedRetailer ? location : "";
 }
 
 function dishwasherDeliveryIndex(nodes: RouteNode[]) {
@@ -922,6 +1009,8 @@ function enrichCompositeRequest(analysis: PlannerAnalysis): PlannerAnalysis {
 function requestProvidesAddressForQuestion(question: PlannerQuestion, sourceText: string, category: JobCategory) {
   const concept = `${question.id} ${question.label}`.toLowerCase();
   if (["pickup_address", "service_address", "delivery_address"].includes(question.id) && isCompositeDishwasherRequest(sourceText)) return false;
+  // A street address elsewhere in the request says nothing about this particular stop.
+  if (/^stop_\d+_address$/.test(question.id)) return false;
   const isAccessQuestion = /(floor|elevator|stairs|loading|parking|access|entrance|door|gate)/.test(concept);
   const isAddressQuestion = !isAccessQuestion && /(address|where (?:is|will|should)|(?:work|service|installation|cleaning|pickup|delivery) location)/.test(concept);
   if (!isAddressQuestion) return false;
@@ -975,11 +1064,15 @@ export function schedulingQuestionTopic(question: PlannerQuestion): "arrival" | 
 }
 
 export function requestAlreadyAnswersQuestion(question: PlannerQuestion, analysis: PlannerAnalysis) {
+  if (analysis.twoLegRoute && /^(?:stop_\d+_|second_pickup_|route_review$)/.test(question.id)) return false;
   const sourceText = analysis.sourceText;
   const source = normalizeIntakeForInference(sourceText).toLowerCase();
   const concept = `${question.id} ${question.label}`.toLowerCase();
   const suppliedSchedule = extractScheduleWindow(sourceText);
   const schedulingTopic = schedulingQuestionTopic(question);
+
+  const addressStop = question.id.match(/^stop_(\d+)_address$/);
+  if (addressStop) return Boolean(confirmedNumberedStopAddress(analysis.routeNodes[Number(addressStop[1]) - 1]?.location));
 
   const stopQuestion = question.id.match(/^stop_(\d+)_(floor|elevator|vehicle_access|access)$/);
   if (stopQuestion) {
@@ -1157,22 +1250,39 @@ export function enforceSafety(analysis: PlannerAnalysis): PlannerAnalysis {
   });
   const dishwasherDelivery = isCompositeDishwasherRequest(normalizedSource);
   const derivedRoute = dishwasherDelivery || analysis.compoundTaskPlan ? analysis.routeNodes : deriveRouteNodes(normalizedSource);
-  const routeNodes = sofaIntake?.routeNodes ?? (dishwasherDelivery || derivedRoute.length >= 2 ? derivedRoute : (analysis.routeNodes || []));
+  const requestedRoute = sofaIntake?.routeNodes ?? (dishwasherDelivery || derivedRoute.length >= 2 ? derivedRoute : (analysis.routeNodes || []));
+  const useNumberedStops = !sofaIntake && !analysis.compoundTaskPlan && (!dishwasherDelivery || requestedRoute.length > 2);
+  const routeNodes = useNumberedStops ? requestedRoute.map((node, index) => {
+    const address = confirmedNumberedStopAddress(answered[`stop_${index + 1}_address`]);
+    return address ? { ...node, location: address } : node;
+  }) : requestedRoute;
   const stops = sofaIntake || routeNodes.length ? routeNodes.map(node => node.location) : analysis.stops;
   const confirmedSchedule = typeof answered.schedule === "string" ? extractScheduleWindow(answered.schedule) : null;
-  const scheduleWindow = extractScheduleWindow(analysis.sourceText) || confirmedSchedule || analysis.scheduleWindow || null;
-  const useNumberedStops = !sofaIntake && !analysis.compoundTaskPlan && (!dishwasherDelivery || routeNodes.length > 2);
+  const requestedSchedule = extractScheduleWindow(analysis.sourceText);
+  let scheduleWindow = requestedSchedule || confirmedSchedule || analysis.scheduleWindow || null;
+  if (requestedSchedule?.accessWindow) {
+    const confirmedDate = (typeof answered.access_service_date === "string" ? accessServiceDate(answered.access_service_date) : undefined)
+      ?? (typeof answered.schedule === "string" ? accessServiceDate(answered.schedule) : undefined);
+    const dateLabel = requestedSchedule.dateLabel === unknownScheduleDate ? confirmedDate ?? requestedSchedule.dateLabel : requestedSchedule.dateLabel;
+    // The extracted opening-hours label also appears in the known answers.
+    // It is still site access, even when read back on the next turn.
+    const selectedArrival = typeof answered.schedule === "string" && answered.schedule !== requestedSchedule.arrivalLabel
+      && !/\baccess opens at\b/i.test(answered.schedule) ? confirmedSchedule?.arrivalTime : undefined;
+    const arrivalTime = requestedSchedule.arrivalIsFlexible ? selectedArrival || requestedSchedule.arrivalTime : requestedSchedule.arrivalTime;
+    const arrivalIsFlexible = requestedSchedule.arrivalIsFlexible && !selectedArrival ? true : undefined;
+    scheduleWindow = { ...requestedSchedule, dateLabel, arrivalTime, arrivalIsFlexible,
+      arrivalLabel: arrivalIsFlexible ? dateLabel + " · access opens at " + arrivalTime : dateLabel + " at " + arrivalTime,
+      deadlineLabel: requestedSchedule.deadlineLabel?.replace(requestedSchedule.dateLabel, dateLabel) };
+  }
   const requiredStopAccess = useNumberedStops && routeNodes.length >= 2 ? stopAccessQuestions(stops) : [];
   const requiredStopAddresses: PlannerQuestion[] = (useNumberedStops ? routeNodes : []).flatMap((node, index) => {
-    const location = node.location.trim();
-    const hasStreetNumber = /\b\d{1,6}\s+[A-Za-zÀ-ÖØ-öø-ÿ]/.test(location);
-    const isNamedRetailer = /\b(?:costco|ikea|walmart|home depot|rona|store|shop|retailer|warehouse)\b/i.test(location)
-      && !/^\s*(?:store|shop|retailer|warehouse)\s*$/i.test(location);
-    if (hasStreetNumber || isNamedRetailer) return [];
+    if (confirmedNumberedStopAddress(node.location)) return [];
+    const stopLabel = node.actions.some(action => /^deliver\b/i.test(action)) ? "Delivery"
+      : node.actions.some(action => /^pick\s*up\b/i.test(action)) ? "Pickup" : `Stop ${index + 1}`;
     return [{
       id: `stop_${index + 1}_address`,
-      label: `${location} · What is the exact address?`,
-      help: "Required to calculate the ordered route, travel time and nearby provider availability.",
+      label: `${stopLabel} · What is the exact address?`,
+      help: "Enter the street number, street name, city, and apartment or unit if applicable.",
       type: "text" as const,
       required: true,
     }];

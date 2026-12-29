@@ -113,6 +113,11 @@ type Workstream = NonNullable<PlannerAnalysis["intelligence"]>["workstreams"][nu
 export function formExecutorTeam(analysis: PlannerAnalysis, paidCrew: number, workstreams?: Workstream[]): FormedExecutorTeam {
   const [cleaner, driver, handler, installer, plumber, electrician, mountLead, organizer, gardener] = executorPool;
   const domains = new Set(workstreams?.map(stream => stream.domain) ?? analysis.intelligence?.domains?.map(domain => domain.id));
+  const coordinationPhases = new Set(analysis.intelligence?.primitives.filter(phase => phase.coordinatedByDoneeo).map(phase => phase.id));
+  if (coordinationPhases.size) {
+    const fieldWork = (workstreams ?? analysis.intelligence!.workstreams).filter(stream => stream.phaseIds.some(id => !coordinationPhases.has(id)));
+    for (const domain of domains) if (!fieldWork.some(stream => stream.domain === domain)) domains.delete(domain);
+  }
   const requestedTrades = new Set(workstreams
     ? workstreams.flatMap(stream => stream.requiredTrades ?? [])
     : analysis.intelligence?.workstreams.flatMap(stream => stream.requiredTrades ?? []) ?? []);

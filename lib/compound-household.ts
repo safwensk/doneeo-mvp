@@ -12,10 +12,13 @@ type Operation = {
   minutes: number;
   equipment?: string[];
   question?: [string, string];
+  intake?: readonly (readonly [string, string])[];
   route?: "pickup" | "donation";
   sortingChecks?: true;
   sortingRestriction?: string;
   minimumCrew?: number;
+  proof?: string;
+  firstVisitOnly?: boolean;
 };
 
 const equipment: Record<string, EquipmentRequirement> = {
@@ -102,11 +105,24 @@ function sinkReplacement(outcomes: Outcome[], request: string): Operation[] | un
   ];
 }
 
-function operationFor(outcome: Outcome, previous: Operation | undefined, next: Outcome | undefined, request: string): Operation | undefined {
+function operationFor(outcome: Outcome, previous: Operation | undefined, next: Outcome | undefined, analysis: PlannerAnalysis): Operation | undefined {
+  const { sourceText: request, extractedAnswers: answers } = analysis;
   const text = fold(outcome.clause);
   if (outcome.inference?.action === "organize") {
     const { subject, complement } = outcome.inference;
     return { title: `Sort ${subject} ${complement}`, domain: "organization", minutes: 30, sortingChecks: true };
+  }
+  const trimAccess = `${text} ${answers.yard_condition ?? ""}`.replace(/\b(?:no ladder (?:is )?(?:needed|required)|without (?:a )?ladder)\b/gi, "");
+  const elevatedTrim = /\b(?:above ground[- ]level reach|(?:need|requires?) (?:a )?ladder|ladder (?:is )?(?:needed|required)|(?:on|from|with) (?:a |the )?ladder|high branches|overhead)\b/i;
+  if (outcome.action === "garden" && /\btrim\b.{0,60}\b(?:garden|hedges?|shrubs?)\b/.test(text) && !elevatedTrim.test(trimAccess)) {
+    const subject = text.match(/\btrim\b.{0,60}\b(hedges?|shrubs?)\b/)?.[1] ?? "garden plants";
+    return { title: `Trim the requested ${subject} from ground level and clear clippings according to the agreed disposal plan`,
+      domain: "yard_garden", minutes: 60, equipment: ["garden_tools"], intake: [
+        ["yard_size", "What size area or length of hedge needs trimming?"],
+        ["yard_condition", "How overgrown is the area, and is any trimming above ground-level reach?"],
+        ["yard_equipment", "Which suitable trimming tools are already available and working?"],
+        ["yard_disposal", "Where should the clippings go when the trimming is complete?"],
+      ] };
   }
   if (outcome.action === "assemble") {
     const dismantle = /\b(?:disassemble|dismantle|take apart|demonter)\b/.test(text);
@@ -130,6 +146,37 @@ function operationFor(outcome: Outcome, previous: Operation | undefined, next: O
     };
   }
   if (outcome.action === "move") {
+    const localGarage = /\b(?:to|into)\s+(?:(?:the|my|our)\s+)?(?:garage|grage)\s*$/;
+    if (outcome.itemIds.includes("boxes") && localGarage.test(text) && extractStreetAddresses(request).length <= 1
+      && !/\b(?:another|other|separate|off[- ]site)\s+(?:garage|property|address)|\b(?:pick\s*up|deliver|transport)\b/.test(text)) {
+      const count = Number(String(answers.box_details ?? "").match(/^\s*(\d{1,3})\b/)?.[1]
+        ?? text.match(/\b(\d{1,3})\s+boxes\b/)?.[1] ?? 0);
+      const weight = `${answers.heaviest_box ?? ""} ${answers.handling_size_weight ?? ""} ${text}`;
+      const heavy = Number(weight.match(/\b(\d+(?:\.\d+)?)\s*kg\b/i)?.[1] ?? 0) >= 23
+        || Number(weight.match(/\b(\d+(?:\.\d+)?)\s*(?:lbs?|pounds?)\b/i)?.[1] ?? 0) >= 50
+        || /\b(?:two[- ]person|very heavy)\b/i.test(weight);
+      return { title: `Carry ${count || "the"} boxes to the garage and verify placement`, domain: "transport_handling",
+        minutes: count ? Math.max(20, count * 4) : 30, minimumCrew: heavy ? 2 : 1,
+        ...(heavy ? { equipment: ["dolly"] } : {}), intake: [
+          ...(!count ? [["box_details", "How many boxes need to go to the garage?"]] as const : []),
+          ...(!answers.handling_size_weight ? [["heaviest_box", "What is the approximate weight of the heaviest box?"]] as const : []),
+          ["handling_access", "Where are the boxes now, and are there stairs or other obstacles on the path to the garage?"],
+        ] };
+    }
+    const trashSetOut = /^(?:move|take|carry|put) (?:out (?:(?:the|my|our) )?(?:trash|garbage|rubbish)|(?:(?:the|my|our) )?(?:trash|garbage|rubbish)(?: bags?)? out)\s*$/;
+    const offsiteTrash = /\b(?:off[- ]?site|landfill|dump(?:ing)? site|transfer station|recycling cent(?:er|re)|another address|(?:haul|drive|take) (?:it |them |the bags )?away)\b/i;
+    if (outcome.itemIds.includes("household_trash") && trashSetOut.test(text)
+      && answers.hidden_hazards !== true && !/^\s*(?:yes|oui)\b/i.test(String(answers.hidden_hazards ?? ""))
+      && !offsiteTrash.test(String(answers.trash_destination ?? ""))
+      && !/\b(?:hazardous waste|chemicals?|solvents?|asbestos|biohazard|broken glass)\b/i.test(`${answers.trash_scope ?? ""} ${answers.hidden_hazards ?? ""}`)) {
+      const bags = Number(String(answers.trash_amount ?? "").match(/\b(\d+)\s+bags?\b/i)?.[1] ?? 0);
+      return { title: "Carry the approved household trash to the agreed on-site collection point", domain: "transport_handling",
+        minutes: Math.max(15, bags * 3), intake: [
+          ["trash_amount", "How many bags of household trash should be carried out?"],
+          ["trash_destination", "Where on the property should the bags go, such as a trash bin, trash room or curb?"],
+          ["hidden_hazards", "Is there anything hazardous or sharp mixed in with the household trash?"],
+        ] };
+    }
     const stack = text.match(/\b((?:old |disassembled )?(?:desk|table|bed) (?:parts|pieces)) stacked (flat )?((?:next to|beside|inside|in) (?:the |my |our )?(?:recycling room|storage room|garage|closet))$/);
     if (stack) return move(`Stack the ${stack[1]} ${stack[2] ?? ""}${stack[3]}. Leave the access path clear.`, 15);
     const portableItems = /\b(?:bags?|boxes|bins?|totes?|sacs?|cartons?|bacs?)\b/;
@@ -213,12 +260,122 @@ function operationFor(outcome: Outcome, previous: Operation | undefined, next: O
   }
 }
 
+// Small, bounded visits can reuse the normal access, schedule, task and proof
+// machinery. Refuse partial matches and let the broader planner review them.
+function routineVisit(source: string, outcomes: Outcome[], answers: PlannerAnalysis["extractedAnswers"]): Operation[] | undefined {
+  const text = fold(source);
+  if (/\b(?:repair|install|electrical|plumb\w*|wiring|gas|medical|medication|medicament|soins|livr\w*|deliver|transport|paint|remove|secur\w*|drill|demont\w*|packages?|poubelles?|hazard\w*|mold|high ladder|ladder|echelle)\b/.test(text)) return;
+  const enter: [string,string][] = /\b(?:open the door|i.ll be home|ouvre la porte|ouvrir la porte|a la maison|serai la)\b/.test(text)
+    ? [] : [["home_access","Who will provide access and secure the property after the visit?"]];
+  if (/\bcarpet (?:extraction|shampooing)\b/.test(text) && /\bvacuum\w*\b/.test(text) &&
+      /\bwip\w* tables\b/.test(text) && outcomes.every(o => o.action === "clean") &&
+      !/\b(?:kitchen|bathroom|windows?|dishes|chairs?|bins?|laundry|trash|move furniture)\b/.test(text)) {
+    return [
+      { title:"Extract and clean the carpet, then check drying time", domain:"cleaning", minutes:75,
+        equipment:["carpet_extractor","cleaning_products"], intake:[...enter,
+          ["carpet_surface","How large is the carpet, is extraction permitted and how much drying time is available before the room reopens?"]],
+        proof:"Verify the result and confirm the room can reopen by the agreed time." },
+      { title:"Wipe tables and vacuum the hard floor", domain:"cleaning", minutes:45,
+        equipment:["cleaning_equipment","cleaning_products"],intake:[["surface_notes","Are there surface restrictions or allergies?"]],
+        proof:"Review the tables and floor with the customer before handoff." }
+    ];
+  }
+  if (outcomes.length === 2 && outcomes[0].action === "organize" && outcomes[1].action === "mount" &&
+      outcomes[1].itemIds.includes("shelf") && /\bgarage\b/.test(text)) {
+    const count = fold(outcomes[1].clause).match(/\b(\d{1,2}|one|two|three|four) (?:shelf|shelves)\b/)?.[1];
+    const quantity = count && (Number(count) || (["one","two","three","four"].indexOf(count) + 1));
+    return [
+      { title: "Organize the garage and clear the agreed work area", domain:"organization", minutes:90, sortingChecks:true,
+        intake:[["organization_size","How large and full is the garage?"],["sorting_decisions","Who will decide what to keep and where to put it?"],
+          ["organization_heavy_items","Any heavy, fragile or hazardous items to set aside?"]] },
+      { title: "Mount " + (count ?? "the") + " shelves and verify their final placement", domain:"mounting",
+        minutes: 15 + 25 * (quantity || 1), equipment:["drill","mounting_hardware"],
+        intake:[["shelf_scope","What size and load rating are the shelves, and where should they go?"],
+          ["wall_type","What is the garage wall made of?"],["mount_hardware_status","Do you have compatible brackets and fasteners?"],
+          ["concealed_services","Are there pipes, wiring or restrictions at the proposed location?"]],
+        proof:"Verify wall suitability, mounting hardware, stability and agreed placement." }
+    ];
+  }
+  if (outcomes.length === 2 && outcomes.every(o => o.action === "clean") && /kitchen/.test(fold(outcomes[0].clause))
+      && outcomes[1].itemIds.includes("window") && /first visit/.test(text) && /every|weekly/.test(text)) {
+    return [
+      { title:"Clean the kitchen on each scheduled visit", domain:"cleaning", minutes:60,
+        equipment:["cleaning_equipment","cleaning_products"],
+        intake:[...enter,["cleaning_depth","How much cleaning does the kitchen need each visit?"],
+          ["surface_notes","Any allergies, delicate surfaces or products to avoid?"]],
+        proof:"Review the kitchen after each visit." },
+      { title:"Wash the windows on the first visit only", domain:"cleaning", minutes:30, firstVisitOnly:true,
+        equipment:["cleaning_equipment","cleaning_products"],
+        intake:[["window_scope","How many windows need washing, which sides and can they be reached from the floor?"]],
+        proof:"Check the agreed windows on the first visit. Exclude this work from all later visits." }
+    ];
+  }
+  if (outcomes.length <= 1 && outcomes.every(o => o.action === "clean") &&
+      /\b(?:menage|nettoyer)\b/.test(text) && /\b(?:standard|leger)\b/.test(text) &&
+      !/\b(?:vitres?|fenetres?|laver|sous-sol|autre|et ensuite|aussi|puis|recur\w*|chaque|semaine)\b/.test(text)) {
+    const rooms = ["cuisine","salle de bain","salon","chambre"].filter(room => text.includes(room));
+    if (rooms.length !== 1) return;
+    return [{ title: "Nettoyer les surfaces et le sol de la " + rooms[0].replace(/^salon$/, "pièce de séjour")
+        + (text.includes("douche") ? ", y compris la douche et l’évier" : ""),
+      domain: "cleaning", minutes: 60, equipment: ["cleaning_equipment","cleaning_products"],
+      intake: [...enter, ["surface_notes","Quels produits ou surfaces faut-il éviter? Y a-t-il des allergies?"]],
+      proof: "Vérifier les surfaces et le sol avec le client avant de fermer la demande." }];
+  }
+  if (outcomes.length === 1 && outcomes[0].action === "organize" &&
+      /\bplier\b.{0,40}\bling[e] propre\b/.test(text) && /\branger\b/.test(text) && !/\b(?:laver aussi|puis|repasser|ensuite)\b/.test(text)) {
+    const baskets = text.match(/\b(\d{1,2}) paniers?\b/)?.[1];
+    if (!baskets || Number(baskets) < 1 || !/chambre/.test(text)) return;
+    return [{ title: "Plier le linge propre de " + baskets + " paniers et le ranger dans la chambre",
+      domain:"organization", minutes: 15 * Number(baskets), intake: enter,
+      proof:"Vérifier avec le client le rangement de chaque panier." }];
+  }
+  if (outcomes.length || /\b(?:clean|wash|sort|collect|do laundry|nettoy\w*|grocery|shopping|buy|other chores|another job|also help)\b/.test(text)) return;
+  const water = /\b(?:water|arroser)\b.{0,35}\b(?:plants?|plantes?)\b/.test(text);
+  const feed = /\b(?:feed|nourrir)\b.{0,20}\b(?:cat|chat)\b/.test(text);
+  const walk = /\b(?:walk|promener|marche pour)\b.{0,20}\b(?:dog|chien)\b|\bchien en promenade\b/.test(text);
+  if (!water && !feed && !walk) return;
+  const tasks: Operation[] = [];
+  const french = /arroser|chat\b|chien/.test(text);
+  const recurring = /\b(?:every|weekly|daily|chaque|semaines|tous les)\b/.test(text);
+  const recurringQuestions: [string,string][] = recurring ? [["preferred_visits", french ?
+    "À quelle date les visites commencent-elles et quelles sont les exceptions à l’horaire indiqué?" :
+    "When should the visits start, and are there exceptions to the schedule you gave?"]] : [];
+  const access = [...enter,...recurringQuestions];
+  if (water) {
+    const count = text.match(/(\d{1,3}) (?:indoor )?(?:plants?|plantes?)\b/)?.[1];
+    const intake: [string,string][] = [...access];
+    if (!count) intake.push(["plant_count","How many plants need watering, and where are they?"]);
+    if (!/instructions.{0,30}(?:pot|label)/.test(text)) intake.push(["plant_instructions", "What watering instructions should we follow for each group of plants?"]);
+    tasks.push({title: french ? "Arroser les " + (count ?? "") + " plantes selon les instructions" :
+      "Water " + (count ?? "the") + " plants according to their instructions", domain:"yard_garden",
+      minutes: Math.max(15, 2 * Number(count ?? 10)), intake, proof:"Check each pot and record any plant skipped or needing attention."});
+  }
+  if (feed) tasks.push({ title:french ? "Nourrir le chat selon les instructions" : "Feed the cat using the agreed food and portions",
+    domain:"general_maintenance", minutes:15, intake:[...access, ["feeding_instructions","Which food, portion, feeding time and access precautions should the helper follow?"],
+      ["emergency_contact","Who can the helper reach if the cat needs attention?"]], proof:"Record feeding, report any issue and confirm the cat is secure." });
+  if (walk) {
+    const duration = text.match(/\b(\d{1,3})\s*(?:minutes?|min)\b/)?.[1]
+      ?? String(answers.walk_duration ?? "").match(/^(\d{1,3})(?:\s*(?:minutes?|min))?$/i)?.[1];
+    const intake: [string,string][] = [...access];
+    if (!duration) intake.push(["walk_duration","How long should each walk be?"]);
+    if (!/sociable|temperament|reactiv/.test(text) || !/leash|laisse/.test(text))
+      intake.push(["dog_handling","What size and temperament is the dog, and which leash or harness should the helper use?"]);
+    intake.push(["emergency_contact", french ? "Qui joindre en cas de problème pendant la promenade?" : "Who can the helper reach during the walk?"]);
+    tasks.push({title: (french ? "Promener le chien en laisse" : "Walk the dog on leash") + (duration ? " · " + duration + " minutes" : ""),
+      domain:"general_maintenance", minutes: Number(duration || 30) + 10, intake, proof:"Confirm the walk duration and safe handoff back to the designated person."});
+  }
+  return tasks.sort((a,b) => {
+    const position = (op:Operation) => text.search(op.domain === "yard_garden" ? /water|arroser/ : /cat|chat/i.test(op.title) ? /feed|nourrir/ : /walk|promen|marche/);
+    return position(a) - position(b);
+  });
+}
+
 export function planCompoundHouseholdWork(analysis: PlannerAnalysis, catalog: Record<string, EquipmentRequirement>) {
   if (analysis.handlingAndDelivery || isCompositeDishwasherRequest(analysis.sourceText)) return;
   const outcomes = requestedPlanOutcomes(analysis.sourceText);
   const modelUsed = outcomes.some(outcome => outcome.inference);
   const containers = outcomes.length === 2 ? onsiteContainerWork(analysis.sourceText, analysis.verifiedTaskClauses) : undefined;
-  let operations: Operation[] | undefined;
+  let operations: Operation[] | undefined = routineVisit(analysis.sourceText, outcomes, analysis.extractedAnswers);
   if (containers) {
     const { items, origin, destination, count, approximate, handTruck, staffKey } = containers;
     const minutes = Math.max(15, Math.ceil(count * 1.5 / 5) * 5);
@@ -237,7 +394,7 @@ export function planCompoundHouseholdWork(analysis: PlannerAnalysis, catalog: Re
   if (!operations) {
     operations = [];
     for (const [index, outcome] of outcomes.entries()) {
-      const operation = operationFor(outcome, operations.at(-1), outcomes[index + 1], analysis.sourceText);
+      const operation = operationFor(outcome, operations.at(-1), outcomes[index + 1], analysis);
       if (!operation) return;
       operations.push(operation);
     }
@@ -277,6 +434,9 @@ export function planCompoundHouseholdWork(analysis: PlannerAnalysis, catalog: Re
     const taskBlockId = `task_${index + 1}_${operation.domain}`;
     const previous = operations[index - 1];
     if (operation.question) ask(`compound_${index + 1}_${operation.question[0]}`, operation.question[1], taskBlockId);
+    for (const [id, label] of operation.intake ?? []) {
+      if (analysis.extractedAnswers[id] === undefined && !questions.some(question => question.id === id)) ask(id, label, taskBlockId);
+    }
     if (operation.route === "pickup" && !externalAddress) ask("compound_pickup_address", "What is the civic address for grocery pickup?", taskBlockId);
     if (operation.route === "donation" && !externalAddress) ask("compound_donation_address", "What is the civic address of the donation centre?", taskBlockId);
     const resources = [...(operation.equipment ?? []), ...(operation.route ? ["vehicle"] : []), "ppe"];
@@ -286,6 +446,7 @@ export function planCompoundHouseholdWork(analysis: PlannerAnalysis, catalog: Re
       label: operation.title, quantity: 1, unitMinutes: operation.minutes, personMinutes: operation.minutes * minimumCrew, parallelizable: false,
       dependencies: previous ? [`compound_${index}_${previous.domain}${previous.sortingChecks ? "_verify" : ""}`] : [],
       domain: operation.domain,
+      ...(operation.firstVisitOnly ? { firstVisitOnly: true as const } : {}),
       lowMinutes: Math.ceil(operation.minutes * 0.8), highMinutes: Math.ceil(operation.minutes * 1.5), minimumCrew, recommendedCrew: minimumCrew,
       qualification: operation.domain === "electrical" || operation.domain === "plumbing" ? "licensed_professional"
         : ["furniture_assembly", "mounting"].includes(operation.domain) ? "skilled_executor" : "general_helper",
@@ -301,7 +462,7 @@ export function planCompoundHouseholdWork(analysis: PlannerAnalysis, catalog: Re
     ] : [primitive];
     const completionGate = operation.sortingChecks
       ? ["The customer approves the labels and final placement. Leave any excluded items in place.", operation.sortingRestriction].filter(Boolean).join(" ")
-      : undefined;
+      : operation.proof;
     return { primitive, phases, completionGate, resourceIds: resources, requiresVehicle: Boolean(operation.route) };
   });
   const ids = new Set(taskDetails.flatMap(task => task.resourceIds));

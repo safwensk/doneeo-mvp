@@ -1,0 +1,1901 @@
+id,address,postal_code,borough,latitude,longitude
+mtl-0001,2280 Boulevard Henri-Bourassa Est,H2B 1T5,Ahuntsic-Cartierville,45.575582,-73.654866
+mtl-0002,10464 Avenue Charton,H2B 2E1,Ahuntsic-Cartierville,45.569963,-73.654219
+mtl-0003,10200 Avenue Hamelin,H2B 2E6,Ahuntsic-Cartierville,45.569245,-73.650777
+mtl-0004,10630 Avenue De Lorimier,H2B 2J3,Ahuntsic-Cartierville,45.572852,-73.655298
+mtl-0005,10534 Rue des Prairies,H2B 2K6,Ahuntsic-Cartierville,45.572975,-73.65359
+mtl-0006,10344 Rue Parthenais,H2B 2L7,Ahuntsic-Cartierville,45.572637,-73.650985
+mtl-0007,10197 Rue De Martigny,H2B 2M4,Ahuntsic-Cartierville,45.572596,-73.647956
+mtl-0008,10363 Rue Rancourt,H2B 2P2,Ahuntsic-Cartierville,45.57429,-73.650089
+mtl-0009,10172 Rue D'Iberville,H2B 2T6,Ahuntsic-Cartierville,45.574557,-73.645745
+mtl-0010,10375 Rue D'Iberville,H2B 2T8,Ahuntsic-Cartierville,45.576167,-73.648511
+mtl-0011,9702 Rue J.-J.-Gagnier,H2B 2Z5,Ahuntsic-Cartierville,45.575724,-73.638148
+mtl-0012,811 Boulevard Gouin Est,H2C 1A9,Ahuntsic-Cartierville,45.558993,-73.668364
+mtl-0013,960 Rue Fleury Est,H2C 1P5,Ahuntsic-Cartierville,45.557488,-73.659285
+mtl-0014,1622 Rue Linden,H2C 1T5,Ahuntsic-Cartierville,45.564132,-73.654056
+mtl-0015,1714 Rue Francheville (Montréal),H2C 1X9,Ahuntsic-Cartierville,45.564244,-73.649259
+mtl-0016,1540 Rue Sauvé Est,H2C 2A7,Ahuntsic-Cartierville,45.560896,-73.649048
+mtl-0017,10863 Avenue Durham,H2C 2G8,Ahuntsic-Cartierville,45.558792,-73.670842
+mtl-0018,10194 Avenue Péloquin,H2C 2J8,Ahuntsic-Cartierville,45.556495,-73.658632
+mtl-0019,10362 Avenue Péloquin,H2C 2K1,Ahuntsic-Cartierville,45.557164,-73.66104
+mtl-0020,10626 Avenue Péloquin,H2C 2K3,Ahuntsic-Cartierville,45.558434,-73.665262
+mtl-0021,10135 Avenue Saint-Charles,H2C 2L5,Ahuntsic-Cartierville,45.557173,-73.656822
+mtl-0022,9920 Rue Chambord,H2C 2P9,Ahuntsic-Cartierville,45.558121,-73.653393
+mtl-0023,10225A Rue Chambord,H2C 2R3,Ahuntsic-Cartierville,45.559563,-73.65682
+mtl-0024,10549B Avenue Christophe-Colomb,H2C 2V3,Ahuntsic-Cartierville,45.562526,-73.661312
+mtl-0025,9747 Boulevard Olympia,H2C 2V6,Ahuntsic-Cartierville,45.559945,-73.649606
+mtl-0026,10562 Boulevard Olympia,H2C 2W3,Ahuntsic-Cartierville,45.562896,-73.661283
+mtl-0027,10568 Boulevard Olympia,H2C 2W3,Ahuntsic-Cartierville,45.562942,-73.661446
+mtl-0028,10745 Rue Francis,H2C 3A7,Ahuntsic-Cartierville,45.565731,-73.661524
+mtl-0029,8881 Avenue Henri-Julien,H2M 1M7,Ahuntsic-Cartierville,45.545443,-73.642719
+mtl-0030,9457 Rue Basile-Routhier,H2M 1T7,Ahuntsic-Cartierville,45.550814,-73.650309
+mtl-0031,8932 Rue Foucher,H2M 1V7,Ahuntsic-Cartierville,45.548721,-73.642208
+mtl-0032,9460 Rue Foucher,H2M 1W2,Ahuntsic-Cartierville,45.551064,-73.650152
+mtl-0033,9230A Avenue Millen,H2M 1W7,Ahuntsic-Cartierville,45.550561,-73.646306
+mtl-0034,8922 Avenue De Chateaubriand,H2M 1X7,Ahuntsic-Cartierville,45.549793,-73.641066
+mtl-0035,9342 Avenue De Chateaubriand,H2M 1Y1,Ahuntsic-Cartierville,45.551695,-73.647699
+mtl-0036,9175 Place De Galinée,H2M 2A4,Ahuntsic-Cartierville,45.558153,-73.640791
+mtl-0037,9260A Avenue Papineau,H2M 2C9,Ahuntsic-Cartierville,45.561646,-73.639341
+mtl-0038,8764 Rue Marcel-Cadieux,H2M 2L1,Ahuntsic-Cartierville,45.550581,-73.637546
+mtl-0039,1720 Rue Émile-Yelle,H2M 2L2,Ahuntsic-Cartierville,45.558356,-73.632462
+mtl-0040,9226 Avenue Roland-Milette,H2M 2M2,Ahuntsic-Cartierville,45.555233,-73.642741
+mtl-0041,9232 Avenue Roland-Milette,H2M 2M2,Ahuntsic-Cartierville,45.555262,-73.642962
+mtl-0042,9185 Boulevard Saint-Laurent,H2N 1N2,Ahuntsic-Cartierville,45.54414,-73.649485
+mtl-0043,9050A Rue Clark,H2N 1R8,Ahuntsic-Cartierville,45.542226,-73.647962
+mtl-0044,9180 Rue Waverly,H2N 1T9,Ahuntsic-Cartierville,45.541128,-73.650877
+mtl-0045,9094 Rue Meunier,H2N 1W2,Ahuntsic-Cartierville,45.539528,-73.650068
+mtl-0046,9275 Rue Tolhurst,H2N 1X1,Ahuntsic-Cartierville,45.540046,-73.65297
+mtl-0047,9057 Rue Verville,H2N 1Y2,Ahuntsic-Cartierville,45.537948,-73.650409
+mtl-0048,185 Rue Sauvé Est,H3L 1H2,Ahuntsic-Cartierville,45.548439,-73.659212
+mtl-0049,264 Allée Sauriol,H3L 1Y1,Ahuntsic-Cartierville,45.543482,-73.663574
+mtl-0050,300 Rue Sauvé Ouest,H3L 1Z4,Ahuntsic-Cartierville,45.542151,-73.662403
+mtl-0051,10010 Rue Laverdure,H3L 2L3,Ahuntsic-Cartierville,45.548831,-73.659986
+mtl-0052,9752 Boulevard Saint-Laurent,H3L 2N3,Ahuntsic-Cartierville,45.546243,-73.658525
+mtl-0053,10211 Boulevard Saint-Laurent,H3L 2N5,Ahuntsic-Cartierville,45.548352,-73.663224
+mtl-0054,9920 Boulevard Saint-Laurent,H3L 2N7,Ahuntsic-Cartierville,45.546798,-73.660409
+mtl-0055,10490 Rue Clark,H3L 2S2,Ahuntsic-Cartierville,45.548323,-73.668376
+mtl-0056,10119 Rue Saint-Urbain,H3L 2T5,Ahuntsic-Cartierville,45.546291,-73.663054
+mtl-0057,10642 Rue Waverly,H3L 2W6,Ahuntsic-Cartierville,45.547736,-73.671592
+mtl-0058,10335 Rue Meunier,H3L 2Z3,Ahuntsic-Cartierville,45.545373,-73.667494
+mtl-0059,10744 Rue Meunier,H3L 2Z6,Ahuntsic-Cartierville,45.546994,-73.674292
+mtl-0060,10850 Rue Jeanne-Mance,H3L 3C4,Ahuntsic-Cartierville,45.546287,-73.676446
+mtl-0061,10580 Rue Hogue,H3L 3J2,Ahuntsic-Cartierville,45.543225,-73.673245
+mtl-0062,12096 Rue Poincaré,H3L 3M3,Ahuntsic-Cartierville,45.545728,-73.695593
+mtl-0063,11890 Rue Zotique-Racicot,H3L 3M7,Ahuntsic-Cartierville,45.543374,-73.690764
+mtl-0064,12059 Rue Deschamps,H3L 3M8,Ahuntsic-Cartierville,45.545036,-73.694657
+mtl-0065,450 Boulevard Gouin Ouest,H3L 3W3,Ahuntsic-Cartierville,45.547361,-73.683971
+mtl-0066,2232 Boulevard Gouin Ouest,H3M 1B2,Ahuntsic-Cartierville,45.542536,-73.70382
+mtl-0067,3615 Place Élie-Auclair,H3M 1E3,Ahuntsic-Cartierville,45.538642,-73.705998
+mtl-0068,3795 Place Élie-Auclair,H3M 1E3,Ahuntsic-Cartierville,45.538288,-73.706571
+mtl-0069,12073 Place Cléophas-Soucy,H3M 1J2,Ahuntsic-Cartierville,45.538392,-73.702899
+mtl-0070,2620 Rue Dudemaine,H3M 1R6,Ahuntsic-Cartierville,45.533849,-73.693641
+mtl-0071,11799 Avenue De Poutrincourt,H3M 2A2,Ahuntsic-Cartierville,45.534763,-73.695565
+mtl-0072,11786 Rue James-Morrice,H3M 2G2,Ahuntsic-Cartierville,45.535244,-73.694382
+mtl-0073,12128 Rue James-Morrice,H3M 2H1,Ahuntsic-Cartierville,45.539846,-73.701736
+mtl-0074,11896 Rue Suzor-Coté,H3M 2J2,Ahuntsic-Cartierville,45.537225,-73.696172
+mtl-0075,11943 Boulevard Taylor,H3M 2J6,Ahuntsic-Cartierville,45.538755,-73.69614
+mtl-0076,11322 Rue Tardivel,H3M 2L1,Ahuntsic-Cartierville,45.533448,-73.688621
+mtl-0077,12253 Avenue De Saint-Castin,H3M 2L6,Ahuntsic-Cartierville,45.542607,-73.70286
+mtl-0078,11404 Rue Frigon,H3M 2R5,Ahuntsic-Cartierville,45.535229,-73.687219
+mtl-0079,12201 Rue Letellier,H3M 2Z9,Ahuntsic-Cartierville,45.545264,-73.69816
+mtl-0080,12100 Rue Daigle,H4J 1S7,Ahuntsic-Cartierville,45.53645,-73.705373
+mtl-0081,12079 Rue Lavigne,H4J 1Y1,Ahuntsic-Cartierville,45.534172,-73.70791
+mtl-0082,12140 Boulevard O'Brien,H4J 1Z2,Ahuntsic-Cartierville,45.53405,-73.710034
+mtl-0083,11831 Boulevard Saint-Germain,H4J 2A1,Ahuntsic-Cartierville,45.529679,-73.703767
+mtl-0084,11834 Rue De Meulles,H4J 2E5,Ahuntsic-Cartierville,45.526593,-73.707561
+mtl-0085,11888 Rue De Meulles,H4J 2E6,Ahuntsic-Cartierville,45.527598,-73.709053
+mtl-0086,12473 Rue De Serres,H4J 2H3,Ahuntsic-Cartierville,45.535194,-73.721744
+mtl-0087,11778 Rue du Général-Giraud,H4J 2H6,Ahuntsic-Cartierville,45.525019,-73.707884
+mtl-0088,12470 Rue Grenet,H4J 2K3,Ahuntsic-Cartierville,45.534453,-73.723091
+mtl-0089,12268 Rue Ranger,H4J 2L2,Ahuntsic-Cartierville,45.531147,-73.720492
+mtl-0090,12425 Avenue de Rivoli,H4J 2L8,Ahuntsic-Cartierville,45.53281,-73.723109
+mtl-0091,7805 Rue De Villebon,H4K 1E9,Ahuntsic-Cartierville,45.522383,-73.737379
+mtl-0092,6900 Avenue Jean-Bourdon,H4K 1G6,Ahuntsic-Cartierville,45.525897,-73.728347
+mtl-0093,7055 Avenue Jean-Bourdon,H4K 1G7,Ahuntsic-Cartierville,45.525591,-73.730132
+mtl-0094,12000 Rue Jasmin,H4K 1V7,Ahuntsic-Cartierville,45.521825,-73.728455
+mtl-0095,12291 Avenue du Beau-Bois,H4K 2Z3,Ahuntsic-Cartierville,45.521673,-73.738356
+mtl-0096,10292 Rue Romuald-Trudeau,H4N 2X9,Ahuntsic-Cartierville,45.534873,-73.674203
+mtl-0097,1060 Rue Émilien-Daoust,H4N 2Y9,Ahuntsic-Cartierville,45.538253,-73.670816
+mtl-0098,1965 Rue Robertine-Barry,H4N 3G2,Ahuntsic-Cartierville,45.534523,-73.669081
+mtl-0099,1855 Rue Olivier-Berthelet,H4N 3L3,Ahuntsic-Cartierville,45.534201,-73.67113
+mtl-0100,10223 Rue René-Bauset,H4N 3M4,Ahuntsic-Cartierville,45.538911,-73.670157
+mtl-0101,8501 Rue Jarry Est,H1J 1H7,Anjou,45.616057,-73.566018
+mtl-0102,9054 Place de Louresse Nord,H1J 1V7,Anjou,45.606587,-73.579318
+mtl-0103,7332 Avenue de Champchevrier,H1J 1W6,Anjou,45.60281,-73.572591
+mtl-0104,7360 Avenue de Champchevrier,H1J 1W6,Anjou,45.602651,-73.572236
+mtl-0105,8662 Avenue d'Allonnes,H1J 1W7,Anjou,45.60319,-73.576972
+mtl-0106,8583 Avenue d'Allonnes,H1J 1W8,Anjou,45.60334,-73.575777
+mtl-0107,8401 Boulevard des Galeries-d'Anjou,H1J 1W9,Anjou,45.601532,-73.573869
+mtl-0108,8741 Place des Lilas,H1J 1Z7,Anjou,45.60648,-73.574838
+mtl-0109,8758 Place des Lilas,H1J 1Z7,Anjou,45.607069,-73.575169
+mtl-0110,8923 Avenue des Tourelles,H1J 2A5,Anjou,45.607122,-73.576146
+mtl-0111,7200 Avenue de Pruniers,H1J 2B5,Anjou,45.604507,-73.578206
+mtl-0112,9040 Avenue d'Allonnes,H1J 2B9,Anjou,45.604322,-73.579597
+mtl-0113,9340 Avenue des Tourelles,H1J 2E1,Anjou,45.608852,-73.580346
+mtl-0114,9231 Avenue des Tourelles,H1J 2E4,Anjou,45.608647,-73.578851
+mtl-0115,7181 Avenue de l'Alsace,H1J 2K5,Anjou,45.60547,-73.581354
+mtl-0116,8440 Boulevard des Galeries-d'Anjou,H1J 2K7,Anjou,45.601002,-73.574682
+mtl-0117,7028 Avenue Marie-G.-Lajoie,H1J 2R7,Anjou,45.604502,-73.586993
+mtl-0118,11220 Rue Colbert (Anjou),H1J 2S4,Anjou,45.616855,-73.590719
+mtl-0119,10062 Promenade des Riverains,H1J 2T9,Anjou,45.605625,-73.590085
+mtl-0120,10096 Promenade des Riverains,H1J 2V6,Anjou,45.605955,-73.590671
+mtl-0121,11200 Rue Renaude-Lapointe,H1J 2V7,Anjou,45.611205,-73.596459
+mtl-0122,10151 Boulevard des Galeries-d'Anjou,H1J 2Y4,Anjou,45.60812,-73.58924
+mtl-0123,7070 Avenue de la Source,H1J 2Y8,Anjou,45.607233,-73.590505
+mtl-0124,10258 Boulevard des Galeries-d'Anjou,H1J 2Z2,Anjou,45.608604,-73.591423
+mtl-0125,10287 Boulevard des Galeries-d'Anjou,H1J 3A6,Anjou,45.609412,-73.591626
+mtl-0126,8300 Boulevard Métropolitain,H1K 1A2,Anjou,45.611431,-73.559836
+mtl-0127,8362 Avenue de Villandry,H1K 1B3,Anjou,45.610849,-73.558462
+mtl-0128,7783A Place Pigeon,H1K 1B5,Anjou,45.612467,-73.55794
+mtl-0129,8512 Avenue du Chardonnet,H1K 1B6,Anjou,45.61213,-73.556267
+mtl-0130,7851 Boulevard de Châteauneuf,H1K 1C9,Anjou,45.605121,-73.559192
+mtl-0131,7901 Boulevard de Châteauneuf,H1K 1C9,Anjou,45.605589,-73.559125
+mtl-0132,8817 Avenue Georges,H1K 1K1,Anjou,45.61367,-73.549621
+mtl-0133,7620 Boulevard Wilfrid-Pelletier,H1K 1L2,Anjou,45.600777,-73.554493
+mtl-0134,8003 Boulevard Wilfrid-Pelletier,H1K 1L5,Anjou,45.603983,-73.553855
+mtl-0135,8370 Place de Chanceaux,H1K 1M7,Anjou,45.607205,-73.552155
+mtl-0136,8456 Place Verdelles,H1K 1M9,Anjou,45.609068,-73.549276
+mtl-0137,8347 Place de Croissy,H1K 1R5,Anjou,45.606386,-73.54696
+mtl-0138,8364 Place de Croissy,H1K 1R6,Anjou,45.606253,-73.548684
+mtl-0139,7950 Avenue de la Seine,H1K 1T7,Anjou,45.601047,-73.547789
+mtl-0140,7821 Avenue de la Seine,H1K 1T8,Anjou,45.600207,-73.548691
+mtl-0141,8310 Avenue du Curé-Clermont,H1K 1Y1,Anjou,45.604755,-73.545062
+mtl-0142,8201 Avenue du Mail,H1K 1Z5,Anjou,45.602962,-73.544928
+mtl-0143,8319 Avenue du Mail,H1K 1Z7,Anjou,45.604656,-73.544727
+mtl-0144,8355 Avenue du Mail,H1K 1Z7,Anjou,45.605357,-73.544482
+mtl-0145,8656 Avenue Éric,H1K 2A2,Anjou,45.607599,-73.541875
+mtl-0146,7635 Avenue du Rhône,H1K 2B1,Anjou,45.597243,-73.546607
+mtl-0147,7010A Avenue Rondeau,H1K 2P2,Anjou,45.61384,-73.546787
+mtl-0148,7086 Avenue Rondeau,H1K 2P2,Anjou,45.614307,-73.547794
+mtl-0149,7104 Avenue Rondeau,H1K 2P2,Anjou,45.614361,-73.547992
+mtl-0150,7051 Avenue Lévesque,H1K 2P6,Anjou,45.613983,-73.54762
+mtl-0151,7809 Avenue Lévesque,H1K 2R1,Anjou,45.616777,-73.554079
+mtl-0152,7025 Avenue Rhéaume,H1K 2S4,Anjou,45.613354,-73.547503
+mtl-0153,7790A Avenue Rhéaume,H1K 2S8,Anjou,45.616032,-73.554456
+mtl-0154,7427 Avenue Guy,H1K 2V2,Anjou,45.614621,-73.551701
+mtl-0155,7831 Avenue Guy,H1K 2V3,Anjou,45.616144,-73.555236
+mtl-0156,7004 Avenue Mousseau,H1K 2W1,Anjou,45.612247,-73.548451
+mtl-0157,5824 Avenue Des Ormeaux,H1K 2X2,Anjou,45.608605,-73.54219
+mtl-0158,7435 Avenue Des Ormeaux,H1K 2X8,Anjou,45.613642,-73.552652
+mtl-0159,5801 Avenue Azilda,H1K 2Z6,Anjou,45.60816,-73.541865
+mtl-0160,6983 Avenue Azilda,H1K 3A2,Anjou,45.611116,-73.548742
+mtl-0161,6601 Avenue Baldwin,H1K 3C4,Anjou,45.609762,-73.547041
+mtl-0162,7764 Avenue Baldwin,H1K 3E2,Anjou,45.613311,-73.556049
+mtl-0163,5262 Boulevard Roi-René,H1K 3E3,Anjou,45.603567,-73.53797
+mtl-0164,5404 Boulevard Roi-René,H1K 3E3,Anjou,45.604369,-73.538065
+mtl-0165,5442 Boulevard Roi-René,H1K 3E3,Anjou,45.604588,-73.538206
+mtl-0166,5640A Boulevard Roi-René,H1K 3E3,Anjou,45.605384,-73.53987
+mtl-0167,5211 Boulevard Roi-René,H1K 3E4,Anjou,45.603186,-73.537467
+mtl-0168,5561 Boulevard Roi-René,H1K 3E5,Anjou,45.605483,-73.538639
+mtl-0169,5790 Boulevard Roi-René,H1K 3E7,Anjou,45.60615,-73.541476
+mtl-0170,6568 Boulevard Roi-René,H1K 3G3,Anjou,45.609564,-73.549629
+mtl-0171,5533 Avenue de Verneuil,H1K 3J7,Anjou,45.6047,-73.538934
+mtl-0172,5642 Avenue de Verneuil,H1K 3J8,Anjou,45.604852,-73.540378
+mtl-0173,7362 Avenue de Fougeray,H1K 3K1,Anjou,45.6103,-73.553194
+mtl-0174,7523A Avenue d'Argenton,H1K 3K5,Anjou,45.610446,-73.554255
+mtl-0175,7820A Avenue Pigeon,H1K 3K6,Anjou,45.612097,-73.558273
+mtl-0176,7381 Avenue du Cellier,H1K 3L1,Anjou,45.60959,-73.554118
+mtl-0177,7403 Avenue de la Loire,H1K 3M4,Anjou,45.609022,-73.554644
+mtl-0178,5541 Place Saint-Donat Sud,H1K 3P9,Anjou,45.60416,-73.539937
+mtl-0179,6062 Avenue des Angevins,H1K 3R3,Anjou,45.60539,-73.547498
+mtl-0180,6092 Avenue des Angevins,H1K 3R3,Anjou,45.605484,-73.54793
+mtl-0181,7806 Place de Blain,H1K 3T1,Anjou,45.60774,-73.562101
+mtl-0182,8037 Place de Spalding,H1K 3W6,Anjou,45.603759,-73.552137
+mtl-0183,7750 Avenue du Ronceray,H1K 3W8,Anjou,45.605852,-73.560264
+mtl-0184,7768 Avenue Bodinier,H1K 4C5,Anjou,45.604095,-73.560593
+mtl-0185,7840 Avenue Bodinier,H1K 4C5,Anjou,45.605009,-73.560616
+mtl-0186,7571 Avenue de Bourgneuf,H1K 4C7,Anjou,45.604301,-73.561517
+mtl-0187,7111 Avenue Rondeau,H1K 4S7,Anjou,45.61478,-73.547887
+mtl-0188,9236 Avenue André-Mathieu,H1K 4Z8,Anjou,45.615717,-73.549207
+mtl-0189,7151 Avenue de la Nantaise,H1M 1B4,Anjou,45.594102,-73.55616
+mtl-0190,7370 Avenue des Closeries,H1M 1J5,Anjou,45.593617,-73.546927
+mtl-0191,6534 Terrasse du Val-d'Anjou,H1M 1T1,Anjou,45.596624,-73.552935
+mtl-0192,6272 Place des Pignerolles,H1M 1T6,Anjou,45.595059,-73.549706
+mtl-0193,6128 Boulevard des Galeries-d'Anjou,H1M 1V8,Anjou,45.592301,-73.549773
+mtl-0194,6208 Boulevard des Galeries-d'Anjou,H1M 1V8,Anjou,45.592956,-73.550549
+mtl-0195,5924 Avenue du Bocage,H1M 1X2,Anjou,45.590633,-73.549525
+mtl-0196,5988 Avenue du Bocage,H1M 1X2,Anjou,45.591399,-73.55098
+mtl-0197,6216 Avenue des Jalesnes,H1M 1Y2,Anjou,45.591588,-73.5524
+mtl-0198,6251 Avenue des Jalesnes,H1M 1Y3,Anjou,45.592005,-73.552433
+mtl-0199,6230 Boulevard des Roseraies,H1M 2S1,Anjou,45.595666,-73.55056
+mtl-0200,6512 Boulevard des Roseraies,H1M 2S2,Anjou,45.59598,-73.553748
+mtl-0201,2392 Avenue Lockhart,H3P 1X5,Côte-des-Neiges - Notre-Dame-de-Grâce,45.51523,-73.634106
+mtl-0202,3441 Avenue Glencoe,H3R 2C5,Côte-des-Neiges - Notre-Dame-de-Grâce,45.507708,-73.641088
+mtl-0203,7435 Avenue Glenwood,H3R 2S9,Côte-des-Neiges - Notre-Dame-de-Grâce,45.507331,-73.640063
+mtl-0204,7435 Rue de Bernières,H3R 2T2,Côte-des-Neiges - Notre-Dame-de-Grâce,45.507988,-73.639745
+mtl-0205,6235 Avenue de Darlington,H3S 0A5,Côte-des-Neiges - Notre-Dame-de-Grâce,45.508342,-73.626686
+mtl-0206,2855E Avenue Barclay,H3S 1J7,Côte-des-Neiges - Notre-Dame-de-Grâce,45.509728,-73.629511
+mtl-0207,3260 Avenue Barclay,H3S 1K1,Côte-des-Neiges - Notre-Dame-de-Grâce,45.504954,-73.633301
+mtl-0208,4220 Avenue Plamondon,H3S 1M2,Côte-des-Neiges - Notre-Dame-de-Grâce,45.498687,-73.637393
+mtl-0209,4407 Avenue Carlton,H3S 1M6,Côte-des-Neiges - Notre-Dame-de-Grâce,45.498075,-73.63743
+mtl-0210,3100 Avenue de Kent,H3S 1N1,Côte-des-Neiges - Notre-Dame-de-Grâce,45.505634,-73.62899
+mtl-0211,4051A Avenue de Kent,H3S 1N5,Côte-des-Neiges - Notre-Dame-de-Grâce,45.498374,-73.635883
+mtl-0212,3882 Avenue Van Horne,H3S 1R8,Côte-des-Neiges - Notre-Dame-de-Grâce,45.498764,-73.633312
+mtl-0213,3749 Rue De La Peltrie,H3S 1V2,Côte-des-Neiges - Notre-Dame-de-Grâce,45.499436,-73.630618
+mtl-0214,4067 Rue De La Peltrie,H3S 1V5,Côte-des-Neiges - Notre-Dame-de-Grâce,45.497216,-73.632796
+mtl-0215,5865A Rue Légaré,H3S 1X9,Côte-des-Neiges - Notre-Dame-de-Grâce,45.497566,-73.631735
+mtl-0216,6955 Avenue Wilderton,H3S 2M4,Côte-des-Neiges - Notre-Dame-de-Grâce,45.513335,-73.630786
+mtl-0217,6979 Avenue Wilderton,H3S 2M4,Côte-des-Neiges - Notre-Dame-de-Grâce,45.513389,-73.630966
+mtl-0218,6940 Avenue Wilderton,H3S 2M5,Côte-des-Neiges - Notre-Dame-de-Grâce,45.51293,-73.631105
+mtl-0219,6265 Chemin Deacon,H3S 2P6,Côte-des-Neiges - Notre-Dame-de-Grâce,45.513659,-73.622698
+mtl-0220,6247 Avenue de Vimy,H3S 2R4,Côte-des-Neiges - Notre-Dame-de-Grâce,45.5142,-73.621765
+mtl-0221,6582 Avenue de Vimy,H3S 2R8,Côte-des-Neiges - Notre-Dame-de-Grâce,45.515123,-73.625005
+mtl-0222,2794 Chemin de la Côte-Sainte-Catherine,H3T 1B8,Côte-des-Neiges - Notre-Dame-de-Grâce,45.505598,-73.620761
+mtl-0223,2541 Boulevard Édouard-Montpetit,H3T 1J5,Côte-des-Neiges - Notre-Dame-de-Grâce,45.505539,-73.617229
+mtl-0224,3202 Boulevard Édouard-Montpetit,H3T 1J9,Côte-des-Neiges - Notre-Dame-de-Grâce,45.499712,-73.62167
+mtl-0225,3200 Rue Fendall,H3T 1N4,Côte-des-Neiges - Notre-Dame-de-Grâce,45.499121,-73.619608
+mtl-0226,5625 Avenue Wilderton,H3T 1S1,Côte-des-Neiges - Notre-Dame-de-Grâce,45.507806,-73.617925
+mtl-0227,5571 Avenue de Woodbury,H3T 1S6,Côte-des-Neiges - Notre-Dame-de-Grâce,45.506141,-73.618318
+mtl-0228,5324A Rue McKenna,H3T 1V1,Côte-des-Neiges - Notre-Dame-de-Grâce,45.500387,-73.619125
+mtl-0229,5194 Avenue Plamondon,H3W 1G1,Côte-des-Neiges - Notre-Dame-de-Grâce,45.492155,-73.643979
+mtl-0230,4696 Avenue Van Horne,H3W 1H7,Côte-des-Neiges - Notre-Dame-de-Grâce,45.495061,-73.636655
+mtl-0231,4635 Chemin de la Côte-Sainte-Catherine,H3W 1M1,Côte-des-Neiges - Notre-Dame-de-Grâce,45.493989,-73.632069
+mtl-0232,4994 Avenue Isabella,H3W 1S7,Côte-des-Neiges - Notre-Dame-de-Grâce,45.487132,-73.630559
+mtl-0233,4751 Avenue Dornal,H3W 1V7,Côte-des-Neiges - Notre-Dame-de-Grâce,45.489261,-73.625856
+mtl-0234,5244 Chemin Queen-Mary,H3W 1X5,Côte-des-Neiges - Notre-Dame-de-Grâce,45.484048,-73.62839
+mtl-0235,5226 Avenue Ponsard,H3W 2A8,Côte-des-Neiges - Notre-Dame-de-Grâce,45.482209,-73.623333
+mtl-0236,4785 Avenue Meridian,H3W 2C3,Côte-des-Neiges - Notre-Dame-de-Grâce,45.485223,-73.623417
+mtl-0237,5571 Place Bradford,H3W 2M6,Côte-des-Neiges - Notre-Dame-de-Grâce,45.493232,-73.63161
+mtl-0238,4873 Avenue Victoria,H3W 2M9,Côte-des-Neiges - Notre-Dame-de-Grâce,45.487089,-73.620709
+mtl-0239,4900 Avenue Victoria,H3W 2N1,Côte-des-Neiges - Notre-Dame-de-Grâce,45.486863,-73.621469
+mtl-0240,5889 Avenue Victoria,H3W 2R6,Côte-des-Neiges - Notre-Dame-de-Grâce,45.493605,-73.635231
+mtl-0241,6858 Avenue Victoria,H3W 2T4,Côte-des-Neiges - Notre-Dame-de-Grâce,45.496981,-73.643844
+mtl-0242,5226 Avenue Trans Island,H3W 3A1,Côte-des-Neiges - Notre-Dame-de-Grâce,45.485286,-73.631284
+mtl-0243,5455 Avenue Trans Island,H3W 3A7,Côte-des-Neiges - Notre-Dame-de-Grâce,45.48693,-73.633872
+mtl-0244,6565 Avenue Trans Island,H3W 3B8,Côte-des-Neiges - Notre-Dame-de-Grâce,45.492081,-73.64536
+mtl-0245,5493 Avenue Van Horne,H3X 1G4,Côte-des-Neiges - Notre-Dame-de-Grâce,45.487394,-73.644504
+mtl-0246,5371 Avenue Bourret,H3X 1J3,Côte-des-Neiges - Notre-Dame-de-Grâce,45.486895,-73.640588
+mtl-0247,5369 Chemin Queen-Mary,H3X 1V1,Côte-des-Neiges - Notre-Dame-de-Grâce,45.482579,-73.630497
+mtl-0248,4974 Avenue Coolbrook,H3X 2K9,Côte-des-Neiges - Notre-Dame-de-Grâce,45.482022,-73.629191
+mtl-0249,5187 Avenue Coolbrook,H3X 2L2,Côte-des-Neiges - Notre-Dame-de-Grâce,45.483451,-73.631024
+mtl-0250,5757 Avenue Coolbrook,H3X 2L9,Côte-des-Neiges - Notre-Dame-de-Grâce,45.487283,-73.639642
+mtl-0251,6310 Avenue Coolbrook,H3X 2N1,Côte-des-Neiges - Notre-Dame-de-Grâce,45.488933,-73.644495
+mtl-0252,5497 Avenue Earnscliffe,H3X 2P8,Côte-des-Neiges - Notre-Dame-de-Grâce,45.485189,-73.637181
+mtl-0253,5640 Avenue McLynn,H3X 2R1,Côte-des-Neiges - Notre-Dame-de-Grâce,45.485574,-73.639721
+mtl-0254,6682 Avenue McLynn,H3X 2R6,Côte-des-Neiges - Notre-Dame-de-Grâce,45.489683,-73.649013
+mtl-0255,5193 Avenue Clanranald,H3X 2S5,Côte-des-Neiges - Notre-Dame-de-Grâce,45.48218,-73.632876
+mtl-0256,5510 Avenue Clanranald,H3X 2S8,Côte-des-Neiges - Notre-Dame-de-Grâce,45.484126,-73.638752
+mtl-0257,5823 Avenue Clanranald,H3X 2T2,Côte-des-Neiges - Notre-Dame-de-Grâce,45.486174,-73.641776
+mtl-0258,5161 Avenue Macdonald,H3X 2V9,Côte-des-Neiges - Notre-Dame-de-Grâce,45.481136,-73.633078
+mtl-0259,4836 Avenue de Melrose,H3X 3P5,Côte-des-Neiges - Notre-Dame-de-Grâce,45.476179,-73.631941
+mtl-0260,4856 Avenue de Melrose,H3X 3P5,Côte-des-Neiges - Notre-Dame-de-Grâce,45.476305,-73.632248
+mtl-0261,5270 Avenue Beaconsfield,H3X 3R8,Côte-des-Neiges - Notre-Dame-de-Grâce,45.475215,-73.640828
+mtl-0262,5120 Grand Boulevard,H3X 3S4,Côte-des-Neiges - Notre-Dame-de-Grâce,45.473713,-73.639609
+mtl-0263,4885 Avenue de Kensington,H3X 3S6,Côte-des-Neiges - Notre-Dame-de-Grâce,45.471918,-73.636356
+mtl-0264,6112 Avenue de Monkland,H4A 1H4,Côte-des-Neiges - Notre-Dame-de-Grâce,45.470092,-73.627604
+mtl-0265,5138 Chemin de la Côte-Saint-Antoine,H4A 1N7,Côte-des-Neiges - Notre-Dame-de-Grâce,45.478001,-73.611211
+mtl-0266,2346 Avenue Beaconsfield,H4A 2G8,Côte-des-Neiges - Notre-Dame-de-Grâce,45.466607,-73.621496
+mtl-0267,4396 Avenue Beaconsfield,H4A 2H6,Côte-des-Neiges - Notre-Dame-de-Grâce,45.470359,-73.629945
+mtl-0268,4273 Avenue de Hampton,H4A 2L1,Côte-des-Neiges - Notre-Dame-de-Grâce,45.471092,-73.626468
+mtl-0269,2058 Avenue de Clifton,H4A 2N4,Côte-des-Neiges - Notre-Dame-de-Grâce,45.46666,-73.614091
+mtl-0270,2255 Avenue Regent,H4A 2R2,Côte-des-Neiges - Notre-Dame-de-Grâce,45.468665,-73.615732
+mtl-0271,4635 Avenue de Melrose,H4A 2S8,Côte-des-Neiges - Notre-Dame-de-Grâce,45.475893,-73.630098
+mtl-0272,4612 Avenue de Melrose,H4A 2S9,Côte-des-Neiges - Notre-Dame-de-Grâce,45.47538,-73.630186
+mtl-0273,2231 Avenue d'Oxford,H4A 2X7,Côte-des-Neiges - Notre-Dame-de-Grâce,45.470567,-73.612743
+mtl-0274,2278 Avenue d'Oxford,H4A 2X8,Côte-des-Neiges - Notre-Dame-de-Grâce,45.470494,-73.613651
+mtl-0275,4382 Avenue d'Oxford,H4A 2Y6,Côte-des-Neiges - Notre-Dame-de-Grâce,45.475548,-73.624955
+mtl-0276,935 Avenue Old Orchard,H4A 3A3,Côte-des-Neiges - Notre-Dame-de-Grâce,45.469152,-73.605848
+mtl-0277,3808 Avenue Old Orchard,H4A 3B1,Côte-des-Neiges - Notre-Dame-de-Grâce,45.473658,-73.616983
+mtl-0278,4551 Avenue Old Orchard,H4A 3B8,Côte-des-Neiges - Notre-Dame-de-Grâce,45.478354,-73.626292
+mtl-0279,1070 Rue Addington,H4A 3G4,Côte-des-Neiges - Notre-Dame-de-Grâce,45.47043,-73.606016
+mtl-0280,2170 Avenue Prud'homme,H4A 3H2,Côte-des-Neiges - Notre-Dame-de-Grâce,45.47274,-73.608118
+mtl-0281,3467 Avenue Prud'homme,H4A 3H6,Côte-des-Neiges - Notre-Dame-de-Grâce,45.474483,-73.610782
+mtl-0282,3568 Avenue de Marlowe,H4A 3L7,Côte-des-Neiges - Notre-Dame-de-Grâce,45.476588,-73.61108
+mtl-0283,6580 Avenue de Monkland,H4B 1H4,Côte-des-Neiges - Notre-Dame-de-Grâce,45.464407,-73.632609
+mtl-0284,6706 Rue Sherbrooke Ouest,H4B 1P2,Côte-des-Neiges - Notre-Dame-de-Grâce,45.46207,-73.631486
+mtl-0285,4626 Avenue Patricia,H4B 1Z1,Côte-des-Neiges - Notre-Dame-de-Grâce,45.456761,-73.645819
+mtl-0286,4665 Avenue Patricia,H4B 1Z2,Côte-des-Neiges - Notre-Dame-de-Grâce,45.457301,-73.64591
+mtl-0287,4620 Avenue Bessborough,H4B 2P1,Côte-des-Neiges - Notre-Dame-de-Grâce,45.467715,-73.636473
+mtl-0288,4130 Avenue Benny,H4B 2R8,Côte-des-Neiges - Notre-Dame-de-Grâce,45.465999,-73.629903
+mtl-0289,4402 Avenue Madison,H4B 2V2,Côte-des-Neiges - Notre-Dame-de-Grâce,45.468396,-73.631603
+mtl-0290,5320B Avenue Royalmount,H4P 1G9,Côte-des-Neiges - Notre-Dame-de-Grâce,45.497991,-73.660717
+mtl-0291,7445 Avenue de Chester,H4V 1M4,Côte-des-Neiges - Notre-Dame-de-Grâce,45.459611,-73.654803
+mtl-0292,6764 Avenue Somerled,H4V 1T6,Côte-des-Neiges - Notre-Dame-de-Grâce,45.464741,-73.640277
+mtl-0293,5252 Avenue Connaught,H4V 1X6,Côte-des-Neiges - Notre-Dame-de-Grâce,45.458235,-73.654134
+mtl-0294,5190 Avenue Trenholme,H4V 1Y5,Côte-des-Neiges - Notre-Dame-de-Grâce,45.458454,-73.652409
+mtl-0295,4875 Avenue Westmore,H4V 1Z4,Côte-des-Neiges - Notre-Dame-de-Grâce,45.458667,-73.647333
+mtl-0296,4954B Avenue de Mayfair,H4V 2E7,Côte-des-Neiges - Notre-Dame-de-Grâce,45.463544,-73.645377
+mtl-0297,4875 Avenue Mariette,H4V 2G2,Côte-des-Neiges - Notre-Dame-de-Grâce,45.463964,-73.64296
+mtl-0298,4975 Avenue Rosedale,H4V 2H3,Côte-des-Neiges - Notre-Dame-de-Grâce,45.465169,-73.643795
+mtl-0299,4960 Avenue Montclair,H4V 2K6,Côte-des-Neiges - Notre-Dame-de-Grâce,45.465971,-73.642467
+mtl-0300,5377 Boulevard Cavendish,H4V 2R7,Côte-des-Neiges - Notre-Dame-de-Grâce,45.471258,-73.646228
+mtl-0301,2114 Rue Pigeon,H8N 1A6,LaSalle,45.437449,-73.615328
+mtl-0302,2136 Rue Pigeon,H8N 1A6,LaSalle,45.43761,-73.616877
+mtl-0303,2180 Rue Lapierre,H8N 1B6,LaSalle,45.438586,-73.621033
+mtl-0304,2030 Rue Hébert,H8N 1C9,LaSalle,45.435642,-73.614483
+mtl-0305,2157 Rue Hébert,H8N 1E5,LaSalle,45.436511,-73.617424
+mtl-0306,2437 Rue Thierry,H8N 1H9,LaSalle,45.439591,-73.631913
+mtl-0307,2384 Rue Ménard,H8N 1J5,LaSalle,45.438547,-73.632332
+mtl-0308,2399A Rue Gervais,H8N 1K3,LaSalle,45.438537,-73.63292
+mtl-0309,2439 Rue Gervais,H8N 1K3,LaSalle,45.438753,-73.633381
+mtl-0310,2204A Rue Rousseau,H8N 1K7,LaSalle,45.4362,-73.630448
+mtl-0311,2373 Rue Rousseau,H8N 1K9,LaSalle,45.437691,-73.632701
+mtl-0312,2300 Rue Armel,H8N 1L3,LaSalle,45.436171,-73.632058
+mtl-0313,2186 Rue Lise,H8N 1M5,LaSalle,45.434417,-73.631556
+mtl-0314,1468 Rue Serre,H8N 1N2,LaSalle,45.431745,-73.622885
+mtl-0315,2143 Rue Préville,H8N 1N4,LaSalle,45.433977,-73.631171
+mtl-0316,1427 Rue Maurice,H8N 1P7,LaSalle,45.429777,-73.623039
+mtl-0317,1660 Rue Marie-Claire,H8N 1S1,LaSalle,45.428886,-73.629721
+mtl-0318,7688 Rue Desaulniers,H8N 1V5,LaSalle,45.440199,-73.627491
+mtl-0319,7699 Rue Dufresne,H8N 1V7,LaSalle,45.440019,-73.627287
+mtl-0320,7665 Rue Bernard,H8N 1V8,LaSalle,45.440039,-73.626136
+mtl-0321,8040 Rue Jacqueline,H8N 1W1,LaSalle,45.435914,-73.628709
+mtl-0322,8155A Rue Juliette,H8N 1W5,LaSalle,45.434672,-73.629639
+mtl-0323,8373 Boulevard Newman,H8N 1Y4,LaSalle,45.433114,-73.630172
+mtl-0324,8593 Rue Réjane,H8N 1Y9,LaSalle,45.430747,-73.630627
+mtl-0325,8517A Rue Brown,H8N 1Z6,LaSalle,45.430604,-73.628768
+mtl-0326,7993 Rue Lefebvre,H8N 2A9,LaSalle,45.434823,-73.624061
+mtl-0327,8590 Rue Lemieux,H8N 2B6,LaSalle,45.428756,-73.624797
+mtl-0328,7756 Rue Serge,H8N 2B9,LaSalle,45.436931,-73.620902
+mtl-0329,8530 Rue Jean-Brillon,H8N 2G3,LaSalle,45.427967,-73.621905
+mtl-0330,2360A Rue Harrigan,H8N 2H4,LaSalle,45.439973,-73.628846
+mtl-0331,1523 Rue Perras,H8N 2N7,LaSalle,45.434772,-73.610813
+mtl-0332,1347A Rue Baxter,H8N 2S4,LaSalle,45.438502,-73.606909
+mtl-0333,1484A Rue Lapierre,H8N 2S7,LaSalle,45.43553,-73.609204
+mtl-0334,7785 Rue Bourdeau,H8N 2T2,LaSalle,45.429715,-73.611327
+mtl-0335,1582A Rue Baxter,H8N 2T5,LaSalle,45.438705,-73.610935
+mtl-0336,1963 Boulevard Guy-Bouchard,H8N 3B6,LaSalle,45.445643,-73.610923
+mtl-0337,7259G Rue Chouinard,H8N 3C1,LaSalle,45.44148,-73.616233
+mtl-0338,7729A Rue Broadway,H8P 1J2,LaSalle,45.429714,-73.602113
+mtl-0339,7629 Rue Centrale,H8P 1L1,LaSalle,45.431833,-73.597937
+mtl-0340,8643 Rue Centrale,H8P 1N4,LaSalle,45.417639,-73.619877
+mtl-0341,7705 Rue Édouard,H8P 1T7,LaSalle,45.429279,-73.595313
+mtl-0342,7900 Rue Baribeau,H8P 1V3,LaSalle,45.426543,-73.605889
+mtl-0343,8021 Rue Simonne,H8P 1W6,LaSalle,45.423953,-73.604351
+mtl-0344,659 Avenue Gérald,H8P 2A4,LaSalle,45.436936,-73.596923
+mtl-0345,749 Avenue Lacharité,H8P 2C3,LaSalle,45.435845,-73.598762
+mtl-0346,748 Avenue Alepin,H8P 2E2,LaSalle,45.434243,-73.599398
+mtl-0347,33 1re Avenue (LaSalle),H8P 2E4,LaSalle,45.432577,-73.590526
+mtl-0348,51 4e Avenue (LaSalle),H8P 2H9,LaSalle,45.431107,-73.593821
+mtl-0349,362 4e Avenue (LaSalle),H8P 2J6,LaSalle,45.432242,-73.603255
+mtl-0350,54 5e Avenue (LaSalle),H8P 2J9,LaSalle,45.430173,-73.594288
+mtl-0351,381 8e Avenue (LaSalle),H8P 2N3,LaSalle,45.430144,-73.604414
+mtl-0352,327 9e Avenue (LaSalle),H8P 2P1,LaSalle,45.42929,-73.603339
+mtl-0353,375 9e Avenue (LaSalle),H8P 2P1,LaSalle,45.429469,-73.604489
+mtl-0354,332 9e Avenue (LaSalle),H8P 2P2,LaSalle,45.428894,-73.603619
+mtl-0355,370B 9e Avenue (LaSalle),H8P 2P2,LaSalle,45.429055,-73.604603
+mtl-0356,440 9e Avenue (LaSalle),H8P 2P4,LaSalle,45.429476,-73.607199
+mtl-0357,8829 Rue Beyries,H8P 2S9,LaSalle,45.418811,-73.626626
+mtl-0358,660A Avenue Carroll,H8P 2V4,LaSalle,45.418374,-73.614282
+mtl-0359,8366 Avenue des Rapides,H8P 2V7,LaSalle,45.417262,-73.610459
+mtl-0360,447 37e Avenue (LaSalle),H8P 3A3,LaSalle,45.416855,-73.612477
+mtl-0361,519 38e Avenue (LaSalle),H8P 3A6,LaSalle,45.417699,-73.613769
+mtl-0362,667 41e Avenue (LaSalle),H8P 3B1,LaSalle,45.418919,-73.617528
+mtl-0363,45 63e Avenue,H8P 3C3,LaSalle,45.416657,-73.621344
+mtl-0364,22 67e Avenue,H8P 3G5,LaSalle,45.416048,-73.626709
+mtl-0365,8142 Rue George,H8P 3K5,LaSalle,45.424642,-73.608506
+mtl-0366,8258A Rue Mongeau,H8P 3M9,LaSalle,45.420772,-73.608984
+mtl-0367,349 12e Avenue (LaSalle),H8P 3P8,LaSalle,45.425252,-73.600469
+mtl-0368,8138 Rue Ogilvie,H8P 3R4,LaSalle,45.420425,-73.604664
+mtl-0369,685A Rue Gamelin,H8P 3T4,LaSalle,45.423147,-73.608551
+mtl-0370,36 Avenue Latour,H8P 3V3,LaSalle,45.416285,-73.623771
+mtl-0371,9750 Rue William-Fleming,H8R 0C2,LaSalle,45.432197,-73.658067
+mtl-0372,163 Rue Smith,H8R 1W4,LaSalle,45.434783,-73.642267
+mtl-0373,139 Rue Gravel,H8R 1X4,LaSalle,45.433557,-73.643798
+mtl-0374,9409 Rue Jean-Milot,H8R 1Y4,LaSalle,45.430027,-73.643941
+mtl-0375,8974 Rue de Beauport,H8R 2E9,LaSalle,45.42163,-73.629873
+mtl-0376,8999 Rue de Beauport,H8R 2G1,LaSalle,45.422173,-73.63038
+mtl-0377,9377 Rue de Brome,H8R 2H4,LaSalle,45.42238,-73.644511
+mtl-0378,9390 Rue d'Eastman,H8R 2K8,LaSalle,45.419868,-73.645514
+mtl-0379,817A Rue Maher,H8R 2S4,LaSalle,45.423473,-73.632271
+mtl-0380,8815 Rue Paquette,H8R 2T8,LaSalle,45.427262,-73.633022
+mtl-0381,8806 Rue Curé-Legault,H8R 2W1,LaSalle,45.427882,-73.633969
+mtl-0382,8818 Rue Gloria,H8R 2W2,LaSalle,45.427971,-73.634928
+mtl-0383,784 Rue Radisson,H8R 2X3,LaSalle,45.427823,-73.637521
+mtl-0384,320A 90e Avenue,H8R 2Z6,LaSalle,45.420294,-73.643215
+mtl-0385,394 Rue Bédard,H8R 3A7,LaSalle,45.429621,-73.639456
+mtl-0386,266 Rue de Knowlton,H8R 3C6,LaSalle,45.420624,-73.645337
+mtl-0387,116 Avenue Lafleur,H8R 3G9,LaSalle,45.423784,-73.650725
+mtl-0388,80 Avenue du Trésor-Caché,H8R 3K3,LaSalle,45.424681,-73.653066
+mtl-0389,64 Rue des Oblats,H8R 3K8,LaSalle,45.424785,-73.655813
+mtl-0390,81A Rue Maria,H8R 3L9,LaSalle,45.425118,-73.656032
+mtl-0391,44A Avenue Stirling,H8R 3N8,LaSalle,45.42695,-73.658771
+mtl-0392,95 Avenue Strathyre,H8R 3P8,LaSalle,45.428956,-73.659199
+mtl-0393,225 Avenue Dupras,H8R 3S4,LaSalle,45.431004,-73.662284
+mtl-0394,24 Rue McVey,H8R 3T2,LaSalle,45.429714,-73.6643
+mtl-0395,8783A Rue Leroux,H8R 3V7,LaSalle,45.42887,-73.634955
+mtl-0396,9324 Rue Jean-Milot,H8R 3W8,LaSalle,45.428909,-73.64054
+mtl-0397,934A Rue Lussier,H8R 3X1,LaSalle,45.424302,-73.629653
+mtl-0398,9164 Terrasse du Plateau,H8R 3X2,LaSalle,45.4167,-73.638964
+mtl-0399,903 Rue Tittley,H8R 3Y3,LaSalle,45.423567,-73.627408
+mtl-0400,254 Rue du Fort-Rémy,H8R 4C6,LaSalle,45.431254,-73.663735
+mtl-0401,349 Rue des Érables,H8R 1B9,Lachine,45.443542,-73.65318
+mtl-0402,40 Rue Camille,H8R 1G5,Lachine,45.446162,-73.642435
+mtl-0403,34 Avenue du Chalet,H8R 1M9,Lachine,45.444836,-73.647789
+mtl-0404,174 Avenue Boyer,H8R 1N1,Lachine,45.445075,-73.650487
+mtl-0405,17 Avenue Saint-Pierre,H8R 1N8,Lachine,45.443513,-73.647607
+mtl-0406,107 Avenue Rolland,H8R 1P4,Lachine,45.445835,-73.654184
+mtl-0407,2913 Rue Rathwell,H8S 1K6,Lachine,45.443505,-73.690059
+mtl-0408,2975 Rue Louis-Paré,H8S 1K9,Lachine,45.442432,-73.690861
+mtl-0409,2652 Rue Henri-Dunant,H8S 1R6,Lachine,45.441403,-73.687675
+mtl-0410,1670 Rue Remembrance,H8S 1W6,Lachine,45.438187,-73.678628
+mtl-0411,600 Rue Victoria (Lachine),H8S 1Y7,Lachine,45.438066,-73.669629
+mtl-0412,1044 Rue Notre-Dame,H8S 2C2,Lachine,45.435127,-73.672943
+mtl-0413,1469 Rue Notre-Dame,H8S 2E2,Lachine,45.434833,-73.677019
+mtl-0414,2780 Rue Notre-Dame,H8S 2H1,Lachine,45.434958,-73.688868
+mtl-0415,170H Boulevard Saint-Joseph (Lachine),H8S 2L3,Lachine,45.437681,-73.661907
+mtl-0416,1994 Boulevard Saint-Joseph (Lachine),H8S 2N5,Lachine,45.433322,-73.682319
+mtl-0417,243 Chemin du Canal,H8S 2P6,Lachine,45.429798,-73.66862
+mtl-0418,746 1re Avenue (Lachine),H8S 2S9,Lachine,45.442543,-73.664078
+mtl-0419,655 2e Avenue (Lachine),H8S 2T3,Lachine,45.440879,-73.666045
+mtl-0420,649 3e Avenue (Lachine),H8S 2T9,Lachine,45.441003,-73.666966
+mtl-0421,771 3e Avenue (Lachine),H8S 2V1,Lachine,45.44301,-73.666997
+mtl-0422,770 3e Avenue (Lachine),H8S 2V2,Lachine,45.442984,-73.666422
+mtl-0423,576 4e Avenue (Lachine),H8S 2V4,Lachine,45.439806,-73.667307
+mtl-0424,465 5e Avenue (Lachine),H8S 2W1,Lachine,45.438679,-73.668748
+mtl-0425,153 6e Avenue (Lachine),H8S 2X6,Lachine,45.434129,-73.669509
+mtl-0426,380 6e Avenue (Lachine),H8S 2X8,Lachine,45.436924,-73.66905
+mtl-0427,595 6e Avenue (Lachine),H8S 2Y1,Lachine,45.439919,-73.669672
+mtl-0428,482 6e Avenue (Lachine),H8S 2Y2,Lachine,45.438894,-73.669181
+mtl-0429,82 7e Avenue (Lachine),H8S 2Y9,Lachine,45.433269,-73.669985
+mtl-0430,470 7e Avenue (Lachine),H8S 2Z6,Lachine,45.438605,-73.670001
+mtl-0431,869A 7e Avenue (Lachine),H8S 3A5,Lachine,45.445695,-73.670623
+mtl-0432,644 10e Avenue (Lachine),H8S 3E7,Lachine,45.441121,-73.67259
+mtl-0433,52 11e Avenue (Lachine),H8S 3G4,Lachine,45.43303,-73.673256
+mtl-0434,345 11e Avenue (Lachine),H8S 3G8,Lachine,45.436179,-73.673854
+mtl-0435,365 11e Avenue (Lachine),H8S 3G8,Lachine,45.436314,-73.673854
+mtl-0436,721 11e Avenue (Lachine),H8S 3H2,Lachine,45.44281,-73.674206
+mtl-0437,180 12e Avenue (Lachine),H8S 3H8,Lachine,45.434555,-73.67448
+mtl-0438,706 12e Avenue (Lachine),H8S 3J4,Lachine,45.442422,-73.674614
+mtl-0439,779 12e Avenue (Lachine),H8S 3J5,Lachine,45.444176,-73.67522
+mtl-0440,113 15e Avenue (Lachine),H8S 3L7,Lachine,45.433662,-73.677795
+mtl-0441,169 16e Avenue (Lachine),H8S 3M3,Lachine,45.434605,-73.678744
+mtl-0442,450 16e Avenue (Lachine),H8S 3M8,Lachine,45.4371,-73.677627
+mtl-0443,488 16e Avenue (Lachine),H8S 3M8,Lachine,45.437703,-73.677629
+mtl-0444,685 18e Avenue (Lachine),H8S 3R5,Lachine,45.441504,-73.680568
+mtl-0445,30 19e Avenue (Lachine),H8S 3R8,Lachine,45.433405,-73.680939
+mtl-0446,455 19e Avenue (Lachine),H8S 3R9,Lachine,45.437001,-73.681617
+mtl-0447,465 19e Avenue (Lachine),H8S 3R9,Lachine,45.43723,-73.681621
+mtl-0448,551 24e Avenue,H8S 3V9,Lachine,45.43877,-73.685774
+mtl-0449,685 24e Avenue,H8S 3W1,Lachine,45.441469,-73.685822
+mtl-0450,770 24e Avenue,H8S 3W3,Lachine,45.443728,-73.685292
+mtl-0451,205 25e Avenue,H8S 3X2,Lachine,45.435112,-73.686623
+mtl-0452,717 25e Avenue,H8S 3X7,Lachine,45.442466,-73.686796
+mtl-0453,34 27e Avenue,H8S 3Y9,Lachine,45.4346,-73.68787
+mtl-0454,805 30e Avenue (Lachine),H8S 3Z9,Lachine,45.444727,-73.691214
+mtl-0455,2601 Croissant de Holon,H8S 4C7,Lachine,45.438857,-73.687347
+mtl-0456,1920 Rue Victoria (Lachine),H8S 4C9,Lachine,45.435985,-73.681587
+mtl-0457,1830 Croissant Roy,H8S 4E2,Lachine,45.446975,-73.680649
+mtl-0458,2574 Terrasse Louis-Joseph-Gaston,H8S 4H6,Lachine,45.438255,-73.687064
+mtl-0459,2760 Terrasse Émile-Pelletier,H8S 4H7,Lachine,45.440988,-73.6883
+mtl-0460,2740 Terrasse J.-S.-Aimé-Ashby,H8S 4L5,Lachine,45.445873,-73.689096
+mtl-0461,50 Terrasse Louis-Basile-Pigeon,H8S 4L6,Lachine,45.445297,-73.68926
+mtl-0462,840 5e Avenue (Lachine),H8S 4M3,Lachine,45.445555,-73.668155
+mtl-0463,5058 Rue François-Cusson,H8T 1B3,Lachine,45.457663,-73.71758
+mtl-0464,4415 Rue Fairway,H8T 1B5,Lachine,45.452448,-73.706224
+mtl-0465,4400 Rue Sir-George-Simpson,H8T 1E6,Lachine,45.447769,-73.7059
+mtl-0466,4490 Rue Sherbrooke,H8T 1H2,Lachine,45.445221,-73.706722
+mtl-0467,4774 Rue Victoria (Lachine),H8T 1K8,Lachine,45.442283,-73.709434
+mtl-0468,4170 Rue Jean-Renou,H8T 1N3,Lachine,45.441512,-73.702503
+mtl-0469,4350 Rue Broadway,H8T 1V2,Lachine,45.436948,-73.703829
+mtl-0470,4011 Rue du Fort-Rolland,H8T 1W1,Lachine,45.435873,-73.700808
+mtl-0471,364 38e Avenue (Lachine),H8T 2B6,Lachine,45.438675,-73.698978
+mtl-0472,672 39e Avenue (Lachine),H8T 2E1,Lachine,45.441716,-73.699576
+mtl-0473,865 39e Avenue (Lachine),H8T 2E5,Lachine,45.44588,-73.700703
+mtl-0474,860 41e Avenue (Lachine),H8T 2H1,Lachine,45.446003,-73.702097
+mtl-0475,2307 43e Avenue (Lachine),H8T 2K1,Lachine,45.463395,-73.718413
+mtl-0476,680 45e Avenue (Lachine),H8T 2M3,Lachine,45.443278,-73.706344
+mtl-0477,620 46e Avenue,H8T 2N4,Lachine,45.442799,-73.707403
+mtl-0478,900 46e Avenue,H8T 2N6,Lachine,45.44602,-73.707965
+mtl-0479,2145 46e Avenue,H8T 2P1,Lachine,45.460336,-73.717864
+mtl-0480,798 47e Avenue,H8T 2R1,Lachine,45.44484,-73.708804
+mtl-0481,920 47e Avenue,H8T 2R3,Lachine,45.446711,-73.70908
+mtl-0482,65 48e Avenue,H8T 2R5,Lachine,45.437729,-73.709596
+mtl-0483,170 48e Avenue,H8T 2R7,Lachine,45.438774,-73.709076
+mtl-0484,160 49e Avenue,H8T 2S5,Lachine,45.438655,-73.710111
+mtl-0485,945 50e Avenue,H8T 2V2,Lachine,45.447073,-73.712916
+mtl-0486,310 Rue Acadia,H8T 2V7,Lachine,45.440622,-73.712393
+mtl-0487,815 51e Avenue,H8T 2W7,Lachine,45.445448,-73.715646
+mtl-0488,825 51e Avenue,H8T 2W7,Lachine,45.445619,-73.715697
+mtl-0489,695 53e Avenue,H8T 2Z5,Lachine,45.444302,-73.717444
+mtl-0490,837 55e Avenue,H8T 3B5,Lachine,45.44561,-73.720133
+mtl-0491,590 35e Avenue,H8T 3G8,Lachine,45.439527,-73.695734
+mtl-0492,2575A 32e Avenue (Lachine),H8T 3G9,Lachine,45.466504,-73.71557
+mtl-0493,2130 32e Avenue (Lachine),H8T 3H7,Lachine,45.464293,-73.709823
+mtl-0494,1899 32e Avenue (Lachine),H8T 3J1,Lachine,45.461127,-73.708737
+mtl-0495,3573 Rue Anatole-Carignan,H8T 3L4,Lachine,45.446255,-73.697112
+mtl-0496,640 Terrasse du Ruisseau,H8T 3L6,Lachine,45.443576,-73.695582
+mtl-0497,2555 Rue Alphonse-Gariépy,H8T 3M2,Lachine,45.467299,-73.702189
+mtl-0498,3554 Rue Anatole-Carignan,H8T 3M9,Lachine,45.446688,-73.696679
+mtl-0499,3394 Rue J.-A.-Descarries,H8T 3N1,Lachine,45.445898,-73.695888
+mtl-0500,668 Terrasse du Ruisseau,H8T 3N5,Lachine,45.4431,-73.695274
+mtl-0501,2150 Avenue Laurier Est,H2H 1C2,Le Plateau-Mont-Royal,45.538525,-73.577565
+mtl-0502,2263 Rue Rachel Est,H2H 1R5,Le Plateau-Mont-Royal,45.53487,-73.565716
+mtl-0503,4392 Avenue De Lorimier,H2H 2B2,Le Plateau-Mont-Royal,45.534174,-73.570978
+mtl-0504,4220B Avenue des Érables,H2H 2C5,Le Plateau-Mont-Royal,45.533415,-73.567423
+mtl-0505,4767 Avenue des Érables,H2H 2E1,Le Plateau-Mont-Royal,45.537438,-73.575041
+mtl-0506,5235 Avenue des Érables,H2H 2E6,Le Plateau-Mont-Royal,45.53946,-73.579282
+mtl-0507,4220 Rue Messier,H2H 2H5,Le Plateau-Mont-Royal,45.534816,-73.566523
+mtl-0508,4205 Rue Messier,H2H 2H6,Le Plateau-Mont-Royal,45.534957,-73.565937
+mtl-0509,4325 Rue Messier,H2H 2H6,Le Plateau-Mont-Royal,45.535841,-73.567817
+mtl-0510,4536 Rue Messier,H2H 2J1,Le Plateau-Mont-Royal,45.537008,-73.571558
+mtl-0511,4404 Rue Fullum,H2H 2J7,Le Plateau-Mont-Royal,45.536668,-73.568907
+mtl-0512,4806 Rue Fullum,H2H 2K2,Le Plateau-Mont-Royal,45.539022,-73.574044
+mtl-0513,4231B Rue Chapleau,H2H 2K7,Le Plateau-Mont-Royal,45.536823,-73.564835
+mtl-0514,4295 Rue Chapleau,H2H 2K7,Le Plateau-Mont-Royal,45.537255,-73.565834
+mtl-0515,1588 Avenue Laurier Est,H2J 1H9,Le Plateau-Mont-Royal,45.53485,-73.582085
+mtl-0516,1033 Rue Marie-Anne Est,H2J 2B5,Le Plateau-Mont-Royal,45.526783,-73.577382
+mtl-0517,1572 Rue Marie-Anne Est,H2J 2C8,Le Plateau-Mont-Royal,45.53061,-73.573047
+mtl-0518,828 Rue Rachel Est,H2J 2H6,Le Plateau-Mont-Royal,45.523805,-73.575983
+mtl-0519,5177 Rue Rivard,H2J 2P3,Le Plateau-Mont-Royal,45.528123,-73.589923
+mtl-0520,4292 Rue Berri,H2J 2P8,Le Plateau-Mont-Royal,45.523425,-73.579029
+mtl-0521,4687 Rue Resther,H2J 2V4,Le Plateau-Mont-Royal,45.52685,-73.584006
+mtl-0522,4251 Rue Saint-Hubert,H2J 2W6,Le Plateau-Mont-Royal,45.524218,-73.577327
+mtl-0523,4270 Rue Saint-Hubert,H2J 2W7,Le Plateau-Mont-Royal,45.523911,-73.5781
+mtl-0524,4385 Rue Saint-Hubert,H2J 2X1,Le Plateau-Mont-Royal,45.525197,-73.579505
+mtl-0525,4683 Rue Saint-Hubert,H2J 2X6,Le Plateau-Mont-Royal,45.527273,-73.583605
+mtl-0526,4375 Rue Boyer,H2J 3C9,Le Plateau-Mont-Royal,45.526764,-73.57792
+mtl-0527,4670 Rue Boyer,H2J 3E4,Le Plateau-Mont-Royal,45.528264,-73.582377
+mtl-0528,4827 Rue De La Roche,H2J 3J8,Le Plateau-Mont-Royal,45.530684,-73.582304
+mtl-0529,4244 Rue De Brébeuf,H2J 3K7,Le Plateau-Mont-Royal,45.527253,-73.574169
+mtl-0530,4623 Rue De Brébeuf,H2J 3L2,Le Plateau-Mont-Royal,45.530317,-73.579794
+mtl-0531,4843 Rue De Brébeuf,H2J 3L4,Le Plateau-Mont-Royal,45.531359,-73.582049
+mtl-0532,4281 Rue Chambord,H2J 3M3,Le Plateau-Mont-Royal,45.528314,-73.573907
+mtl-0533,5039 Rue Chambord,H2J 3N3,Le Plateau-Mont-Royal,45.532699,-73.583242
+mtl-0534,5195 Rue Chambord,H2J 3N4,Le Plateau-Mont-Royal,45.533777,-73.585573
+mtl-0535,4703 Rue De Lanaudière,H2J 3P6,Le Plateau-Mont-Royal,45.531577,-73.57945
+mtl-0536,5338 Rue De Lanaudière,H2J 3R3,Le Plateau-Mont-Royal,45.534766,-73.587201
+mtl-0537,4594 Rue Garnier,H2J 3S7,Le Plateau-Mont-Royal,45.531353,-73.578182
+mtl-0538,4308 Rue Marquette,H2J 3X1,Le Plateau-Mont-Royal,45.530475,-73.572215
+mtl-0539,1836 Rue Gauthier,H2K 1A2,Le Plateau-Mont-Royal,45.530002,-73.566671
+mtl-0540,3452 Rue Hogan,H2K 2T8,Le Plateau-Mont-Royal,45.538616,-73.56106
+mtl-0541,3424 Rue Bercy,H2K 2W1,Le Plateau-Mont-Royal,45.537923,-73.561225
+mtl-0542,3463 Rue Messier,H2K 3R6,Le Plateau-Mont-Royal,45.533765,-73.563423
+mtl-0543,3555 Rue de Bordeaux,H2K 3Z2,Le Plateau-Mont-Royal,45.531085,-73.565309
+mtl-0544,3565 Rue Cartier (Montréal),H2K 4G1,Le Plateau-Mont-Royal,45.52993,-73.56571
+mtl-0545,4089 Avenue Papineau,H2K 4K2,Le Plateau-Mont-Royal,45.530352,-73.568412
+mtl-0546,966 Avenue Duluth Est,H2L 1B8,Le Plateau-Mont-Royal,45.523942,-73.572616
+mtl-0547,920 Rue Cherrier (Montréal),H2L 1H7,Le Plateau-Mont-Royal,45.520845,-73.567371
+mtl-0548,4056 Avenue du Parc-La Fontaine,H2L 3M8,Le Plateau-Mont-Royal,45.524365,-73.572834
+mtl-0549,4166 Avenue du Parc-La Fontaine,H2L 3M8,Le Plateau-Mont-Royal,45.524994,-73.574231
+mtl-0550,3952 Rue Rivard,H2L 4H7,Le Plateau-Mont-Royal,45.520738,-73.574571
+mtl-0551,3853 Rue Rivard,H2L 4H8,Le Plateau-Mont-Royal,45.520324,-73.572822
+mtl-0552,389 Rue Gilford,H2T 1M7,Le Plateau-Mont-Royal,45.524869,-73.585816
+mtl-0553,5384 Boulevard Saint-Laurent,H2T 1S1,Le Plateau-Mont-Royal,45.524841,-73.597266
+mtl-0554,4566 Avenue Coloniale,H2T 1W2,Le Plateau-Mont-Royal,45.521476,-73.586745
+mtl-0555,5466 Avenue Casgrain,H2T 1X2,Le Plateau-Mont-Royal,45.526444,-73.596917
+mtl-0556,5037 Rue De Bullion,H2T 1Z7,Le Plateau-Mont-Royal,45.524415,-73.59059
+mtl-0557,5179 Avenue Henri-Julien,H2T 2E6,Le Plateau-Mont-Royal,45.526565,-73.591605
+mtl-0558,4823 Rue de Grand-Pré,H2T 2H9,Le Plateau-Mont-Royal,45.525183,-73.586456
+mtl-0559,62 Boulevard Saint-Joseph Ouest,H2T 2P4,Le Plateau-Mont-Royal,45.52149,-73.591724
+mtl-0560,232 Boulevard Saint-Joseph Ouest,H2T 2P8,Le Plateau-Mont-Royal,45.519842,-73.593168
+mtl-0561,215 Boulevard Saint-Joseph Ouest,H2T 2P9,Le Plateau-Mont-Royal,45.520274,-73.593694
+mtl-0562,4878 Rue Clark,H2T 2T5,Le Plateau-Mont-Royal,45.52123,-73.591058
+mtl-0563,5410 Rue Clark,H2T 2V2,Le Plateau-Mont-Royal,45.524867,-73.599104
+mtl-0564,5735 Rue Clark,H2T 2V5,Le Plateau-Mont-Royal,45.526691,-73.601987
+mtl-0565,5819 Rue Clark,H2T 2V6,Le Plateau-Mont-Royal,45.527156,-73.602996
+mtl-0566,5391 Rue Saint-Urbain,H2T 2W8,Le Plateau-Mont-Royal,45.524049,-73.598104
+mtl-0567,6030 Rue Waverly,H2T 2Y3,Le Plateau-Mont-Royal,45.526687,-73.606929
+mtl-0568,5977 Rue Waverly,H2T 2Y4,Le Plateau-Mont-Royal,45.526795,-73.606084
+mtl-0569,5989 Rue Waverly,H2T 2Y4,Le Plateau-Mont-Royal,45.526885,-73.606289
+mtl-0570,397 Rue Édouard-Charles,H2V 2N1,Le Plateau-Mont-Royal,45.518468,-73.596018
+mtl-0571,4674 Rue Hutchison,H2V 3Z9,Le Plateau-Mont-Royal,45.517098,-73.592818
+mtl-0572,5174 Avenue du Parc,H2V 4G6,Le Plateau-Mont-Royal,45.520036,-73.597393
+mtl-0573,5399 Avenue du Parc,H2V 4G9,Le Plateau-Mont-Royal,45.521959,-73.601019
+mtl-0574,5572 Rue Jeanne-Mance,H2V 4K6,Le Plateau-Mont-Royal,45.522993,-73.602403
+mtl-0575,204 Rue Marie-Anne Est,H2W 1A7,Le Plateau-Mont-Royal,45.520984,-73.582187
+mtl-0576,65 Rue Marie-Anne Ouest,H2W 1B7,Le Plateau-Mont-Royal,45.5184,-73.584936
+mtl-0577,363 Rue Rachel Est,H2W 1E8,Le Plateau-Mont-Royal,45.521517,-73.578801
+mtl-0578,200 Avenue Duluth Est,H2W 1H3,Le Plateau-Mont-Royal,45.518801,-73.577384
+mtl-0579,86 Avenue Duluth Ouest,H2W 1J5,Le Plateau-Mont-Royal,45.515974,-73.580017
+mtl-0580,111 Rue Roy Est,H2W 1M1,Le Plateau-Mont-Royal,45.516544,-73.575231
+mtl-0581,256A Avenue des Pins Est,H2W 1P3,Le Plateau-Mont-Royal,45.51744,-73.572859
+mtl-0582,220 Avenue des Pins Ouest,H2W 1R9,Le Plateau-Mont-Royal,45.512539,-73.576902
+mtl-0583,3853 Rue Sewell,H2W 1W1,Le Plateau-Mont-Royal,45.515112,-73.577162
+mtl-0584,4275A Rue Clark,H2W 1X2,Le Plateau-Mont-Royal,45.518284,-73.583476
+mtl-0585,3847 Boulevard Saint-Laurent,H2W 1X9,Le Plateau-Mont-Royal,45.515949,-73.576625
+mtl-0586,4002 Rue Saint-Dominique,H2W 2A5,Le Plateau-Mont-Royal,45.517018,-73.578475
+mtl-0587,4386 Avenue Coloniale,H2W 2C6,Le Plateau-Mont-Royal,45.520155,-73.583991
+mtl-0588,4021A Avenue Laval,H2W 2H9,Le Plateau-Mont-Royal,45.519296,-73.576975
+mtl-0589,3945 Avenue Henri-Julien,H2W 2K1,Le Plateau-Mont-Royal,45.51945,-73.5759
+mtl-0590,4096 Rue Drolet,H2W 2L4,Le Plateau-Mont-Royal,45.520349,-73.577245
+mtl-0591,272A Rue du Square-Saint-Louis,H2X 1A4,Le Plateau-Mont-Royal,45.516276,-73.569752
+mtl-0592,329 Rue du Square-Saint-Louis,H2X 1A7,Le Plateau-Mont-Royal,45.51733,-73.570534
+mtl-0593,490 Rue Prince-Arthur Ouest,H2X 1T5,Le Plateau-Mont-Royal,45.508579,-73.577184
+mtl-0594,3586A Rue Sainte-Famille,H2X 2L1,Le Plateau-Mont-Royal,45.511379,-73.574146
+mtl-0595,3453A Rue Saint-Dominique,H2X 2X5,Le Plateau-Mont-Royal,45.513596,-73.570082
+mtl-0596,3631 Avenue Coloniale,H2X 2Y7,Le Plateau-Mont-Royal,45.515223,-73.572298
+mtl-0597,3521A Rue De Bullion,H2X 3A1,Le Plateau-Mont-Royal,45.514963,-73.570455
+mtl-0598,3573 Rue De Bullion,H2X 3A1,Le Plateau-Mont-Royal,45.515233,-73.571005
+mtl-0599,3440 Rue Saint-Denis,H2X 3L3,Le Plateau-Mont-Royal,45.516989,-73.568376
+mtl-0600,3637 Rue University,H3A 2B3,Le Plateau-Mont-Royal,45.508073,-73.579231
+mtl-0601,1510 Rue Ottawa,H3C 0P7,Le Sud-Ouest,45.489691,-73.563315
+mtl-0602,1300 Rue Olier,H3C 0Y6,Le Sud-Ouest,45.490689,-73.55812
+mtl-0603,1375 Rue des Bassins,H3C 1W3,Le Sud-Ouest,45.490475,-73.561035
+mtl-0604,1095 Rue Smith,H3C 1X1,Le Sud-Ouest,45.49252,-73.556717
+mtl-0605,475 Rue Lusignan,H3C 1Y7,Le Sud-Ouest,45.490823,-73.566016
+mtl-0606,105 Chemin des Moulins,H3C 6V9,Le Sud-Ouest,45.487588,-73.548124
+mtl-0607,1700 Rue Saint-Antoine Ouest,H3J 1A1,Le Sud-Ouest,45.491867,-73.572636
+mtl-0608,2236A Rue Saint-Antoine Ouest,H3J 1A7,Le Sud-Ouest,45.488224,-73.57693
+mtl-0609,2570B Avenue Lionel-Groulx,H3J 1J8,Le Sud-Ouest,45.483669,-73.577706
+mtl-0610,2444 Rue Notre-Dame Ouest,H3J 1N5,Le Sud-Ouest,45.483134,-73.574355
+mtl-0611,2224 Rue Saint-Jacques (Montréal),H3J 2M7,Le Sud-Ouest,45.486494,-73.574546
+mtl-0612,673 Rue Vinet,H3J 2V6,Le Sud-Ouest,45.485143,-73.576233
+mtl-0613,211 Rue du Dominion,H3J 2Y9,Le Sud-Ouest,45.483513,-73.571988
+mtl-0614,342 Rue Sainte-Madeleine,H3K 0A5,Le Sud-Ouest,45.480362,-73.551984
+mtl-0615,2670 Rue Augustin-Cantin,H3K 1E1,Le Sud-Ouest,45.478627,-73.571688
+mtl-0616,2558 Rue Saint-Charles (Montréal),H3K 1E5,Le Sud-Ouest,45.479079,-73.569514
+mtl-0617,1904 Rue du Centre,H3K 1H9,Le Sud-Ouest,45.482496,-73.562451
+mtl-0618,2735 Rue de Châteauguay,H3K 1L5,Le Sud-Ouest,45.477251,-73.570579
+mtl-0619,2123A Rue Grand Trunk,H3K 1M6,Le Sud-Ouest,45.480119,-73.563703
+mtl-0620,2162 Rue Mullins,H3K 1N8,Le Sud-Ouest,45.479298,-73.562914
+mtl-0621,2410 Rue Mullins,H3K 1P1,Le Sud-Ouest,45.477947,-73.564959
+mtl-0622,2689 Rue de Coleraine,H3K 1S6,Le Sud-Ouest,45.474672,-73.564949
+mtl-0623,2675 Rue Wellington,H3K 1X8,Le Sud-Ouest,45.473241,-73.562521
+mtl-0624,1501 Rue Saint-Patrick,H3K 2B7,Le Sud-Ouest,45.487641,-73.560511
+mtl-0625,551 Rue de la Congrégation,H3K 2J1,Le Sud-Ouest,45.481459,-73.557151
+mtl-0626,1284 Rue Shearer,H3K 2K2,Le Sud-Ouest,45.483728,-73.563334
+mtl-0627,558 Avenue Ash,H3K 2R4,Le Sud-Ouest,45.478356,-73.557835
+mtl-0628,814 Rue de Liverpool,H3K 2T1,Le Sud-Ouest,45.478156,-73.561724
+mtl-0629,1066 Rue Charlevoix,H3K 2Z2,Le Sud-Ouest,45.477367,-73.567685
+mtl-0630,2900 Rue Saint-Patrick,H3K 3H6,Le Sud-Ouest,45.477393,-73.574424
+mtl-0631,3422 Rue Saint-Antoine Ouest,H4C 1A8,Le Sud-Ouest,45.483523,-73.583217
+mtl-0632,4582 Rue Saint-Antoine Ouest,H4C 1E1,Le Sud-Ouest,45.475594,-73.59262
+mtl-0633,4208 Rue Saint-Jacques (Montréal),H4C 1J4,Le Sud-Ouest,45.476924,-73.587163
+mtl-0634,3719 Rue Notre-Dame Ouest,H4C 1P8,Le Sud-Ouest,45.479423,-73.581927
+mtl-0635,5166 Rue Sainte-Marie,H4C 1X5,Le Sud-Ouest,45.468813,-73.592099
+mtl-0636,5261 Rue Sainte-Marie,H4C 1X8,Le Sud-Ouest,45.468613,-73.594017
+mtl-0637,4234 Rue Sainte-Émilie,H4C 2A4,Le Sud-Ouest,45.474831,-73.583015
+mtl-0638,734 Avenue Walker,H4C 2H4,Le Sud-Ouest,45.483407,-73.581439
+mtl-0639,222 Rue Bérard,H4C 2K6,Le Sud-Ouest,45.479675,-73.579049
+mtl-0640,786 Rue Agnès,H4C 2P8,Le Sud-Ouest,45.479346,-73.585944
+mtl-0641,1019 Rue Saint-Philippe,H4C 2W2,Le Sud-Ouest,45.47855,-73.59093
+mtl-0642,956 Rue Saint-Philippe,H4C 2W3,Le Sud-Ouest,45.477983,-73.590686
+mtl-0643,312 Rue Sainte-Marguerite,H4C 2W6,Le Sud-Ouest,45.474748,-73.585612
+mtl-0644,261 Rue Sainte-Marguerite,H4C 2W7,Le Sud-Ouest,45.474713,-73.584499
+mtl-0645,281 Rue Delinelle,H4C 3A9,Le Sud-Ouest,45.472677,-73.586842
+mtl-0646,110 Rue De Courcelle,H4C 3B5,Le Sud-Ouest,45.471265,-73.586246
+mtl-0647,787 Rue Desnoyers,H4C 3E1,Le Sud-Ouest,45.474201,-73.594014
+mtl-0648,723 Rue Walnut,H4C 3E5,Le Sud-Ouest,45.473204,-73.594018
+mtl-0649,745 Rue Walnut,H4C 3E5,Le Sud-Ouest,45.473393,-73.594428
+mtl-0650,570 Rue Rose-de-Lima,H4C 3M1,Le Sud-Ouest,45.480281,-73.582896
+mtl-0651,1405 Avenue de l'Église,H4E 1G3,Le Sud-Ouest,45.463557,-73.581937
+mtl-0652,1638 Avenue de l'Église,H4E 1G5,Le Sud-Ouest,45.46332,-73.585306
+mtl-0653,1669 Avenue de l'Église,H4E 1G6,Le Sud-Ouest,45.463851,-73.585812
+mtl-0654,1510 Rue Galt,H4E 1H9,Le Sud-Ouest,45.462368,-73.583649
+mtl-0655,1401 Rue Galt,H4E 1J1,Le Sud-Ouest,45.462722,-73.581948
+mtl-0656,1662 Rue Galt,H4E 1J2,Le Sud-Ouest,45.462474,-73.586066
+mtl-0657,1706 Rue Galt,H4E 1J2,Le Sud-Ouest,45.462509,-73.586858
+mtl-0658,1856 Rue De Villiers,H4E 1L1,Le Sud-Ouest,45.461095,-73.589209
+mtl-0659,1996 Rue De Villiers,H4E 1L3,Le Sud-Ouest,45.461192,-73.59146
+mtl-0660,2137 Rue De Villiers,H4E 1L4,Le Sud-Ouest,45.461631,-73.593212
+mtl-0661,2266 Rue De Villiers,H4E 1L5,Le Sud-Ouest,45.461351,-73.595105
+mtl-0662,2171 Rue De Biencourt,H4E 1T9,Le Sud-Ouest,45.459201,-73.594155
+mtl-0663,1692 Rue De Maricourt,H4E 1V5,Le Sud-Ouest,45.457695,-73.586953
+mtl-0664,2164 Rue Jolicoeur,H4E 1X6,Le Sud-Ouest,45.457017,-73.593934
+mtl-0665,2802 Rue Jolicoeur,H4E 1Y9,Le Sud-Ouest,45.455939,-73.599737
+mtl-0666,2841 Rue Jolicoeur,H4E 1Z1,Le Sud-Ouest,45.456226,-73.600389
+mtl-0667,1785 Rue De Sève,H4E 2B1,Le Sud-Ouest,45.456236,-73.587859
+mtl-0668,1826 Avenue Émard,H4E 2C8,Le Sud-Ouest,45.454633,-73.58994
+mtl-0669,2808 Rue Springland,H4E 2H1,Le Sud-Ouest,45.452997,-73.598798
+mtl-0670,1779 Avenue Woodland,H4E 2J2,Le Sud-Ouest,45.453689,-73.58875
+mtl-0671,1721 Avenue Egan,H4E 2J6,Le Sud-Ouest,45.453015,-73.58802
+mtl-0672,1712 Rue D'Arcy-McGee,H4E 2J9,Le Sud-Ouest,45.451899,-73.5883
+mtl-0673,3233A Rue Allard,H4E 2M9,Le Sud-Ouest,45.449827,-73.601784
+mtl-0674,6562 Rue Lacroix,H4E 2V1,Le Sud-Ouest,45.451662,-73.602529
+mtl-0675,6905 Avenue De Montmagny,H4E 2W1,Le Sud-Ouest,45.448424,-73.600963
+mtl-0676,6034 Rue Jogues,H4E 2W3,Le Sud-Ouest,45.456746,-73.602263
+mtl-0677,6282 Rue Jogues,H4E 2W4,Le Sud-Ouest,45.454731,-73.601537
+mtl-0678,6871 Rue Jogues,H4E 2W9,Le Sud-Ouest,45.448965,-73.600159
+mtl-0679,5982 Rue Hurteau,H4E 2Y2,Le Sud-Ouest,45.457872,-73.600891
+mtl-0680,5992 Rue Hurteau,H4E 2Y2,Le Sud-Ouest,45.457773,-73.600852
+mtl-0681,6022A Rue Hurteau,H4E 2Y2,Le Sud-Ouest,45.457369,-73.600711
+mtl-0682,6262 Rue Hurteau,H4E 2Y4,Le Sud-Ouest,45.455228,-73.599927
+mtl-0683,6231 Rue Hurteau,H4E 2Y5,Le Sud-Ouest,45.455479,-73.600554
+mtl-0684,6269 Rue Hurteau,H4E 2Y5,Le Sud-Ouest,45.455083,-73.6004
+mtl-0685,6666 Rue Hurteau,H4E 2Y6,Le Sud-Ouest,45.451288,-73.598527
+mtl-0686,5944 Rue D'Aragon,H4E 3A8,Le Sud-Ouest,45.458639,-73.599204
+mtl-0687,6103 Rue Hamilton,H4E 3C2,Le Sud-Ouest,45.457128,-73.59814
+mtl-0688,6529 Rue Hamilton,H4E 3C6,Le Sud-Ouest,45.453152,-73.596663
+mtl-0689,6568 Rue Hamilton,H4E 3C7,Le Sud-Ouest,45.452955,-73.595806
+mtl-0690,6941 Rue Hamilton,H4E 3C8,Le Sud-Ouest,45.448978,-73.59516
+mtl-0691,6247 Rue Beaulieu,H4E 3E9,Le Sud-Ouest,45.456077,-73.596489
+mtl-0692,5681 Boulevard Monk,H4E 3G9,Le Sud-Ouest,45.461669,-73.59738
+mtl-0693,5659 Rue Briand,H4E 3J7,Le Sud-Ouest,45.46205,-73.596804
+mtl-0694,6122 Rue Briand,H4E 3K6,Le Sud-Ouest,45.457644,-73.594408
+mtl-0695,6260 Rue Briand,H4E 3K9,Le Sud-Ouest,45.456367,-73.593919
+mtl-0696,6454 Rue Briand,H4E 3L1,Le Sud-Ouest,45.454388,-73.593188
+mtl-0697,6545 Rue Hadley,H4E 3P8,Le Sud-Ouest,45.453749,-73.592566
+mtl-0698,5600 Rue Eadie,H4E 3S7,Le Sud-Ouest,45.462767,-73.589793
+mtl-0699,6346 Rue Laurendeau,H4E 3Y2,Le Sud-Ouest,45.45521,-73.588305
+mtl-0700,6353 Rue Laurendeau,H4E 3Y3,Le Sud-Ouest,45.455363,-73.588919
+mtl-0701,2412 Chemin du Bord-du-Lac,H9C 1B2,LÎle-Bizard - Sainte-Geneviève,45.518977,-73.871508
+mtl-0702,305 Rue Patenaude,H9C 1B7,LÎle-Bizard - Sainte-Geneviève,45.518053,-73.866792
+mtl-0703,376A Rue Cherrier (L'Île-Bizard),H9C 1E7,LÎle-Bizard - Sainte-Geneviève,45.488521,-73.875651
+mtl-0704,387 Rue Cherrier (L'Île-Bizard),H9C 1E8,LÎle-Bizard - Sainte-Geneviève,45.489158,-73.875857
+mtl-0705,458 Rue Cherrier (L'Île-Bizard),H9C 1G2,LÎle-Bizard - Sainte-Geneviève,45.486973,-73.877813
+mtl-0706,639 Montée de l'Église,H9C 1H1,LÎle-Bizard - Sainte-Geneviève,45.491232,-73.883415
+mtl-0707,781 Montée de l'Église,H9C 1H2,LÎle-Bizard - Sainte-Geneviève,45.493022,-73.886347
+mtl-0708,22 Rue Robert,H9C 1H4,LÎle-Bizard - Sainte-Geneviève,45.493243,-73.885924
+mtl-0709,961 1re Avenue (L'Île-Bizard),H9C 1K4,LÎle-Bizard - Sainte-Geneviève,45.518346,-73.871817
+mtl-0710,964 Rue Blouin,H9C 1K6,LÎle-Bizard - Sainte-Geneviève,45.518376,-73.870729
+mtl-0711,5 Rue Saint-Charles (L'Île-Bizard),H9C 1L4,LÎle-Bizard - Sainte-Geneviève,45.489517,-73.878912
+mtl-0712,24 Rue Martel,H9C 1R8,LÎle-Bizard - Sainte-Geneviève,45.488098,-73.86985
+mtl-0713,440 Rue des Prés,H9C 1R9,LÎle-Bizard - Sainte-Geneviève,45.490634,-73.878533
+mtl-0714,495 Rue Ouimet (L'Île-Bizard),H9C 1S3,LÎle-Bizard - Sainte-Geneviève,45.491247,-73.879794
+mtl-0715,405 Rue Ouimet (L'Île-Bizard),H9C 1S4,LÎle-Bizard - Sainte-Geneviève,45.4899,-73.878221
+mtl-0716,312 Rue Ladouceur,H9C 1T4,LÎle-Bizard - Sainte-Geneviève,45.493896,-73.867043
+mtl-0717,3244 Rue Léon-Brisebois,H9C 1T6,LÎle-Bizard - Sainte-Geneviève,45.495587,-73.86744
+mtl-0718,705 Rue André-Jobin,H9C 1W6,LÎle-Bizard - Sainte-Geneviève,45.493801,-73.884589
+mtl-0719,645 Rue De Tonty,H9C 1X1,LÎle-Bizard - Sainte-Geneviève,45.493181,-73.882133
+mtl-0720,475 Rue Clément,H9C 1X4,LÎle-Bizard - Sainte-Geneviève,45.491803,-73.881655
+mtl-0721,565 Rue Clément,H9C 1X4,LÎle-Bizard - Sainte-Geneviève,45.492956,-73.880645
+mtl-0722,2364 Chemin du Bord-du-Lac,H9C 1Y2,LÎle-Bizard - Sainte-Geneviève,45.519444,-73.876726
+mtl-0723,452 Rue Closse,H9C 1Y6,LÎle-Bizard - Sainte-Geneviève,45.492425,-73.872286
+mtl-0724,475 Rue Closse,H9C 1Y7,LÎle-Bizard - Sainte-Geneviève,45.492999,-73.872194
+mtl-0725,428 Place Blaise,H9C 1Y9,LÎle-Bizard - Sainte-Geneviève,45.493481,-73.873584
+mtl-0726,403 Rue Jacques-David,H9C 1Z5,LÎle-Bizard - Sainte-Geneviève,45.490642,-73.876674
+mtl-0727,423 Rue Jacques-David,H9C 1Z5,LÎle-Bizard - Sainte-Geneviève,45.491033,-73.877132
+mtl-0728,3294 Boulevard Chevremont,H9C 2A5,LÎle-Bizard - Sainte-Geneviève,45.495243,-73.873152
+mtl-0729,795 Rue De Tonty,H9C 2A6,LÎle-Bizard - Sainte-Geneviève,45.49558,-73.884101
+mtl-0730,148 Rue Pierre-Foretier,H9C 2B1,LÎle-Bizard - Sainte-Geneviève,45.499094,-73.865192
+mtl-0731,485 Rue Aimé-Lecavalier,H9C 2E4,LÎle-Bizard - Sainte-Geneviève,45.492169,-73.877048
+mtl-0732,490 Rue Aimé-Lecavalier,H9C 2E7,LÎle-Bizard - Sainte-Geneviève,45.491944,-73.877448
+mtl-0733,375 Rue Sénécal,H9C 2G3,LÎle-Bizard - Sainte-Geneviève,45.492793,-73.876524
+mtl-0734,47 Avenue des Cèdres,H9C 2G5,LÎle-Bizard - Sainte-Geneviève,45.512079,-73.857028
+mtl-0735,380 Place Desmarest,H9C 2G9,LÎle-Bizard - Sainte-Geneviève,45.497601,-73.867718
+mtl-0736,2525 Chemin Dutour,H9C 2K9,LÎle-Bizard - Sainte-Geneviève,45.518697,-73.868396
+mtl-0737,605 Boulevard Jacques-Bizard,H9C 2M9,LÎle-Bizard - Sainte-Geneviève,45.495323,-73.876136
+mtl-0738,504 Rue du Cap-Saint-Malo,H9C 2P5,LÎle-Bizard - Sainte-Geneviève,45.502958,-73.869767
+mtl-0739,245 Croissant Joncaire,H9C 2P8,LÎle-Bizard - Sainte-Geneviève,45.50098,-73.865423
+mtl-0740,257 Croissant Joncaire,H9C 2P8,LÎle-Bizard - Sainte-Geneviève,45.500405,-73.866842
+mtl-0741,372 Rue Viger,H9C 2R5,LÎle-Bizard - Sainte-Geneviève,45.488176,-73.87535
+mtl-0742,548 Rue Simonet,H9C 2R9,LÎle-Bizard - Sainte-Geneviève,45.500534,-73.874348
+mtl-0743,481 Croissant Boyer,H9C 2S2,LÎle-Bizard - Sainte-Geneviève,45.499742,-73.876281
+mtl-0744,529 Rue Macquet,H9C 2S5,LÎle-Bizard - Sainte-Geneviève,45.497831,-73.87444
+mtl-0745,502 Rue Roumefort,H9C 2S6,LÎle-Bizard - Sainte-Geneviève,45.496728,-73.874929
+mtl-0746,866 Rue Thibaudeau,H9C 2V3,LÎle-Bizard - Sainte-Geneviève,45.496954,-73.885533
+mtl-0747,20 Croissant Thibaudeau,H9C 2V4,LÎle-Bizard - Sainte-Geneviève,45.499566,-73.882663
+mtl-0748,24 Croissant Thibaudeau,H9C 2V5,LÎle-Bizard - Sainte-Geneviève,45.499589,-73.882184
+mtl-0749,3179 Boulevard Chevremont,H9C 2W5,LÎle-Bizard - Sainte-Geneviève,45.504918,-73.863886
+mtl-0750,421 Rue Marcelin,H9C 2W6,LÎle-Bizard - Sainte-Geneviève,45.506801,-73.865269
+mtl-0751,210 Rue Laurier,H9C 2W9,LÎle-Bizard - Sainte-Geneviève,45.50856,-73.86085
+mtl-0752,104 Rue Pierre-Panet,H9C 2X3,LÎle-Bizard - Sainte-Geneviève,45.503765,-73.87153
+mtl-0753,132 Rue Pierre-Panet,H9C 2X4,LÎle-Bizard - Sainte-Geneviève,45.505502,-73.868487
+mtl-0754,990 Rue Bellevue,H9C 2X4,LÎle-Bizard - Sainte-Geneviève,45.506347,-73.867299
+mtl-0755,994 Rue Bellevue,H9C 2X4,LÎle-Bizard - Sainte-Geneviève,45.506392,-73.867859
+mtl-0756,141 Rue Beauchemin,H9C 2X5,LÎle-Bizard - Sainte-Geneviève,45.507636,-73.868134
+mtl-0757,271 Rue Soupras,H9C 2X8,LÎle-Bizard - Sainte-Geneviève,45.4966,-73.864887
+mtl-0758,307 Rue du Golf,H9C 2Y8,LÎle-Bizard - Sainte-Geneviève,45.508364,-73.898328
+mtl-0759,328 Rue du Golf,H9C 2Y8,LÎle-Bizard - Sainte-Geneviève,45.509664,-73.89788
+mtl-0760,1036 Rue Bellevue,H9C 2Z4,LÎle-Bizard - Sainte-Geneviève,45.50763,-73.872724
+mtl-0761,403 Rue Joseph-Couvrette,H9C 2Z5,LÎle-Bizard - Sainte-Geneviève,45.511541,-73.896552
+mtl-0762,130 Rue Sauvé,H9C 2Z7,LÎle-Bizard - Sainte-Geneviève,45.511598,-73.896005
+mtl-0763,602 Rue Louise-Bizard,H9E 0A1,LÎle-Bizard - Sainte-Geneviève,45.49217,-73.886689
+mtl-0764,630 Rue Louise-Bizard,H9E 0A1,LÎle-Bizard - Sainte-Geneviève,45.491343,-73.888138
+mtl-0765,711 Rue Pierre-Marc-Masson,H9E 0A2,LÎle-Bizard - Sainte-Geneviève,45.492742,-73.887483
+mtl-0766,715 Rue Pierre-Marc-Masson,H9E 0A2,LÎle-Bizard - Sainte-Geneviève,45.492882,-73.887688
+mtl-0767,724 Rue Pierre-Marc-Masson,H9E 0A2,LÎle-Bizard - Sainte-Geneviève,45.493027,-73.888555
+mtl-0768,732 Rue Pierre-Marc-Masson,H9E 0A2,LÎle-Bizard - Sainte-Geneviève,45.492746,-73.888984
+mtl-0769,366 Rue Louise-Major,H9E 0B2,LÎle-Bizard - Sainte-Geneviève,45.490793,-73.88794
+mtl-0770,1883 Chemin du Bord-du-Lac,H9E 1A6,LÎle-Bizard - Sainte-Geneviève,45.502978,-73.910957
+mtl-0771,28 Chemin North Ridge,H9E 1A9,LÎle-Bizard - Sainte-Geneviève,45.500369,-73.904166
+mtl-0772,118 Rue Joly,H9E 1E4,LÎle-Bizard - Sainte-Geneviève,45.473139,-73.893069
+mtl-0773,16 Rue Legault,H9E 1E9,LÎle-Bizard - Sainte-Geneviève,45.479815,-73.885098
+mtl-0774,68 Rue Roy,H9E 1G1,LÎle-Bizard - Sainte-Geneviève,45.482011,-73.882649
+mtl-0775,27 Rue Paquin,H9E 1G5,LÎle-Bizard - Sainte-Geneviève,45.482987,-73.881815
+mtl-0776,62 Rue Mercier,H9E 1H3,LÎle-Bizard - Sainte-Geneviève,45.482763,-73.876712
+mtl-0777,1576 Chemin du Bord-du-Lac,H9E 1K3,LÎle-Bizard - Sainte-Geneviève,45.490489,-73.932628
+mtl-0778,24 Terrasse Martin,H9E 1K5,LÎle-Bizard - Sainte-Geneviève,45.508,-73.909012
+mtl-0779,11 Terrasse Bourdon,H9E 1K6,LÎle-Bizard - Sainte-Geneviève,45.47915,-73.882668
+mtl-0780,7 Terrasse Bourdon,H9E 1K6,LÎle-Bizard - Sainte-Geneviève,45.47892,-73.883168
+mtl-0781,41 Rue Fernand,H9E 1L1,LÎle-Bizard - Sainte-Geneviève,45.478922,-73.924622
+mtl-0782,106 Rue Michel,H9E 1L8,LÎle-Bizard - Sainte-Geneviève,45.478197,-73.926702
+mtl-0783,19B Rue Chaumette,H9E 1M2,LÎle-Bizard - Sainte-Geneviève,45.480204,-73.884888
+mtl-0784,430 Avenue Wilson,H9E 1M5,LÎle-Bizard - Sainte-Geneviève,45.489919,-73.938126
+mtl-0785,41 Rue Cardinal,H9E 1M9,LÎle-Bizard - Sainte-Geneviève,45.480507,-73.881464
+mtl-0786,112 Rue Doral,H9E 1S1,LÎle-Bizard - Sainte-Geneviève,45.504585,-73.905073
+mtl-0787,256 Rue Saint-Raphaël,H9E 1S2,LÎle-Bizard - Sainte-Geneviève,45.501419,-73.90928
+mtl-0788,263 Rue Saint-Raphaël,H9E 1S2,LÎle-Bizard - Sainte-Geneviève,45.501818,-73.909584
+mtl-0789,16115 Boulevard Gouin Ouest,H9H 1C7,LÎle-Bizard - Sainte-Geneviève,45.479757,-73.87325
+mtl-0790,15962 Boulevard Gouin Ouest,H9H 1C8,LÎle-Bizard - Sainte-Geneviève,45.480006,-73.870429
+mtl-0791,16180 Boulevard Gouin Ouest,H9H 1C8,LÎle-Bizard - Sainte-Geneviève,45.478607,-73.872833
+mtl-0792,16396 Boulevard Gouin Ouest,H9H 1E1,LÎle-Bizard - Sainte-Geneviève,45.476579,-73.873894
+mtl-0793,16273 Boulevard Gouin Ouest,H9H 1E2,LÎle-Bizard - Sainte-Geneviève,45.477954,-73.873795
+mtl-0794,15736 Rue de la Caserne,H9H 1G4,LÎle-Bizard - Sainte-Geneviève,45.481127,-73.867372
+mtl-0795,15824 Rue de la Caserne,H9H 1G4,LÎle-Bizard - Sainte-Geneviève,45.480782,-73.868377
+mtl-0796,15826 Rue de la Caserne,H9H 1G4,LÎle-Bizard - Sainte-Geneviève,45.480601,-73.868523
+mtl-0797,120 Place Laframboise,H9H 2P3,LÎle-Bizard - Sainte-Geneviève,45.485251,-73.866317
+mtl-0798,434A Place Laframboise,H9H 2P3,LÎle-Bizard - Sainte-Geneviève,45.48611,-73.867663
+mtl-0799,462 Place Laframboise,H9H 2P3,LÎle-Bizard - Sainte-Geneviève,45.485544,-73.867272
+mtl-0800,218 Rue du Pont (Ste-Geneviève),H9H 2P7,LÎle-Bizard - Sainte-Geneviève,45.484534,-73.86831
+mtl-0801,9520 Rue Jean-Pierre-Ronfard,H1K 0G1,Mercier - Hochelaga-Maisonneuve,45.613041,-73.535146
+mtl-0802,9413 Rue Marie-Ange-Bouchard,H1K 0G9,Mercier - Hochelaga-Maisonneuve,45.611299,-73.530066
+mtl-0803,5845 Rue Claude-Masson,H1K 0H2,Mercier - Hochelaga-Maisonneuve,45.613753,-73.538337
+mtl-0804,4944 Rue Mousseau,H1K 2V7,Mercier - Hochelaga-Maisonneuve,45.606078,-73.533414
+mtl-0805,3814 Rue Des Ormeaux,H1K 2W4,Mercier - Hochelaga-Maisonneuve,45.604613,-73.531152
+mtl-0806,4055 Avenue Lebrun,H1K 3H2,Mercier - Hochelaga-Maisonneuve,45.602917,-73.532332
+mtl-0807,9131 Rue Tiffin,H1K 4K2,Mercier - Hochelaga-Maisonneuve,45.610352,-73.534137
+mtl-0808,4021 Rue Jacques-Porlier,H1K 4M5,Mercier - Hochelaga-Maisonneuve,45.610121,-73.528287
+mtl-0809,8810 Rue Sherbrooke Est,H1L 1C5,Mercier - Hochelaga-Maisonneuve,45.605655,-73.529161
+mtl-0810,8332 Rue De Teck,H1L 1H6,Mercier - Hochelaga-Maisonneuve,45.599845,-73.530196
+mtl-0811,9434 Rue de Marseille,H1L 1T5,Mercier - Hochelaga-Maisonneuve,45.609896,-73.522091
+mtl-0812,8060 Rue A.-A.-Desroches,H1L 2S2,Mercier - Hochelaga-Maisonneuve,45.594285,-73.522413
+mtl-0813,8095 Rue A.-A.-Desroches,H1L 2S3,Mercier - Hochelaga-Maisonneuve,45.594744,-73.52281
+mtl-0814,8934 Avenue Dubuisson,H1L 2W6,Mercier - Hochelaga-Maisonneuve,45.603087,-73.515786
+mtl-0815,8792 Rue Tellier,H1L 3B4,Mercier - Hochelaga-Maisonneuve,45.600973,-73.513942
+mtl-0816,8500 Rue Ontario Est,H1L 3E9,Mercier - Hochelaga-Maisonneuve,45.596664,-73.513389
+mtl-0817,2022 Place Arthur-Buies,H1L 3G6,Mercier - Hochelaga-Maisonneuve,45.59227,-73.516892
+mtl-0818,8000 Rue La Fontaine (Montréal),H1L 3H9,Mercier - Hochelaga-Maisonneuve,45.590339,-73.511997
+mtl-0819,7963 Rue Notre-Dame Est,H1L 3K8,Mercier - Hochelaga-Maisonneuve,45.588835,-73.509226
+mtl-0820,2585 Avenue Bilaudeau,H1L 4A9,Mercier - Hochelaga-Maisonneuve,45.609817,-73.516509
+mtl-0821,3200A Rue Paul-Pau,H1L 4M3,Mercier - Hochelaga-Maisonneuve,45.607638,-73.526367
+mtl-0822,2225 Boulevard Pierre-Bernard,H1L 4P3,Mercier - Hochelaga-Maisonneuve,45.60345,-73.514715
+mtl-0823,602 Rue Pierre-Tétreault,H1L 4Y5,Mercier - Hochelaga-Maisonneuve,45.598871,-73.514086
+mtl-0824,547 Rue Pierre-Tétreault,H1L 4Y6,Mercier - Hochelaga-Maisonneuve,45.598991,-73.51323
+mtl-0825,2311 Rue Pierre-Tétreault,H1L 4Z1,Mercier - Hochelaga-Maisonneuve,45.600795,-73.519313
+mtl-0826,3032 Rue Pierre-Tétreault,H1L 4Z8,Mercier - Hochelaga-Maisonneuve,45.602716,-73.527128
+mtl-0827,3075 Rue Pierre-Tétreault,H1L 4Z9,Mercier - Hochelaga-Maisonneuve,45.603223,-73.527511
+mtl-0828,2020 Rue Baldwin,H1L 5A4,Mercier - Hochelaga-Maisonneuve,45.597799,-73.513466
+mtl-0829,538 Avenue Lebrun,H1L 5C4,Mercier - Hochelaga-Maisonneuve,45.596723,-73.512751
+mtl-0830,561B Avenue Mercier,H1L 5G7,Mercier - Hochelaga-Maisonneuve,45.596267,-73.51271
+mtl-0831,2150 Avenue Mercier,H1L 5H1,Mercier - Hochelaga-Maisonneuve,45.597069,-73.516862
+mtl-0832,2235 Rue de Beaurivage,H1L 5V8,Mercier - Hochelaga-Maisonneuve,45.593053,-73.520515
+mtl-0833,2072 Rue Lepailleur,H1L 6E6,Mercier - Hochelaga-Maisonneuve,45.589357,-73.518929
+mtl-0834,4622 Rue Verreau,H1M 2C6,Mercier - Hochelaga-Maisonneuve,45.582742,-73.546026
+mtl-0835,5899 Avenue de Carignan,H1M 2H7,Mercier - Hochelaga-Maisonneuve,45.583944,-73.556099
+mtl-0836,4233 Rue Lacordaire,H1M 2N9,Mercier - Hochelaga-Maisonneuve,45.575434,-73.549646
+mtl-0837,6797 Rue Louis-Dupire,H1M 2W7,Mercier - Hochelaga-Maisonneuve,45.591833,-73.560067
+mtl-0838,6620A Rue Pierre-Auger,H1M 2X4,Mercier - Hochelaga-Maisonneuve,45.592058,-73.56058
+mtl-0839,6850 Rue Louis-Dupire,H1M 3A6,Mercier - Hochelaga-Maisonneuve,45.592063,-73.559289
+mtl-0840,6954A Rue Louis-Dupire,H1M 3A6,Mercier - Hochelaga-Maisonneuve,45.592995,-73.558761
+mtl-0841,6635 Place Beaubien,H1M 3V9,Mercier - Hochelaga-Maisonneuve,45.584221,-73.564579
+mtl-0842,5933 Rue de Marseille,H1N 1K4,Mercier - Hochelaga-Maisonneuve,45.57454,-73.54249
+mtl-0843,5810 Rue Hochelaga,H1N 1W8,Mercier - Hochelaga-Maisonneuve,45.5712,-73.536924
+mtl-0844,3155 Rue Monsabré,H1N 2L6,Mercier - Hochelaga-Maisonneuve,45.573411,-73.545749
+mtl-0845,2597 Rue Lacordaire,H1N 2M3,Mercier - Hochelaga-Maisonneuve,45.571767,-73.538598
+mtl-0846,2844 Rue Bossuet,H1N 2S6,Mercier - Hochelaga-Maisonneuve,45.573835,-73.540975
+mtl-0847,3244 Rue Bossuet,H1N 2S9,Mercier - Hochelaga-Maisonneuve,45.575157,-73.545545
+mtl-0848,546 Rue De Cadillac,H1N 2T1,Mercier - Hochelaga-Maisonneuve,45.568802,-73.523171
+mtl-0849,2602 Rue De Cadillac,H1N 2V3,Mercier - Hochelaga-Maisonneuve,45.573662,-73.537505
+mtl-0850,2860 Rue De Cadillac,H1N 2V4,Mercier - Hochelaga-Maisonneuve,45.574978,-73.541688
+mtl-0851,2566 Rue Desautels,H1N 3B6,Mercier - Hochelaga-Maisonneuve,45.580956,-73.532582
+mtl-0852,3032 Rue Desautels,H1N 3B7,Mercier - Hochelaga-Maisonneuve,45.583033,-73.538926
+mtl-0853,3107 Rue Arcand,H1N 3C6,Mercier - Hochelaga-Maisonneuve,45.58459,-73.538722
+mtl-0854,2530 Rue Lyall,H1N 3G6,Mercier - Hochelaga-Maisonneuve,45.583107,-73.530943
+mtl-0855,2517 Rue Lyall,H1N 3G7,Mercier - Hochelaga-Maisonneuve,45.58344,-73.530559
+mtl-0856,2800 Rue Beauclerk,H1N 3J7,Mercier - Hochelaga-Maisonneuve,45.585508,-73.533534
+mtl-0857,4821 Rue de Rouen,H1V 1H6,Mercier - Hochelaga-Maisonneuve,45.559286,-73.540075
+mtl-0858,4450 Rue Ontario Est,H1V 1K6,Mercier - Hochelaga-Maisonneuve,45.553842,-73.538585
+mtl-0859,4269 Rue Adam,H1V 1T2,Mercier - Hochelaga-Maisonneuve,45.550928,-73.536406
+mtl-0860,4712 Rue Adam,H1V 1V5,Mercier - Hochelaga-Maisonneuve,45.555203,-73.532874
+mtl-0861,4834 Rue Adam,H1V 1V9,Mercier - Hochelaga-Maisonneuve,45.556634,-73.531952
+mtl-0862,4115 Rue Sainte-Catherine Est,H1V 1X1,Mercier - Hochelaga-Maisonneuve,45.548849,-73.535624
+mtl-0863,4500 Rue Sainte-Catherine Est,H1V 1Y5,Mercier - Hochelaga-Maisonneuve,45.552728,-73.532488
+mtl-0864,5061 Rue Sainte-Catherine Est,H1V 2A4,Mercier - Hochelaga-Maisonneuve,45.558623,-73.529366
+mtl-0865,1830 Avenue Desjardins,H1V 2G9,Mercier - Hochelaga-Maisonneuve,45.550477,-73.53962
+mtl-0866,444 Avenue De La Salle,H1V 2J1,Mercier - Hochelaga-Maisonneuve,45.548985,-73.532102
+mtl-0867,2052A Avenue Letourneux,H1V 2N4,Mercier - Hochelaga-Maisonneuve,45.5526,-73.540928
+mtl-0868,2135 Avenue Letourneux,H1V 2N8,Mercier - Hochelaga-Maisonneuve,45.553382,-73.541787
+mtl-0869,1806A Avenue William-David,H1V 2S1,Mercier - Hochelaga-Maisonneuve,45.553611,-73.537191
+mtl-0870,1677 Avenue Bennett,H1V 2S7,Mercier - Hochelaga-Maisonneuve,45.554257,-73.535384
+mtl-0871,1610 Avenue Aird,H1V 2V5,Mercier - Hochelaga-Maisonneuve,45.554357,-73.534269
+mtl-0872,559 Rue Sicard,H1V 2X1,Mercier - Hochelaga-Maisonneuve,45.554391,-73.530598
+mtl-0873,1875 Rue Sicard,H1V 2X9,Mercier - Hochelaga-Maisonneuve,45.556237,-73.536141
+mtl-0874,2624 Rue Sicard,H1V 2Y7,Mercier - Hochelaga-Maisonneuve,45.559166,-73.546569
+mtl-0875,2125 Rue Théodore,H1V 3C1,Mercier - Hochelaga-Maisonneuve,45.558602,-73.53814
+mtl-0876,2367 Rue Théodore,H1V 3C5,Mercier - Hochelaga-Maisonneuve,45.559708,-73.541523
+mtl-0877,2635 Rue Théodore,H1V 3C7,Mercier - Hochelaga-Maisonneuve,45.560484,-73.54417
+mtl-0878,1619 Rue Viau (Montréal),H1V 3G9,Mercier - Hochelaga-Maisonneuve,45.558236,-73.531774
+mtl-0879,573 Rue Vimont,H1V 3K7,Mercier - Hochelaga-Maisonneuve,45.55866,-73.528034
+mtl-0880,3941 Rue La Fontaine (Montréal),H1W 1W4,Mercier - Hochelaga-Maisonneuve,45.54856,-73.540464
+mtl-0881,3848 Rue Adam,H1W 1Z5,Mercier - Hochelaga-Maisonneuve,45.546457,-73.539121
+mtl-0882,3205 Rue Provost,H1W 2A7,Mercier - Hochelaga-Maisonneuve,45.539914,-73.542358
+mtl-0883,3589 Rue Sainte-Catherine Est,H1W 2E6,Mercier - Hochelaga-Maisonneuve,45.543332,-73.538962
+mtl-0884,1503 Rue Préfontaine,H1W 2N6,Mercier - Hochelaga-Maisonneuve,45.539182,-73.543262
+mtl-0885,1815 Rue Préfontaine,H1W 2P2,Mercier - Hochelaga-Maisonneuve,45.540099,-73.546335
+mtl-0886,1644 Rue Aylwin,H1W 3B8,Mercier - Hochelaga-Maisonneuve,45.54316,-73.542227
+mtl-0887,1417 Rue Joliette,H1W 3E6,Mercier - Hochelaga-Maisonneuve,45.543413,-73.539257
+mtl-0888,1898 Rue Joliette,H1W 3G4,Mercier - Hochelaga-Maisonneuve,45.544522,-73.544351
+mtl-0889,2191B Rue Joliette,H1W 3G5,Mercier - Hochelaga-Maisonneuve,45.545893,-73.547506
+mtl-0890,1511 Rue De Chambly,H1W 3H5,Mercier - Hochelaga-Maisonneuve,45.544445,-73.540073
+mtl-0891,2209 Rue De Chambly,H1W 3J3,Mercier - Hochelaga-Maisonneuve,45.546694,-73.547109
+mtl-0892,2358 Rue De Chambly,H1W 3J5,Mercier - Hochelaga-Maisonneuve,45.546981,-73.549735
+mtl-0893,1406 Avenue Valois,H1W 3L9,Mercier - Hochelaga-Maisonneuve,45.545267,-73.537786
+mtl-0894,1476 Avenue Bourbonnière,H1W 3N2,Mercier - Hochelaga-Maisonneuve,45.546265,-73.53838
+mtl-0895,1492 Avenue Bourbonnière,H1W 3N2,Mercier - Hochelaga-Maisonneuve,45.546337,-73.538624
+mtl-0896,1613 Avenue d'Orléans,H1W 3R4,Mercier - Hochelaga-Maisonneuve,45.547722,-73.538676
+mtl-0897,2700 Avenue d'Orléans,H1W 3S6,Mercier - Hochelaga-Maisonneuve,45.551686,-73.553159
+mtl-0898,2715A Avenue d'Orléans,H1W 3S7,Mercier - Hochelaga-Maisonneuve,45.552112,-73.553165
+mtl-0899,1506 Avenue Jeanne-d'Arc,H1W 3T4,Mercier - Hochelaga-Maisonneuve,45.547904,-73.537518
+mtl-0900,2415 Avenue Jeanne-d'Arc,H1W 3V8,Mercier - Hochelaga-Maisonneuve,45.551679,-73.547754
+mtl-0901,5162 Rue de Séville,H1G 1H7,Montréal-Nord,45.609369,-73.635144
+mtl-0902,5241 Rue de Séville,H1G 1J1,Montréal-Nord,45.610203,-73.634419
+mtl-0903,5825 Boulevard Léger,H1G 1K7,Montréal-Nord,45.616862,-73.629661
+mtl-0904,6400 Rue Villeneuve,H1G 1M4,Montréal-Nord,45.622256,-73.621567
+mtl-0905,6336 Rue Pascal,H1G 1T5,Montréal-Nord,45.617552,-73.620359
+mtl-0906,5850 Rue Ronald,H1G 1V5,Montréal-Nord,45.613711,-73.624465
+mtl-0907,5610 Rue des Pensées,H1G 1V9,Montréal-Nord,45.611723,-73.628159
+mtl-0908,6001 Boulevard Maurice-Duplessis,H1G 1Y4,Montréal-Nord,45.613168,-73.623046
+mtl-0909,5628 Rue des Jacinthes,H1G 2A8,Montréal-Nord,45.609723,-73.625311
+mtl-0910,6052 Rue Crevier,H1G 2E5,Montréal-Nord,45.61185,-73.619451
+mtl-0911,6299 Rue de Beaucourt,H1G 2G3,Montréal-Nord,45.613304,-73.616399
+mtl-0912,6407 Rue de Dijon,H1G 2L9,Montréal-Nord,45.612448,-73.613425
+mtl-0913,6394 Rue Renoir,H1G 2P5,Montréal-Nord,45.610501,-73.611377
+mtl-0914,6037 Boulevard Henri-Bourassa Est,H1G 2V2,Montréal-Nord,45.607985,-73.61723
+mtl-0915,5287 Rue Jules-Fournier,H1G 2W6,Montréal-Nord,45.603886,-73.624863
+mtl-0916,5335 Rue d'Amos,H1G 2X9,Montréal-Nord,45.603619,-73.623686
+mtl-0917,5170 Rue de Charleroi,H1G 3A1,Montréal-Nord,45.599854,-73.624781
+mtl-0918,5283A Rue Louis-Francoeur,H1G 3B3,Montréal-Nord,45.600475,-73.62265
+mtl-0919,5252 Boulevard Industriel,H1G 3H4,Montréal-Nord,45.596826,-73.619078
+mtl-0920,11620 Boulevard Langelier,H1G 3L9,Montréal-Nord,45.614527,-73.612486
+mtl-0921,11437 Rue de Normandie,H1G 3N2,Montréal-Nord,45.611565,-73.609826
+mtl-0922,11474 Avenue Olier,H1G 3P1,Montréal-Nord,45.611651,-73.611641
+mtl-0923,6313 Avenue Chartrand,H1G 3P5,Montréal-Nord,45.623441,-73.6255
+mtl-0924,6362 Avenue Chartrand,H1G 3P6,Montréal-Nord,45.623616,-73.623944
+mtl-0925,12788 Avenue Veuillot,H1G 3T1,Montréal-Nord,45.62289,-73.626448
+mtl-0926,11755 Boulevard Rolland,H1G 3V8,Montréal-Nord,45.613874,-73.617576
+mtl-0927,11614 Avenue Ovide-Clermont,H1G 3Z1,Montréal-Nord,45.611133,-73.619301
+mtl-0928,12328 Avenue Fortin,H1G 3Z7,Montréal-Nord,45.616767,-73.625839
+mtl-0929,11751 Avenue Laurier,H1G 4B1,Montréal-Nord,45.612333,-73.621029
+mtl-0930,11564 Avenue Désy,H1G 4B8,Montréal-Nord,45.60962,-73.620016
+mtl-0931,11721 Boulevard Lacordaire,H1G 4K5,Montréal-Nord,45.610286,-73.62338
+mtl-0932,11541 Avenue des Violettes,H1G 4M8,Montréal-Nord,45.60764,-73.621987
+mtl-0933,11243 Avenue Ubald-Paquin,H1G 4P6,Montréal-Nord,45.604165,-73.620509
+mtl-0934,11603 Avenue Claude-Legault,H1G 4R1,Montréal-Nord,45.608372,-73.625531
+mtl-0935,11240 Avenue Salk,H1G 4Y4,Montréal-Nord,45.602398,-73.624902
+mtl-0936,11261 Avenue Edger,H1G 4Z9,Montréal-Nord,45.602069,-73.625043
+mtl-0937,11224 Avenue Alfred,H1G 5B7,Montréal-Nord,45.60138,-73.626062
+mtl-0938,11680 Avenue Brunet,H1G 5G3,Montréal-Nord,45.604956,-73.630915
+mtl-0939,11864 Avenue Brunet,H1G 5G4,Montréal-Nord,45.606322,-73.632354
+mtl-0940,12285 Avenue Brunet,H1G 5H1,Montréal-Nord,45.610457,-73.636185
+mtl-0941,12086 Avenue Desaulniers,H1G 5J8,Montréal-Nord,45.608189,-73.636013
+mtl-0942,10843 Boulevard Sainte-Gertrude,H1G 5N7,Montréal-Nord,45.596522,-73.625551
+mtl-0943,11417 Boulevard Sainte-Gertrude,H1G 5P3,Montréal-Nord,45.601414,-73.630753
+mtl-0944,12050 Boulevard Sainte-Gertrude,H1G 5R2,Montréal-Nord,45.606919,-73.637215
+mtl-0945,10554 Avenue Hénault,H1G 5R7,Montréal-Nord,45.593519,-73.624335
+mtl-0946,10990 Avenue Hénault,H1G 5S2,Montréal-Nord,45.597104,-73.62818
+mtl-0947,12432 Boulevard Rolland,H1G 6B2,Montréal-Nord,45.619918,-73.624654
+mtl-0948,12201 Avenue Allard,H1G 6B5,Montréal-Nord,45.620833,-73.617112
+mtl-0949,12245 Avenue Allard,H1G 6B5,Montréal-Nord,45.621428,-73.617707
+mtl-0950,4680 Boulevard Gouin Est,H1H 1E7,Montréal-Nord,45.602606,-73.639971
+mtl-0951,3132 Boulevard Henri-Bourassa Est,H1H 1G8,Montréal-Nord,45.581967,-73.65073
+mtl-0952,4697 Boulevard Henri-Bourassa Est,H1H 1M3,Montréal-Nord,45.601093,-73.637341
+mtl-0953,3940A Rue Martial,H1H 1W8,Montréal-Nord,45.590736,-73.6407
+mtl-0954,3393 Rue Monselet,H1H 1Z8,Montréal-Nord,45.585156,-73.646665
+mtl-0955,3395 Rue Monselet,H1H 1Z8,Montréal-Nord,45.58514,-73.646722
+mtl-0956,4081 Rue Denommée,H1H 2P8,Montréal-Nord,45.586724,-73.633905
+mtl-0957,3800 Rue Fleury Est,H1H 2T4,Montréal-Nord,45.584119,-73.636382
+mtl-0958,3773 Rue Sabrevois,H1H 2X1,Montréal-Nord,45.582152,-73.635335
+mtl-0959,10810 Avenue L'Archevêque,H1H 3A3,Montréal-Nord,45.594809,-73.628008
+mtl-0960,11109 Avenue L'Archevêque,H1H 3A8,Montréal-Nord,45.597479,-73.630193
+mtl-0961,11560 Avenue L'Archevêque,H1H 3B3,Montréal-Nord,45.601181,-73.63473
+mtl-0962,12056 Avenue L'Archevêque,H1H 3C1,Montréal-Nord,45.605801,-73.639737
+mtl-0963,10819 Avenue Bellevois,H1H 3C7,Montréal-Nord,45.594737,-73.628419
+mtl-0964,11348 Avenue Bellevois,H1H 3E4,Montréal-Nord,45.599068,-73.633683
+mtl-0965,11656 Avenue Bellevois,H1H 3E8,Montréal-Nord,45.601727,-73.636457
+mtl-0966,10613 Avenue Balzac,H1H 3L8,Montréal-Nord,45.591821,-73.628745
+mtl-0967,10869 Avenue Balzac,H1H 3M1,Montréal-Nord,45.593942,-73.631018
+mtl-0968,12022 Avenue Savard,H1H 3N2,Montréal-Nord,45.602045,-73.642279
+mtl-0969,11410 Avenue Pelletier,H1H 3S4,Montréal-Nord,45.597094,-73.638934
+mtl-0970,10329 Avenue Hébert,H1H 3W7,Montréal-Nord,45.587267,-73.631142
+mtl-0971,10829 Avenue Hébert,H1H 3W9,Montréal-Nord,45.591318,-73.635421
+mtl-0972,11434 Avenue Hébert,H1H 3X6,Montréal-Nord,45.596285,-73.641193
+mtl-0973,10789 Boulevard Pie-IX,H1H 4A9,Montréal-Nord,45.59039,-73.636354
+mtl-0974,10880 Avenue Gariépy,H1H 4C5,Montréal-Nord,45.590207,-73.63902
+mtl-0975,10050 Avenue des Récollets,H1H 4E5,Montréal-Nord,45.582863,-73.632466
+mtl-0976,10448 Avenue des Récollets,H1H 4E7,Montréal-Nord,45.586072,-73.635857
+mtl-0977,10423 Avenue des Récollets,H1H 4E8,Montréal-Nord,45.586305,-73.635359
+mtl-0978,11414 Avenue des Récollets,H1H 4G9,Montréal-Nord,45.594447,-73.644746
+mtl-0979,11135A Avenue de London,H1H 4J3,Montréal-Nord,45.592101,-73.642741
+mtl-0980,11145 Avenue de London,H1H 4J3,Montréal-Nord,45.592164,-73.642799
+mtl-0981,11149A Avenue de London,H1H 4J3,Montréal-Nord,45.592218,-73.642857
+mtl-0982,10118 Avenue de Paris,H1H 4J9,Montréal-Nord,45.582959,-73.634645
+mtl-0983,10502 Avenue de Paris,H1H 4K2,Montréal-Nord,45.585888,-73.637734
+mtl-0984,10517 Avenue de Paris,H1H 4K3,Montréal-Nord,45.586236,-73.637547
+mtl-0985,10163 Avenue Plaza,H1H 4L7,Montréal-Nord,45.583157,-73.635284
+mtl-0986,10391A Avenue Plaza,H1H 4M1,Montréal-Nord,45.584762,-73.637018
+mtl-0987,11221 Avenue Plaza,H1H 4M9,Montréal-Nord,45.591757,-73.644406
+mtl-0988,10414 Avenue de Bruxelles,H1H 4R3,Montréal-Nord,45.583962,-73.638878
+mtl-0989,10424 Avenue de Bruxelles,H1H 4R3,Montréal-Nord,45.584038,-73.638999
+mtl-0990,10844 Avenue des Laurentides,H1H 4V9,Montréal-Nord,45.586844,-73.644317
+mtl-0991,10138 Avenue de Cobourg,H1H 4W6,Montréal-Nord,45.580874,-73.638912
+mtl-0992,10391 Avenue de Cobourg,H1H 4W9,Montréal-Nord,45.582863,-73.640475
+mtl-0993,10648A Avenue de Cobourg,H1H 4X2,Montréal-Nord,45.584724,-73.643087
+mtl-0994,10486 Avenue du Parc-Georges,H1H 4Y3,Montréal-Nord,45.58329,-73.642633
+mtl-0995,10958 Avenue du Parc-Georges,H1H 4Y7,Montréal-Nord,45.587357,-73.646873
+mtl-0996,11055 Avenue du Parc-Georges,H1H 4Y9,Montréal-Nord,45.588073,-73.647153
+mtl-0997,10171 Avenue Lausanne,H1H 5B1,Montréal-Nord,45.580262,-73.640914
+mtl-0998,10375 Avenue Leblanc,H1H 5C1,Montréal-Nord,45.58136,-73.642885
+mtl-0999,9965 Boulevard Saint-Michel,H1H 5G7,Montréal-Nord,45.577637,-73.639376
+mtl-1000,4415 Boulevard Gouin Est,H1H 5L9,Montréal-Nord,45.600963,-73.642177
+mtl-1001,11 Côte du Vésinet,H2V 0B6,Outremont,45.515678,-73.601288
+mtl-1002,1228 Avenue Ducharme,H2V 1E4,Outremont,45.523077,-73.614743
+mtl-1003,1250 Avenue Ducharme,H2V 1E5,Outremont,45.522566,-73.615237
+mtl-1004,1531 Avenue Ducharme,H2V 1G2,Outremont,45.519629,-73.618649
+mtl-1005,1575 Avenue Ducharme,H2V 1G4,Outremont,45.518977,-73.619208
+mtl-1006,1644 Avenue Ducharme,H2V 1G5,Outremont,45.517833,-73.619497
+mtl-1007,1048 Avenue Van Horne,H2V 1J5,Outremont,45.524516,-73.611073
+mtl-1008,1329 Avenue Van Horne,H2V 1K7,Outremont,45.520983,-73.61476
+mtl-1009,1631 Avenue Van Horne,H2V 1L7,Outremont,45.517437,-73.618004
+mtl-1010,1825 Avenue Van Horne,H2V 1M6,Outremont,45.514209,-73.620993
+mtl-1011,23 Avenue Duverger,H2V 1M9,Outremont,45.520666,-73.613774
+mtl-1012,1152 Avenue Lajoie,H2V 1N9,Outremont,45.521789,-73.60942
+mtl-1013,1235 Avenue Lajoie,H2V 1P2,Outremont,45.521014,-73.610852
+mtl-1014,1276 Avenue Lajoie,H2V 1P3,Outremont,45.52032,-73.610656
+mtl-1015,1327 Avenue Lajoie,H2V 1P6,Outremont,45.519804,-73.61189
+mtl-1016,1339 Avenue Lajoie,H2V 1P6,Outremont,45.519705,-73.612005
+mtl-1017,1545 Avenue Lajoie,H2V 1R2,Outremont,45.517321,-73.614136
+mtl-1018,34 Avenue Joyce,H2V 1S6,Outremont,45.519058,-73.610622
+mtl-1019,1120 Avenue Bernard,H2V 1V3,Outremont,45.521323,-73.607145
+mtl-1020,1272 Avenue Bernard,H2V 1V9,Outremont,45.519601,-73.608927
+mtl-1021,1312 Avenue Bernard,H2V 1W2,Outremont,45.518664,-73.60949
+mtl-1022,34 Avenue Laviolette,H2V 1X7,Outremont,45.51807,-73.608772
+mtl-1023,1051 Avenue Saint-Viateur,H2V 1Y6,Outremont,45.520837,-73.603803
+mtl-1024,354 Chemin de la Côte-Sainte-Catherine,H2V 2B4,Outremont,45.515279,-73.60387
+mtl-1025,645 Chemin de la Côte-Sainte-Catherine,H2V 2C4,Outremont,45.512687,-73.614206
+mtl-1026,1025 Boulevard du Mont-Royal,H2V 2H4,Outremont,45.515469,-73.591639
+mtl-1027,1050 Avenue Laurier Ouest,H2V 2K8,Outremont,45.518067,-73.596899
+mtl-1028,1101 Avenue Laurier Ouest,H2V 2L3,Outremont,45.517462,-73.598086
+mtl-1029,1111 Avenue Laurier Ouest,H2V 2L3,Outremont,45.517367,-73.598169
+mtl-1030,49 Avenue Maplewood,H2V 2L9,Outremont,45.515492,-73.597649
+mtl-1031,5518 Avenue Vincent-D'Indy,H2V 2T5,Outremont,45.509433,-73.6102
+mtl-1032,933 Avenue Pratt,H2V 2T9,Outremont,45.51558,-73.622743
+mtl-1033,966 Avenue Pratt,H2V 2V1,Outremont,45.515502,-73.623735
+mtl-1034,1050 Avenue Pratt,H2V 2V2,Outremont,45.516031,-73.624986
+mtl-1035,912 Avenue Dunlop,H2V 2W8,Outremont,45.515779,-73.622321
+mtl-1036,905 Avenue Dunlop,H2V 2W9,Outremont,45.516166,-73.621771
+mtl-1037,95 Avenue Claude-Champagne,H2V 2X2,Outremont,45.511939,-73.611241
+mtl-1038,867 Avenue Antonine-Maillet,H2V 2Y6,Outremont,45.517149,-73.619866
+mtl-1039,963 Avenue Rockland,H2V 3A3,Outremont,45.51861,-73.620734
+mtl-1040,989A Avenue Rockland,H2V 3A3,Outremont,45.51869,-73.621092
+mtl-1041,30 Avenue Courcelette,H2V 3A6,Outremont,45.51369,-73.609639
+mtl-1042,537 Avenue Davaar,H2V 3A7,Outremont,45.515092,-73.61096
+mtl-1043,916 Avenue Davaar,H2V 3B6,Outremont,45.518709,-73.620099
+mtl-1044,961 Avenue Davaar,H2V 3B7,Outremont,45.519267,-73.620108
+mtl-1045,12 Avenue Pagnuelo,H2V 3B9,Outremont,45.513989,-73.607771
+mtl-1046,14 Avenue Pagnuelo,H2V 3B9,Outremont,45.513908,-73.607604
+mtl-1047,625 Avenue McEachran,H2V 3C6,Outremont,45.516845,-73.612717
+mtl-1048,643 Avenue McEachran,H2V 3C6,Outremont,45.516908,-73.612871
+mtl-1049,893 Avenue Dollard,H2V 3G8,Outremont,45.52008,-73.617639
+mtl-1050,455 Avenue Stuart,H2V 3H1,Outremont,45.516873,-73.608809
+mtl-1051,772 Avenue Stuart,H2V 3H5,Outremont,45.519156,-73.614834
+mtl-1052,870 Avenue Stuart,H2V 3H6,Outremont,45.520143,-73.617025
+mtl-1053,408 Avenue Wiseman,H2V 3J8,Outremont,45.516668,-73.607387
+mtl-1054,801 Avenue Wiseman,H2V 3K9,Outremont,45.520515,-73.615181
+mtl-1055,230 Avenue Outremont,H2V 3M1,Outremont,45.516027,-73.602898
+mtl-1056,342 Avenue Outremont,H2V 3M2,Outremont,45.517086,-73.605243
+mtl-1057,366 Avenue Outremont,H2V 3M2,Outremont,45.517347,-73.605819
+mtl-1058,448 Avenue Outremont,H2V 3M3,Outremont,45.517942,-73.607019
+mtl-1059,543 Avenue Outremont,H2V 3M4,Outremont,45.518962,-73.608309
+mtl-1060,658 Avenue Outremont,H2V 3M9,Outremont,45.519517,-73.610815
+mtl-1061,767 Avenue Outremont,H2V 3N2,Outremont,45.521129,-73.613079
+mtl-1062,536 Avenue Champagneur,H2V 3P5,Outremont,45.519128,-73.607817
+mtl-1063,657 Avenue Champagneur,H2V 3P7,Outremont,45.520572,-73.60987
+mtl-1064,714 Avenue Champagneur,H2V 3P8,Outremont,45.520806,-73.611542
+mtl-1065,245 Avenue Bloomfield,H2V 3R6,Outremont,45.517864,-73.601353
+mtl-1066,369 Avenue Bloomfield,H2V 3R7,Outremont,45.518959,-73.60403
+mtl-1067,628 Avenue Bloomfield,H2V 3S1,Outremont,45.520617,-73.609147
+mtl-1068,127 Avenue de l'Épée,H2V 3T1,Outremont,45.517304,-73.598533
+mtl-1069,716 Avenue de l'Épée,H2V 3T9,Outremont,45.522085,-73.610278
+mtl-1070,742A Avenue de l'Épée,H2V 3T9,Outremont,45.522408,-73.611008
+mtl-1071,850 Avenue de l'Épée,H2V 3V3,Outremont,45.523491,-73.613526
+mtl-1072,858 Avenue de l'Épée,H2V 3V3,Outremont,45.523525,-73.613569
+mtl-1073,28 Avenue Querbes,H2V 3V6,Outremont,45.51694,-73.597366
+mtl-1074,129 Avenue Querbes,H2V 3V8,Outremont,45.517852,-73.598083
+mtl-1075,248 Avenue Querbes,H2V 3W2,Outremont,45.518746,-73.60117
+mtl-1076,667 Avenue Querbes,H2V 3W6,Outremont,45.522405,-73.608277
+mtl-1077,781A Avenue Querbes,H2V 3W8,Outremont,45.52368,-73.611109
+mtl-1078,912 Avenue Querbes,H2V 3X3,Outremont,45.524462,-73.614012
+mtl-1079,39 Avenue McNider,H2V 3X4,Outremont,45.516286,-73.593672
+mtl-1080,5239 Avenue Durocher,H2V 3X9,Outremont,45.519269,-73.599338
+mtl-1081,5429 Avenue Durocher,H2V 3X9,Outremont,45.52044,-73.601985
+mtl-1082,5679 Avenue Durocher,H2V 3Y3,Outremont,45.5217,-73.604824
+mtl-1083,5795 Avenue Durocher,H2V 3Y3,Outremont,45.522346,-73.606278
+mtl-1084,5907 Avenue Durocher,H2V 3Y5,Outremont,45.522982,-73.607677
+mtl-1085,6079 Avenue Durocher,H2V 3Y7,Outremont,45.523721,-73.609386
+mtl-1086,6143 Avenue Durocher,H2V 3Y7,Outremont,45.52414,-73.610226
+mtl-1087,49 Avenue Nelson,H2V 3Z8,Outremont,45.517238,-73.593868
+mtl-1088,5200 Rue Hutchison,H2V 4B3,Outremont,45.519366,-73.598675
+mtl-1089,5214 Rue Hutchison,H2V 4B3,Outremont,45.51945,-73.598843
+mtl-1090,5422 Rue Hutchison,H2V 4B3,Outremont,45.520577,-73.601416
+mtl-1091,5470 Rue Hutchison,H2V 4B3,Outremont,45.520842,-73.602016
+mtl-1092,5650 Rue Hutchison,H2V 4B6,Outremont,45.521906,-73.604411
+mtl-1093,5702 Rue Hutchison,H2V 4B6,Outremont,45.522176,-73.605016
+mtl-1094,1360 Boulevard du Mont-Royal,H2V 4P3,Outremont,45.511065,-73.607007
+mtl-1095,1000 Avenue Outremont,H2V 4R1,Outremont,45.523196,-73.617769
+mtl-1096,21 Avenue Willowdale,H3T 1G3,Outremont,45.510554,-73.614036
+mtl-1097,232 Avenue Willowdale,H3T 1G7,Outremont,45.50713,-73.61626
+mtl-1098,373 Avenue Willowdale,H3T 1H1,Outremont,45.506093,-73.617884
+mtl-1099,411 Avenue Willowdale,H3T 1H2,Outremont,45.50565,-73.618343
+mtl-1100,34 Avenue Hazelwood,H3T 1R3,Outremont,45.509983,-73.615254
+mtl-1101,17 8e Rue,H8Y 1G4,Pierrefonds - Roxboro,45.507284,-73.806797
+mtl-1102,61 Rue du Général-Brock,H8Y 1H7,Pierrefonds - Roxboro,45.505008,-73.808174
+mtl-1103,60 11e Rue,H8Y 1K9,Pierrefonds - Roxboro,45.503121,-73.80678
+mtl-1104,105 16e Rue,H8Y 1P1,Pierrefonds - Roxboro,45.499195,-73.804954
+mtl-1105,10171 Boulevard Gouin Ouest,H8Y 1S1,Pierrefonds - Roxboro,45.508238,-73.797833
+mtl-1106,4756 Boulevard Lalande,H8Y 1V2,Pierrefonds - Roxboro,45.505604,-73.780061
+mtl-1107,4847 Boulevard Lalande,H8Y 1V4,Pierrefonds - Roxboro,45.50809,-73.783287
+mtl-1108,5211A Boulevard Lalande,H8Y 1W3,Pierrefonds - Roxboro,45.510022,-73.802036
+mtl-1109,5215 Boulevard Lalande,H8Y 1W3,Pierrefonds - Roxboro,45.510016,-73.802028
+mtl-1110,10404A Boulevard Gouin Ouest,H8Y 1W4,Pierrefonds - Roxboro,45.510267,-73.804866
+mtl-1111,10406A Boulevard Gouin Ouest,H8Y 1W4,Pierrefonds - Roxboro,45.510329,-73.805033
+mtl-1112,4899 Rue Sainte-Suzanne,H8Y 2A1,Pierrefonds - Roxboro,45.504,-73.7718
+mtl-1113,4851 Rue Edward,H8Y 2C8,Pierrefonds - Roxboro,45.508058,-73.788727
+mtl-1114,4823 Rue de Lucerne,H8Y 2E1,Pierrefonds - Roxboro,45.506292,-73.787296
+mtl-1115,4849 Rue de Lucerne,H8Y 2E1,Pierrefonds - Roxboro,45.507176,-73.788712
+mtl-1116,10566 Rue Belair,H8Y 2K6,Pierrefonds - Roxboro,45.514858,-73.810845
+mtl-1117,35 9e Avenue (Roxboro),H8Y 2M7,Pierrefonds - Roxboro,45.506642,-73.800072
+mtl-1118,18 9e Avenue (Roxboro),H8Y 2M8,Pierrefonds - Roxboro,45.506645,-73.802333
+mtl-1119,27 5e Avenue Nord,H8Y 2T3,Pierrefonds - Roxboro,45.512369,-73.817857
+mtl-1120,59 7e Avenue (Roxboro),H8Y 2W1,Pierrefonds - Roxboro,45.506483,-73.811719
+mtl-1121,4892 Rue Parkinson,H8Y 2Z4,Pierrefonds - Roxboro,45.507585,-73.816397
+mtl-1122,58 5e Avenue Nord,H8Y 3G6,Pierrefonds - Roxboro,45.511487,-73.817836
+mtl-1123,4717 Boulevard Lalande,H8Y 3H4,Pierrefonds - Roxboro,45.505151,-73.778643
+mtl-1124,4787 Boulevard Lalande,H8Y 3H4,Pierrefonds - Roxboro,45.506223,-73.780194
+mtl-1125,4940 Rue Wilfrid,H8Y 3J6,Pierrefonds - Roxboro,45.505612,-73.766931
+mtl-1126,4981 Rue Félix-McLernan,H8Y 3L2,Pierrefonds - Roxboro,45.506865,-73.769718
+mtl-1127,9405 Avenue Cérès,H8Y 3P3,Pierrefonds - Roxboro,45.502899,-73.783251
+mtl-1128,5255 Rue de l'Armoise,H8Z 0A6,Pierrefonds - Roxboro,45.514476,-73.831526
+mtl-1129,75 Rue du Docteur,H8Z 1L1,Pierrefonds - Roxboro,45.502244,-73.857431
+mtl-1130,11720 Boulevard Gouin Ouest,H8Z 1V6,Pierrefonds - Roxboro,45.507816,-73.822526
+mtl-1131,12292 Boulevard Gouin Ouest,H8Z 1W2,Pierrefonds - Roxboro,45.506106,-73.829187
+mtl-1132,12308 Boulevard Gouin Ouest,H8Z 1W2,Pierrefonds - Roxboro,45.505956,-73.830195
+mtl-1133,12440 Boulevard Gouin Ouest,H8Z 1W2,Pierrefonds - Roxboro,45.505527,-73.832956
+mtl-1134,12443 Boulevard Gouin Ouest,H8Z 1W3,Pierrefonds - Roxboro,45.505998,-73.832924
+mtl-1135,13155 Rue Edison,H8Z 1Y5,Pierrefonds - Roxboro,45.500598,-73.841016
+mtl-1136,12916 Rue Plaisance,H8Z 1Z2,Pierrefonds - Roxboro,45.502295,-73.837141
+mtl-1137,6058 Rue Clark,H8Z 2G4,Pierrefonds - Roxboro,45.51132,-73.837857
+mtl-1138,5206 Rue Perron,H8Z 2J7,Pierrefonds - Roxboro,45.512547,-73.843059
+mtl-1139,5048 Rue Raymond,H8Z 2X3,Pierrefonds - Roxboro,45.49954,-73.851282
+mtl-1140,1159 Chemin de la Rive-Boisée,H8Z 2Z2,Pierrefonds - Roxboro,45.506371,-73.854811
+mtl-1141,13397 Rue du Bois-des-Trottier,H8Z 3B1,Pierrefonds - Roxboro,45.506767,-73.851192
+mtl-1142,4916 Rue Richmond,H8Z 3C9,Pierrefonds - Roxboro,45.496455,-73.846766
+mtl-1143,4865 Rue du Cameroun,H8Z 3E1,Pierrefonds - Roxboro,45.496662,-73.846349
+mtl-1144,5662 Rue Shumack,H8Z 3K3,Pierrefonds - Roxboro,45.502524,-73.85781
+mtl-1145,11921 Rue Callas,H8Z 3K8,Pierrefonds - Roxboro,45.505971,-73.824825
+mtl-1146,5222 Rue Debours,H8Z 3L8,Pierrefonds - Roxboro,45.513611,-73.824801
+mtl-1147,13283 Boulevard de Pierrefonds,H9A 1A6,Pierrefonds - Roxboro,45.496819,-73.845596
+mtl-1148,13200 Rue Maplewood,H9A 1B3,Pierrefonds - Roxboro,45.498194,-73.841231
+mtl-1149,13212 Rue Maplewood,H9A 1B3,Pierrefonds - Roxboro,45.497862,-73.841789
+mtl-1150,12788 Rue Charny,H9A 1B8,Pierrefonds - Roxboro,45.500113,-73.835522
+mtl-1151,4570 Rue de Namur,H9A 2S1,Pierrefonds - Roxboro,45.498974,-73.838337
+mtl-1152,4527 Rue de Namur,H9A 2S2,Pierrefonds - Roxboro,45.499105,-73.839885
+mtl-1153,4444 Rue Kingston,H9A 2T3,Pierrefonds - Roxboro,45.495745,-73.840361
+mtl-1154,13291 Rue de Bristol,H9A 2W3,Pierrefonds - Roxboro,45.49188,-73.842958
+mtl-1155,12641 Rue Raîche,H9A 3J1,Pierrefonds - Roxboro,45.50222,-73.832713
+mtl-1156,14790 Boulevard Gouin Ouest,H9H 1B2,Pierrefonds - Roxboro,45.489103,-73.858114
+mtl-1157,14810 Boulevard Gouin Ouest,H9H 1B2,Pierrefonds - Roxboro,45.488932,-73.85859
+mtl-1158,14860 Boulevard Gouin Ouest,H9H 1B3,Pierrefonds - Roxboro,45.488385,-73.859372
+mtl-1159,15965 Rue Boileau,H9H 1R7,Pierrefonds - Roxboro,45.475391,-73.866359
+mtl-1160,4425 Rue Johnson,H9H 1V4,Pierrefonds - Roxboro,45.468779,-73.872217
+mtl-1161,4376 Rue Avalon,H9H 1V6,Pierrefonds - Roxboro,45.467923,-73.871797
+mtl-1162,4205 Rue Thorndale,H9H 1W8,Pierrefonds - Roxboro,45.472792,-73.860476
+mtl-1163,15645 Rue du Bosquet,H9H 1X3,Pierrefonds - Roxboro,45.473876,-73.861697
+mtl-1164,4271 Rue King,H9H 2E5,Pierrefonds - Roxboro,45.477464,-73.851125
+mtl-1165,4382 Rue Cedar,H9H 2K1,Pierrefonds - Roxboro,45.478979,-73.856778
+mtl-1166,4386 Rue Gilles,H9H 2N4,Pierrefonds - Roxboro,45.477015,-73.860962
+mtl-1167,4466 Rue Laniel,H9H 2N9,Pierrefonds - Roxboro,45.479413,-73.863581
+mtl-1168,4108 Rue Acres,H9H 2T2,Pierrefonds - Roxboro,45.472658,-73.856841
+mtl-1169,4090 Rue D'Auteuil,H9H 2V5,Pierrefonds - Roxboro,45.471189,-73.857293
+mtl-1170,4800 Boulevard Saint-Charles,H9H 3C9,Pierrefonds - Roxboro,45.464153,-73.873352
+mtl-1171,4514 Rue Forbes,H9H 3N3,Pierrefonds - Roxboro,45.470619,-73.872963
+mtl-1172,4840 Boulevard Saint-Jean,H9H 4B2,Pierrefonds - Roxboro,45.489775,-73.85087
+mtl-1173,15321 Rue Oakwood,H9H 4L4,Pierrefonds - Roxboro,45.474307,-73.857489
+mtl-1174,4352 Rue Becket,H9H 4W7,Pierrefonds - Roxboro,45.472542,-73.869817
+mtl-1175,14569 Rue Aumais,H9H 4X3,Pierrefonds - Roxboro,45.488578,-73.858314
+mtl-1176,17075 Rue Omer,H9J 1B6,Pierrefonds - Roxboro,45.469531,-73.876973
+mtl-1177,17587 Rue Myrand,H9J 1G7,Pierrefonds - Roxboro,45.459295,-73.880554
+mtl-1178,4535 Rue de Monaco,H9J 1J7,Pierrefonds - Roxboro,45.458144,-73.874631
+mtl-1179,5181 Rue De Gaulle,H9J 1T4,Pierrefonds - Roxboro,45.469626,-73.88523
+mtl-1180,4508 Rue Roger,H9J 1Z5,Pierrefonds - Roxboro,45.456497,-73.875395
+mtl-1181,4592 Rue Roger,H9J 1Z5,Pierrefonds - Roxboro,45.459301,-73.87748
+mtl-1182,4794 Rue Grier,H9J 2A3,Pierrefonds - Roxboro,45.462838,-73.881389
+mtl-1183,4568 Rue Dugas,H9J 2B3,Pierrefonds - Roxboro,45.457763,-73.878563
+mtl-1184,4789 Rue Dugas,H9J 2B6,Pierrefonds - Roxboro,45.46239,-73.881559
+mtl-1185,17017 Rue Émile-Nelligan,H9J 2T9,Pierrefonds - Roxboro,45.464953,-73.877922
+mtl-1186,4788 Rue O'Connell,H9J 2Y6,Pierrefonds - Roxboro,45.46377,-73.875713
+mtl-1187,5015 Rue des Cageux,H9J 3C2,Pierrefonds - Roxboro,45.466857,-73.888074
+mtl-1188,4686 Rue Snyder,H9J 3P5,Pierrefonds - Roxboro,45.459503,-73.886377
+mtl-1189,4868 Rue Bibeau,H9J 3S2,Pierrefonds - Roxboro,45.465212,-73.886242
+mtl-1190,17790 Rue Binette,H9J 4C4,Pierrefonds - Roxboro,45.463827,-73.888326
+mtl-1191,19745 Boulevard Gouin Ouest,H9K 1B3,Pierrefonds - Roxboro,45.461645,-73.91548
+mtl-1192,20000 Boulevard Gouin Ouest,H9K 1B6,Pierrefonds - Roxboro,45.461415,-73.918872
+mtl-1193,5130 Rue de Boulogne,H9K 1E3,Pierrefonds - Roxboro,45.465053,-73.896042
+mtl-1194,4968 Rue Pilon,H9K 1G4,Pierrefonds - Roxboro,45.460023,-73.91758
+mtl-1195,4676 Avenue du Château-Pierrefonds,H9K 1L8,Pierrefonds - Roxboro,45.457455,-73.890489
+mtl-1196,18737 Rue Meloche,H9K 1N8,Pierrefonds - Roxboro,45.454547,-73.895348
+mtl-1197,18700 Rue Auban,H9K 1P6,Pierrefonds - Roxboro,45.454964,-73.895302
+mtl-1198,18535 Rue Joseph-Lahaie,H9K 1R1,Pierrefonds - Roxboro,45.458121,-73.895205
+mtl-1199,18554 Rue Joseph-Lahaie,H9K 1R2,Pierrefonds - Roxboro,45.457438,-73.89585
+mtl-1200,4841 Rue de Giverny,H9K 1S1,Pierrefonds - Roxboro,45.461333,-73.891526
+mtl-1201,13991 Rue De Montigny (P.-a.-T.),H1A 1J7,Rivière-des-Prairies - Pointe-aux-Trembles,45.668321,-73.499959
+mtl-1202,14750 Rue Notre-Dame Est,H1A 1W2,Rivière-des-Prairies - Pointe-aux-Trembles,45.678088,-73.492049
+mtl-1203,1885 55e Avenue (P.-a.-T.),H1A 2S9,Rivière-des-Prairies - Pointe-aux-Trembles,45.673126,-73.500438
+mtl-1204,1051 Boulevard De La Rousselière,H1A 2X3,Rivière-des-Prairies - Pointe-aux-Trembles,45.668253,-73.497121
+mtl-1205,1006 43e Avenue (P.-a.-T.),H1A 3A3,Rivière-des-Prairies - Pointe-aux-Trembles,45.66373,-73.495626
+mtl-1206,1066 42e Avenue (P.-a.-T.),H1A 3B5,Rivière-des-Prairies - Pointe-aux-Trembles,45.663125,-73.496953
+mtl-1207,690 25e Avenue (P.-a.-T.),H1A 3P3,Rivière-des-Prairies - Pointe-aux-Trembles,45.651202,-73.492082
+mtl-1208,12600 Boulevard Industriel,H1A 3V2,Rivière-des-Prairies - Pointe-aux-Trembles,45.653996,-73.516155
+mtl-1209,1514 32e Avenue (P.-a.-T.),H1A 3V8,Rivière-des-Prairies - Pointe-aux-Trembles,45.657095,-73.501352
+mtl-1210,3471 39e Avenue (P.-a.-T.),H1A 3Y6,Rivière-des-Prairies - Pointe-aux-Trembles,45.66323,-73.508619
+mtl-1211,13775 Rue Albéric-Gélinas,H1A 3Z3,Rivière-des-Prairies - Pointe-aux-Trembles,45.665293,-73.499766
+mtl-1212,3200 Rue François-Harel,H1A 4J7,Rivière-des-Prairies - Pointe-aux-Trembles,45.66691,-73.508697
+mtl-1213,13290 Rue Forsyth,H1A 4N9,Rivière-des-Prairies - Pointe-aux-Trembles,45.659361,-73.505877
+mtl-1214,149 Rue Raoul-Jobin,H1A 4Z9,Rivière-des-Prairies - Pointe-aux-Trembles,45.694475,-73.485166
+mtl-1215,755 Rue Antoine-Chaudillon,H1A 5B1,Rivière-des-Prairies - Pointe-aux-Trembles,45.692457,-73.489708
+mtl-1216,3799 Place Jean-Raimbault,H1A 5C2,Rivière-des-Prairies - Pointe-aux-Trembles,45.663933,-73.513534
+mtl-1217,13354 Rue Victor-Delamarre,H1A 5C7,Rivière-des-Prairies - Pointe-aux-Trembles,45.659471,-73.503312
+mtl-1218,13333 Rue De Montigny (P.-a.-T.),H1A 5C8,Rivière-des-Prairies - Pointe-aux-Trembles,45.659215,-73.502955
+mtl-1219,12885 Rue Edmond-Brandt,H1A 5G3,Rivière-des-Prairies - Pointe-aux-Trembles,45.653285,-73.499362
+mtl-1220,1820 Rue Thomas-Boily,H1A 5G6,Rivière-des-Prairies - Pointe-aux-Trembles,45.655042,-73.506022
+mtl-1221,14679 Rue Sherbrooke Est,H1A 5M7,Rivière-des-Prairies - Pointe-aux-Trembles,45.678672,-73.502542
+mtl-1222,14672 Rue Thérèse-Giroux,H1A 5N3,Rivière-des-Prairies - Pointe-aux-Trembles,45.678394,-73.503063
+mtl-1223,133 83e Avenue (P.-a.-T.),H1A 5N9,Rivière-des-Prairies - Pointe-aux-Trembles,45.690631,-73.488234
+mtl-1224,143 83e Avenue (P.-a.-T.),H1A 5N9,Rivière-des-Prairies - Pointe-aux-Trembles,45.690658,-73.488401
+mtl-1225,11806A Rue De Montigny (P.-a.-T.),H1B 1N9,Rivière-des-Prairies - Pointe-aux-Trembles,45.639522,-73.506614
+mtl-1226,11755 Rue René-Lévesque,H1B 2C1,Rivière-des-Prairies - Pointe-aux-Trembles,45.638124,-73.502088
+mtl-1227,12209 Rue Victoria (P.-a.-T.),H1B 2R6,Rivière-des-Prairies - Pointe-aux-Trembles,45.642553,-73.492393
+mtl-1228,12529 Rue Victoria (P.-a.-T.),H1B 2S2,Rivière-des-Prairies - Pointe-aux-Trembles,45.64663,-73.492593
+mtl-1229,11880 Rue Notre-Dame Est,H1B 2X5,Rivière-des-Prairies - Pointe-aux-Trembles,45.63802,-73.490738
+mtl-1230,11621 Rue Notre-Dame Est,H1B 2X6,Rivière-des-Prairies - Pointe-aux-Trembles,45.634735,-73.49321
+mtl-1231,11627 Rue Notre-Dame Est,H1B 2X6,Rivière-des-Prairies - Pointe-aux-Trembles,45.634852,-73.493159
+mtl-1232,705 Rue du Colombier,H1B 3B6,Rivière-des-Prairies - Pointe-aux-Trembles,45.648826,-73.493221
+mtl-1233,200 Rue des Épinettes,H1B 3G5,Rivière-des-Prairies - Pointe-aux-Trembles,45.648766,-73.50831
+mtl-1234,823 14e Avenue (P.-a.-T.),H1B 3S9,Rivière-des-Prairies - Pointe-aux-Trembles,45.642985,-73.494612
+mtl-1235,965 14e Avenue (P.-a.-T.),H1B 3T3,Rivière-des-Prairies - Pointe-aux-Trembles,45.643295,-73.496901
+mtl-1236,1074 13e Avenue (P.-a.-T.),H1B 3W6,Rivière-des-Prairies - Pointe-aux-Trembles,45.642545,-73.49861
+mtl-1237,815 12e Avenue (P.-a.-T.),H1B 3Y2,Rivière-des-Prairies - Pointe-aux-Trembles,45.641699,-73.494852
+mtl-1238,1633 12e Avenue (P.-a.-T.),H1B 3Y9,Rivière-des-Prairies - Pointe-aux-Trembles,45.643589,-73.507025
+mtl-1239,590A 5e Avenue (P.-a.-T.),H1B 4L8,Rivière-des-Prairies - Pointe-aux-Trembles,45.636445,-73.494172
+mtl-1240,1045 5e Avenue (P.-a.-T.),H1B 4M3,Rivière-des-Prairies - Pointe-aux-Trembles,45.637784,-73.499974
+mtl-1241,567 3e Avenue (P.-a.-T.),H1B 4P1,Rivière-des-Prairies - Pointe-aux-Trembles,45.635486,-73.494125
+mtl-1242,1300 1re Avenue (P.-a.-T.),H1B 4S6,Rivière-des-Prairies - Pointe-aux-Trembles,45.635229,-73.504964
+mtl-1243,3690 Rue Jean-Viel,H1B 5N3,Rivière-des-Prairies - Pointe-aux-Trembles,45.647137,-73.518074
+mtl-1244,570 Boulevard du Tricentenaire,H1B 5P4,Rivière-des-Prairies - Pointe-aux-Trembles,45.649183,-73.491207
+mtl-1245,12452 Avenue du Fief-Carion,H1C 0B1,Rivière-des-Prairies - Pointe-aux-Trembles,45.6727,-73.537242
+mtl-1246,12449 Avenue du Fief-Carion,H1C 0B9,Rivière-des-Prairies - Pointe-aux-Trembles,45.672568,-73.53648
+mtl-1247,11209 Rue Claude-Mathias-Fanef,H1C 0C1,Rivière-des-Prairies - Pointe-aux-Trembles,45.671854,-73.538229
+mtl-1248,10185 4e Rue (R.-d.-P.),H1C 1E7,Rivière-des-Prairies - Pointe-aux-Trembles,45.660212,-73.558139
+mtl-1249,12302 62e Avenue (R.-d.-P.),H1C 1N4,Rivière-des-Prairies - Pointe-aux-Trembles,45.655601,-73.563102
+mtl-1250,12215 Rue Ferdinand-Bastien,H1C 2B1,Rivière-des-Prairies - Pointe-aux-Trembles,45.659821,-73.554303
+mtl-1251,12458 Avenue Rolland-Germain,H1C 2C9,Rivière-des-Prairies - Pointe-aux-Trembles,45.663156,-73.551948
+mtl-1252,12371 Rue Voltaire,H1C 2E1,Rivière-des-Prairies - Pointe-aux-Trembles,45.66298,-73.548897
+mtl-1253,12367 Rue La Galissonnière,H1C 2G5,Rivière-des-Prairies - Pointe-aux-Trembles,45.662687,-73.549853
+mtl-1254,12340 Rue André-Michaux,H1C 2H4,Rivière-des-Prairies - Pointe-aux-Trembles,45.660566,-73.552082
+mtl-1255,10195 Boulevard Perras,H1C 2H8,Rivière-des-Prairies - Pointe-aux-Trembles,45.662891,-73.557239
+mtl-1256,7892 Avenue Jean-Vincent,H1E 1L7,Rivière-des-Prairies - Pointe-aux-Trembles,45.631418,-73.592035
+mtl-1257,7340 Boulevard Maurice-Duplessis,H1E 1M4,Rivière-des-Prairies - Pointe-aux-Trembles,45.624186,-73.600213
+mtl-1258,9600 Boulevard Maurice-Duplessis,H1E 1N2,Rivière-des-Prairies - Pointe-aux-Trembles,45.65014,-73.561726
+mtl-1259,12625 Avenue Jean-Jalbot,H1E 1V4,Rivière-des-Prairies - Pointe-aux-Trembles,45.638505,-73.599902
+mtl-1260,12204 Avenue Copernic,H1E 1V9,Rivière-des-Prairies - Pointe-aux-Trembles,45.634948,-73.59501
+mtl-1261,12506 27e Avenue (R.-d.-P.),H1E 1Z9,Rivière-des-Prairies - Pointe-aux-Trembles,45.640867,-73.593038
+mtl-1262,12457 42e Avenue (R.-d.-P.),H1E 2G2,Rivière-des-Prairies - Pointe-aux-Trembles,45.648393,-73.579449
+mtl-1263,12602 49e Avenue (R.-d.-P.),H1E 2G8,Rivière-des-Prairies - Pointe-aux-Trembles,45.653119,-73.577348
+mtl-1264,12639 55e Avenue (R.-d.-P.),H1E 2L1,Rivière-des-Prairies - Pointe-aux-Trembles,45.657177,-73.572792
+mtl-1265,12065 57e Avenue (R.-d.-P.),H1E 2M9,Rivière-des-Prairies - Pointe-aux-Trembles,45.650868,-73.563926
+mtl-1266,8425 Boulevard Gouin Est,H1E 2P6,Rivière-des-Prairies - Pointe-aux-Trembles,45.646501,-73.593943
+mtl-1267,8005 Rue Paul-De Maurel,H1E 2W3,Rivière-des-Prairies - Pointe-aux-Trembles,45.634157,-73.590407
+mtl-1268,8044 Boulevard Maurice-Duplessis,H1E 2Y9,Rivière-des-Prairies - Pointe-aux-Trembles,45.631748,-73.588577
+mtl-1269,11651 Avenue Damase-Potvin,H1E 3H7,Rivière-des-Prairies - Pointe-aux-Trembles,45.628865,-73.588805
+mtl-1270,8050 Place Clément-Ader,H1E 3K6,Rivière-des-Prairies - Pointe-aux-Trembles,45.631516,-73.58685
+mtl-1271,12660 Avenue Auguste-Laurent,H1E 3M5,Rivière-des-Prairies - Pointe-aux-Trembles,45.645752,-73.590763
+mtl-1272,8355 Avenue René-Descartes,H1E 3P1,Rivière-des-Prairies - Pointe-aux-Trembles,45.635212,-73.583428
+mtl-1273,12160 4e Avenue (R.-d.-P.),H1E 3R5,Rivière-des-Prairies - Pointe-aux-Trembles,45.625328,-73.605386
+mtl-1274,8029 Avenue Blaise-Pascal,H1E 3X7,Rivière-des-Prairies - Pointe-aux-Trembles,45.629773,-73.586501
+mtl-1275,11750 Avenue Philippe-Panneton,H1E 4G4,Rivière-des-Prairies - Pointe-aux-Trembles,45.62382,-73.59883
+mtl-1276,11825 Avenue Paul-Émile-Lamarche,H1E 4G8,Rivière-des-Prairies - Pointe-aux-Trembles,45.640109,-73.573522
+mtl-1277,11832 Avenue Rita-Levi-Montalcini,H1E 4H1,Rivière-des-Prairies - Pointe-aux-Trembles,45.63629,-73.578178
+mtl-1278,8016A Boulevard Perras,H1E 4H3,Rivière-des-Prairies - Pointe-aux-Trembles,45.638726,-73.595624
+mtl-1279,8620 Rue Louis-Hainault,H1E 4K7,Rivière-des-Prairies - Pointe-aux-Trembles,45.645131,-73.5855
+mtl-1280,12361 Avenue Pierre-Blanchet,H1E 4L8,Rivière-des-Prairies - Pointe-aux-Trembles,45.630148,-73.606516
+mtl-1281,8451 Avenue François-Blanchard,H1E 4S3,Rivière-des-Prairies - Pointe-aux-Trembles,45.636067,-73.580833
+mtl-1282,12565 Avenue Gilbert-Barbier,H1E 4S6,Rivière-des-Prairies - Pointe-aux-Trembles,45.633837,-73.607941
+mtl-1283,7061 Boulevard Perras,H1E 5G5,Rivière-des-Prairies - Pointe-aux-Trembles,45.627254,-73.615707
+mtl-1284,7008 Rue Paul-Letondal,H1E 5P4,Rivière-des-Prairies - Pointe-aux-Trembles,45.6279,-73.61808
+mtl-1285,8767 Rue Émile-Robichaud,H1E 5T3,Rivière-des-Prairies - Pointe-aux-Trembles,45.63858,-73.577653
+mtl-1286,12110 Avenue Gaston-Maillet,H1E 5T6,Rivière-des-Prairies - Pointe-aux-Trembles,45.640913,-73.580137
+mtl-1287,12623 Boulevard Marc-Aurèle-Fortin,H1E 5W6,Rivière-des-Prairies - Pointe-aux-Trembles,45.635116,-73.607033
+mtl-1288,12071 Avenue Élie-Beauregard,H1E 5Z8,Rivière-des-Prairies - Pointe-aux-Trembles,45.630625,-73.594506
+mtl-1289,7500 Rue Louis-Darveau,H1E 6R5,Rivière-des-Prairies - Pointe-aux-Trembles,45.63523,-73.607292
+mtl-1290,12291 Avenue Pierre-Baillargeon,H1E 6R7,Rivière-des-Prairies - Pointe-aux-Trembles,45.644924,-73.580006
+mtl-1291,9372 Rue Gabrielle-Roy,H1E 6V7,Rivière-des-Prairies - Pointe-aux-Trembles,45.649035,-73.566241
+mtl-1292,8545 Avenue Daniel-Dony,H1E 6W1,Rivière-des-Prairies - Pointe-aux-Trembles,45.63471,-73.577504
+mtl-1293,12375 Avenue Roland-Paradis,H1E 6X9,Rivière-des-Prairies - Pointe-aux-Trembles,45.633147,-73.60508
+mtl-1294,8315 Avenue Daniel-Dony,H1E 6Y4,Rivière-des-Prairies - Pointe-aux-Trembles,45.632179,-73.580709
+mtl-1295,9204 Rue Gabrielle-Roy,H1E 7B8,Rivière-des-Prairies - Pointe-aux-Trembles,45.647428,-73.5693
+mtl-1296,12126 Avenue Gilbert-Barbier,H1E 7C7,Rivière-des-Prairies - Pointe-aux-Trembles,45.627499,-73.601048
+mtl-1297,8984 Avenue Joliot-Curie,H1E 7G4,Rivière-des-Prairies - Pointe-aux-Trembles,45.64325,-73.575116
+mtl-1298,12138 Boulevard Rodolphe-Forget,H1E 7H5,Rivière-des-Prairies - Pointe-aux-Trembles,45.645381,-73.575486
+mtl-1299,12151 Rue Adrien-Hébert,H1E 7K9,Rivière-des-Prairies - Pointe-aux-Trembles,45.628319,-73.600036
+mtl-1300,12675 51e Avenue (R.-d.-P.),H1E 7M4,Rivière-des-Prairies - Pointe-aux-Trembles,45.655488,-73.576955
+mtl-1301,5560 Place De Jumonville,H1M 3W2,Rosemont - La Petite-Patrie,45.573093,-73.552475
+mtl-1302,5507 Rue Bélanger,H1T 1E9,Rosemont - La Petite-Patrie,45.579614,-73.575136
+mtl-1303,5506 Rue Saint-Zotique Est,H1T 1P4,Rosemont - La Petite-Patrie,45.578104,-73.570808
+mtl-1304,4262 Rue Beaubien Est,H1T 1S6,Rosemont - La Petite-Patrie,45.563945,-73.578258
+mtl-1305,4294 Rue de Bellechasse,H1T 1Y2,Rosemont - La Petite-Patrie,45.563021,-73.57423
+mtl-1306,5093 Boulevard Rosemont,H1T 2E8,Rosemont - La Petite-Patrie,45.570396,-73.565656
+mtl-1307,6047 43e Avenue (Montréal),H1T 2R3,Rosemont - La Petite-Patrie,45.573429,-73.563955
+mtl-1308,6614 26e Avenue,H1T 3K9,Rosemont - La Petite-Patrie,45.565366,-73.579819
+mtl-1309,6370 25e Avenue,H1T 3L6,Rosemont - La Petite-Patrie,45.563802,-73.577088
+mtl-1310,6427 23e Avenue,H1T 3N2,Rosemont - La Petite-Patrie,45.562947,-73.57756
+mtl-1311,5601 Rue Marie-Rose-Durocher,H1T 3Z1,Rosemont - La Petite-Patrie,45.577729,-73.565016
+mtl-1312,5675 Rue Marie-Rose-Durocher,H1T 3Z1,Rosemont - La Petite-Patrie,45.578396,-73.564555
+mtl-1313,3440 Rue Joliette,H1W 3H2,Rosemont - La Petite-Patrie,45.547986,-73.555998
+mtl-1314,3447 Rue Rachel Est,H1W 3Y1,Rosemont - La Petite-Patrie,45.548029,-73.559423
+mtl-1315,3989 Rue Dandurand,H1X 1P8,Rosemont - La Petite-Patrie,45.559045,-73.572072
+mtl-1316,6590 Boulevard Pie-IX,H1X 2C6,Rosemont - La Petite-Patrie,45.562818,-73.581493
+mtl-1317,4645 Avenue Jeanne-d'Arc,H1X 2E4,Rosemont - La Petite-Patrie,45.5561,-73.561437
+mtl-1318,6578 21e Avenue,H1X 2G7,Rosemont - La Petite-Patrie,45.562134,-73.58212
+mtl-1319,5950 20e Avenue,H1X 2J3,Rosemont - La Petite-Patrie,45.559492,-73.576441
+mtl-1320,5365 Avenue d'Orléans,H1X 2K8,Rosemont - La Petite-Patrie,45.557148,-73.568893
+mtl-1321,6175 19e Avenue (Montréal),H1X 2L4,Rosemont - La Petite-Patrie,45.559312,-73.577056
+mtl-1322,6579 19e Avenue (Montréal),H1X 2L8,Rosemont - La Petite-Patrie,45.561117,-73.582925
+mtl-1323,6649 18e Avenue (Montréal),H1X 2P9,Rosemont - La Petite-Patrie,45.560791,-73.584744
+mtl-1324,5625 17e Avenue (Montréal),H1X 2R7,Rosemont - La Petite-Patrie,45.556587,-73.574106
+mtl-1325,5676 16e Avenue (Montréal),H1X 2S6,Rosemont - La Petite-Patrie,45.555794,-73.575667
+mtl-1326,6700 16e Avenue (Montréal),H1X 2T4,Rosemont - La Petite-Patrie,45.55959,-73.587681
+mtl-1327,6630 13e Avenue,H1X 2Y9,Rosemont - La Petite-Patrie,45.556992,-73.588004
+mtl-1328,6868 12e Avenue (Montréal),H1X 3B1,Rosemont - La Petite-Patrie,45.557573,-73.592514
+mtl-1329,6900 12e Avenue (Montréal),H1X 3B1,Rosemont - La Petite-Patrie,45.557707,-73.592962
+mtl-1330,4243 Rue Moïse-Picard,H1X 3M3,Rosemont - La Petite-Patrie,45.549684,-73.561238
+mtl-1331,4255 Rue Moïse-Picard,H1X 3M3,Rosemont - La Petite-Patrie,45.549738,-73.561354
+mtl-1332,6287 21e Avenue,H1X 3N9,Rosemont - La Petite-Patrie,45.56166,-73.578212
+mtl-1333,4608 2e Avenue (Montréal),H1Y 0B3,Rosemont - La Petite-Patrie,45.543669,-73.568845
+mtl-1334,4667 2e Avenue (Montréal),H1Y 0B7,Rosemont - La Petite-Patrie,45.544154,-73.568575
+mtl-1335,3106 Rue Beaubien Est,H1Y 1H3,Rosemont - La Petite-Patrie,45.553317,-73.587469
+mtl-1336,2599 Boulevard Rosemont,H1Y 1K6,Rosemont - La Petite-Patrie,45.54786,-73.585454
+mtl-1337,2662 Rue Masson,H1Y 1W2,Rosemont - La Petite-Patrie,45.546049,-73.575821
+mtl-1338,6560 Boulevard Saint-Michel,H1Y 2G1,Rosemont - La Petite-Patrie,45.555228,-73.587963
+mtl-1339,5152 9e Avenue (Montréal),H1Y 2J6,Rosemont - La Petite-Patrie,45.548913,-73.571752
+mtl-1340,5817 9e Avenue (Montréal),H1Y 2K3,Rosemont - La Petite-Patrie,45.551886,-73.580145
+mtl-1341,5519 8e Avenue (Montréal),H1Y 2L5,Rosemont - La Petite-Patrie,45.549873,-73.57571
+mtl-1342,5229 7e Avenue (Montréal),H1Y 2N2,Rosemont - La Petite-Patrie,45.548417,-73.573224
+mtl-1343,5028 4e Avenue (Montréal),H1Y 2V1,Rosemont - La Petite-Patrie,45.545548,-73.571479
+mtl-1344,6549 2e Avenue (Montréal),H1Y 2Z5,Rosemont - La Petite-Patrie,45.55151,-73.59025
+mtl-1345,5551 1re Avenue (Montréal),H1Y 2Z9,Rosemont - La Petite-Patrie,45.54611,-73.578625
+mtl-1346,6301 1re Avenue (Montréal),H1Y 3A9,Rosemont - La Petite-Patrie,45.549595,-73.58821
+mtl-1347,6679 1re Avenue (Montréal),H1Y 3B2,Rosemont - La Petite-Patrie,45.551876,-73.59306
+mtl-1348,5989 Rue Molson (Montréal),H1Y 3C1,Rosemont - La Petite-Patrie,45.548066,-73.587004
+mtl-1349,6347 Rue Molson (Montréal),H1Y 3C2,Rosemont - La Petite-Patrie,45.549117,-73.589234
+mtl-1350,6218 Rue Molson (Montréal),H1Y 3C3,Rosemont - La Petite-Patrie,45.548074,-73.588221
+mtl-1351,4215 Rue André-Laurendeau,H1Y 3R6,Rosemont - La Petite-Patrie,45.543752,-73.56431
+mtl-1352,6961 Rue Marquette,H2E 2C6,Rosemont - La Petite-Patrie,45.546018,-73.604174
+mtl-1353,2145 Rue Augier,H2G 1E7,Rosemont - La Petite-Patrie,45.548721,-73.600222
+mtl-1354,1338A Rue Saint-Zotique Est,H2G 1G5,Rosemont - La Petite-Patrie,45.541952,-73.602348
+mtl-1355,2323 Boulevard Rosemont,H2G 1T8,Rosemont - La Petite-Patrie,45.54488,-73.588088
+mtl-1356,5464 Rue D'Iberville,H2G 2B1,Rosemont - La Petite-Patrie,45.543316,-73.579182
+mtl-1357,6834 Rue D'Iberville,H2G 2C8,Rosemont - La Petite-Patrie,45.551351,-73.597306
+mtl-1358,6775 Rue D'Iberville,H2G 2C9,Rosemont - La Petite-Patrie,45.551334,-73.596
+mtl-1359,5200 Rue Chapleau,H2G 2E2,Rosemont - La Petite-Patrie,45.542187,-73.578197
+mtl-1360,6288 Avenue Louis-Hébert,H2G 2G5,Rosemont - La Petite-Patrie,45.547092,-73.590217
+mtl-1361,6368 Avenue Louis-Hébert,H2G 2G5,Rosemont - La Petite-Patrie,45.547541,-73.591191
+mtl-1362,6825 Avenue Louis-Hébert,H2G 2H1,Rosemont - La Petite-Patrie,45.551027,-73.597472
+mtl-1363,6611 Rue Louis-Hémon,H2G 2L1,Rosemont - La Petite-Patrie,45.547996,-73.595072
+mtl-1364,6720 Rue Louis-Hémon,H2G 2L2,Rosemont - La Petite-Patrie,45.548588,-73.597532
+mtl-1365,6645 Avenue des Érables,H2G 2M9,Rosemont - La Petite-Patrie,45.547474,-73.596019
+mtl-1366,5836 Rue de Bordeaux,H2G 2R4,Rosemont - La Petite-Patrie,45.541816,-73.589013
+mtl-1367,5975 Rue de Bordeaux,H2G 2R6,Rosemont - La Petite-Patrie,45.543114,-73.590736
+mtl-1368,6658 Rue de Bordeaux,H2G 2S1,Rosemont - La Petite-Patrie,45.545871,-73.597707
+mtl-1369,5641 Rue Cartier (Montréal),H2G 2T8,Rosemont - La Petite-Patrie,45.539644,-73.586491
+mtl-1370,5767 Rue Cartier (Montréal),H2G 2V1,Rosemont - La Petite-Patrie,45.540371,-73.588708
+mtl-1371,6205 Rue Marquette,H2G 2Y3,Rosemont - La Petite-Patrie,45.541348,-73.593704
+mtl-1372,6579 Rue Fabre,H2G 2Z4,Rosemont - La Petite-Patrie,45.542774,-73.599007
+mtl-1373,5661 Rue De Lanaudière,H2G 3A5,Rosemont - La Petite-Patrie,45.537319,-73.591046
+mtl-1374,6633 Rue Chambord,H2G 3C1,Rosemont - La Petite-Patrie,45.541161,-73.601566
+mtl-1375,6657 Rue Chambord,H2G 3C1,Rosemont - La Petite-Patrie,45.541305,-73.601899
+mtl-1376,54 Rue Jean-Talon Est,H2R 1S5,Rosemont - La Petite-Patrie,45.535171,-73.616996
+mtl-1377,1283 Rue Saint-Zotique Est,H2S 1N8,Rosemont - La Petite-Patrie,45.541366,-73.603589
+mtl-1378,6324 Rue De Normanville,H2S 2B6,Rosemont - La Petite-Patrie,45.538347,-73.59891
+mtl-1379,6852 Rue De Normanville,H2S 2C1,Rosemont - La Petite-Patrie,45.541598,-73.606151
+mtl-1380,5811 Rue De La Roche,H2S 2C8,Rosemont - La Petite-Patrie,45.535975,-73.594399
+mtl-1381,6564 Rue De La Roche,H2S 2E3,Rosemont - La Petite-Patrie,45.538902,-73.602202
+mtl-1382,6815 Rue De La Roche,H2S 2E5,Rosemont - La Petite-Patrie,45.541081,-73.605873
+mtl-1383,6554 Rue Boyer,H2S 2J3,Rosemont - La Petite-Patrie,45.537165,-73.603322
+mtl-1384,6796 Rue Boyer,H2S 2J7,Rosemont - La Petite-Patrie,45.539095,-73.607439
+mtl-1385,6577 Rue Saint-André,H2S 2K7,Rosemont - La Petite-Patrie,45.53729,-73.603966
+mtl-1386,6679 Rue Saint-Hubert,H2S 2M5,Rosemont - La Petite-Patrie,45.537711,-73.606003
+mtl-1387,7141 Rue Saint-Hubert,H2S 2N1,Rosemont - La Petite-Patrie,45.540755,-73.612795
+mtl-1388,6802 Avenue De Chateaubriand,H2S 2N8,Rosemont - La Petite-Patrie,45.537555,-73.60905
+mtl-1389,6261 Rue Saint-Denis,H2S 2R8,Rosemont - La Petite-Patrie,45.533179,-73.602435
+mtl-1390,6779 Rue Drolet,H2S 2T1,Rosemont - La Petite-Patrie,45.535664,-73.610455
+mtl-1391,6379 Avenue De Gaspé,H2S 2X8,Rosemont - La Petite-Patrie,45.531798,-73.606235
+mtl-1392,6590 Avenue Casgrain,H2S 2Z5,Rosemont - La Petite-Patrie,45.531976,-73.609154
+mtl-1393,6594 Avenue Casgrain,H2S 2Z5,Rosemont - La Petite-Patrie,45.532012,-73.609231
+mtl-1394,6302 Rue Saint-Dominique,H2S 3A5,Rosemont - La Petite-Patrie,45.529767,-73.60592
+mtl-1395,6478 Rue Saint-Dominique,H2S 3A5,Rosemont - La Petite-Patrie,45.530676,-73.607797
+mtl-1396,6653A Rue Saint-Dominique,H2S 3A8,Rosemont - La Petite-Patrie,45.532209,-73.610345
+mtl-1397,6795 Boulevard Saint-Laurent,H2S 3C8,Rosemont - La Petite-Patrie,45.53262,-73.613201
+mtl-1398,6526 Rue Clark,H2S 3E7,Rosemont - La Petite-Patrie,45.530156,-73.610738
+mtl-1399,6725 Rue Saint-Urbain,H2S 3H2,Rosemont - La Petite-Patrie,45.531152,-73.613749
+mtl-1400,7055 Rue Alexandra,H2S 3J6,Rosemont - La Petite-Patrie,45.531688,-73.618359
+mtl-1401,3172 Rue Jean-Bouillet,H4K 1S9,Saint-Laurent,45.521316,-73.721959
+mtl-1402,2990 Rue Savard,H4K 1T8,Saint-Laurent,45.521113,-73.722216
+mtl-1403,3530 Rue Beauséjour,H4K 1W6,Saint-Laurent,45.522043,-73.730296
+mtl-1404,3330 Rue Limoges,H4K 1X9,Saint-Laurent,45.519312,-73.727923
+mtl-1405,3290 Boulevard Toupin,H4K 1Z1,Saint-Laurent,45.518754,-73.728518
+mtl-1406,2172 Rue Loiseau,H4K 2K7,Saint-Laurent,45.52389,-73.721629
+mtl-1407,2302 Boulevard Keller,H4K 2P8,Saint-Laurent,45.520587,-73.719235
+mtl-1408,2472 Boulevard Keller,H4K 2P8,Saint-Laurent,45.519456,-73.722392
+mtl-1409,3932 Boulevard Henri-Bourassa Ouest,H4L 1A3,Saint-Laurent,45.527207,-73.695743
+mtl-1410,1660 Rue d'Oxford,H4L 1B5,Saint-Laurent,45.522121,-73.700926
+mtl-1411,965 Croissant du Ruisseau,H4L 1E2,Saint-Laurent,45.527876,-73.690426
+mtl-1412,1575 Rue Decelles,H4L 2E3,Saint-Laurent,45.511839,-73.682036
+mtl-1413,1486 Rue de l'Église,H4L 2H6,Saint-Laurent,45.511647,-73.677893
+mtl-1414,1659 Rue de l'Église,H4L 2J3,Saint-Laurent,45.509676,-73.681252
+mtl-1415,1535 Rue Beaudet,H4L 2J9,Saint-Laurent,45.51021,-73.677549
+mtl-1416,1597 Rue du Collège,H4L 2M1,Saint-Laurent,45.50825,-73.676861
+mtl-1417,1725 Rue Boudrias,H4L 2N2,Saint-Laurent,45.506451,-73.677857
+mtl-1418,1740A Rue Boudrias,H4L 2N3,Saint-Laurent,45.506109,-73.677536
+mtl-1419,650 Rue Crevier,H4L 2V7,Saint-Laurent,45.50791,-73.678434
+mtl-1420,1435 Rue Crevier,H4L 2X2,Saint-Laurent,45.515809,-73.691091
+mtl-1421,2470 Rue de Londres,H4L 3A8,Saint-Laurent,45.523947,-73.702632
+mtl-1422,1135 Rue Beaulieu,H4L 3G8,Saint-Laurent,45.514317,-73.685492
+mtl-1423,1637 Rue Millar,H4L 3H5,Saint-Laurent,45.518344,-73.692061
+mtl-1424,1691 Rue Millar,H4L 3H5,Saint-Laurent,45.519301,-73.692381
+mtl-1425,1365 Rue Gohier,H4L 3K1,Saint-Laurent,45.516668,-73.687658
+mtl-1426,1551 Rue Gohier,H4L 3K2,Saint-Laurent,45.518233,-73.690291
+mtl-1427,909 Boulevard Décarie (Saint-Laurent),H4L 3M3,Saint-Laurent,45.513228,-73.680768
+mtl-1428,1301 Rue Décarie,H4L 3N2,Saint-Laurent,45.51682,-73.686375
+mtl-1429,540 Rue Ouimet (Saint-Laurent),H4L 3N8,Saint-Laurent,45.509347,-73.673683
+mtl-1430,1954 Rue Saint-Germain (Saint-Laurent),H4L 3T1,Saint-Laurent,45.523296,-73.694181
+mtl-1431,780 Rue Filiatrault,H4L 3V4,Saint-Laurent,45.512612,-73.67604
+mtl-1432,964A Rue Basile-Moreau,H4L 4A2,Saint-Laurent,45.51598,-73.678474
+mtl-1433,1420 Rue Dépatie,H4L 4A6,Saint-Laurent,45.52033,-73.685303
+mtl-1434,1990 Rue Dépatie,H4L 4B3,Saint-Laurent,45.52473,-73.693738
+mtl-1435,2140 Rue Norman (Saint-Laurent),H4L 4H4,Saint-Laurent,45.527751,-73.693949
+mtl-1436,2090 Rue Dutrisac,H4L 4K7,Saint-Laurent,45.527853,-73.692681
+mtl-1437,1655 Rue Barré (Saint-Laurent),H4L 4M7,Saint-Laurent,45.525226,-73.684261
+mtl-1438,1022 Rue Montpellier,H4L 4R2,Saint-Laurent,45.52119,-73.674482
+mtl-1439,1235 Rue Muir,H4L 4S7,Saint-Laurent,45.524674,-73.674612
+mtl-1440,1275 Rue Muir,H4L 4S7,Saint-Laurent,45.525059,-73.675942
+mtl-1441,1675 Rue Couvrette,H4L 4T7,Saint-Laurent,45.52759,-73.682862
+mtl-1442,1760 Rue Couvrette,H4L 4T8,Saint-Laurent,45.527719,-73.684553
+mtl-1443,2280B Rue Noël,H4M 1R9,Saint-Laurent,45.498195,-73.682019
+mtl-1444,2145 Rue Scott,H4M 1T1,Saint-Laurent,45.49971,-73.679554
+mtl-1445,760 Rue Marlatt,H4M 2H5,Saint-Laurent,45.505456,-73.685454
+mtl-1446,2610 Rue O'Grady,H4M 2W5,Saint-Laurent,45.500372,-73.694986
+mtl-1447,925 Rue Hills,H4M 2W7,Saint-Laurent,45.501631,-73.695454
+mtl-1448,280 Boulevard Deguire,H4N 1P6,Saint-Laurent,45.530293,-73.677716
+mtl-1449,125 Rue Gagnon,H4N 1T1,Saint-Laurent,45.523852,-73.655259
+mtl-1450,1330 Rue Chameran,H4N 1T7,Saint-Laurent,45.530534,-73.674024
+mtl-1451,190 Rue Stinson (Saint-Laurent),H4N 2E7,Saint-Laurent,45.519619,-73.660745
+mtl-1452,60 Rue Houde,H4N 2J1,Saint-Laurent,45.514317,-73.659983
+mtl-1453,330 Avenue Sainte-Croix,H4N 3K4,Saint-Laurent,45.50787,-73.667402
+mtl-1454,2275 Rue des Migrations,H4R 0G7,Saint-Laurent,45.513509,-73.716613
+mtl-1455,2187 Rue du Borée,H4R 0L1,Saint-Laurent,45.515773,-73.713049
+mtl-1456,2195 Rue du Borée,H4R 0L1,Saint-Laurent,45.515771,-73.713052
+mtl-1457,3136 Rue Marcel,H4R 1B1,Saint-Laurent,45.514031,-73.728845
+mtl-1458,2837 Rue Marcel,H4R 1B2,Saint-Laurent,45.515808,-73.724221
+mtl-1459,2780 Rue Jasmin,H4R 1H7,Saint-Laurent,45.516198,-73.721104
+mtl-1460,2043 Boulevard Marcel-Laurin,H4R 1K4,Saint-Laurent,45.519557,-73.70138
+mtl-1461,2285 Boulevard Marcel-Laurin,H4R 1K4,Saint-Laurent,45.520347,-73.703304
+mtl-1462,2195A Rue Lucien-Thimens,H4R 1K8,Saint-Laurent,45.50932,-73.695693
+mtl-1463,2230 Rue Frenette,H4R 1M2,Saint-Laurent,45.507243,-73.695001
+mtl-1464,2335 Rue Frenette,H4R 1M3,Saint-Laurent,45.506077,-73.696126
+mtl-1465,2365 Rue Frenette,H4R 1M3,Saint-Laurent,45.505796,-73.696483
+mtl-1466,2397 Rue Bourgoin,H4R 1N1,Saint-Laurent,45.504852,-73.696389
+mtl-1467,2096 Boulevard de la Côte-Vertu,H4R 1N7,Saint-Laurent,45.50757,-73.69057
+mtl-1468,2133 Boulevard de la Côte-Vertu,H4R 1N8,Saint-Laurent,45.507479,-73.691612
+mtl-1469,1175 Rue Bardet,H4R 1S7,Saint-Laurent,45.509484,-73.69241
+mtl-1470,2385 Boulevard Poirier,H4R 1T4,Saint-Laurent,45.507699,-73.700976
+mtl-1471,2772 Rue Cazeneuve,H4R 1T9,Saint-Laurent,45.502833,-73.702051
+mtl-1472,4006 Boulevard de la Côte-Vertu,H4R 1V4,Saint-Laurent,45.490438,-73.711723
+mtl-1473,3420 Boulevard Thimens,H4R 1V6,Saint-Laurent,45.498126,-73.711042
+mtl-1474,1177 Rue Duguay,H4R 1W2,Saint-Laurent,45.504667,-73.700348
+mtl-1475,3207 Boulevard Thimens,H4R 1Y1,Saint-Laurent,45.501651,-73.711202
+mtl-1476,4040 Boulevard Poirier,H4R 2A5,Saint-Laurent,45.496548,-73.721252
+mtl-1477,2605 Boulevard de la Côte-Vertu,H4R 2A9,Saint-Laurent,45.502228,-73.698689
+mtl-1478,4321 Rue Garand,H4R 2B4,Saint-Laurent,45.492771,-73.715608
+mtl-1479,2500 Rue Bourgoin,H4R 2C3,Saint-Laurent,45.504617,-73.697714
+mtl-1480,2065 Rue Cohen,H4R 2N7,Saint-Laurent,45.492999,-73.727249
+mtl-1481,1632 Boulevard Alexis-Nihon,H4R 2X4,Saint-Laurent,45.510901,-73.703522
+mtl-1482,1814 Rue du Pirée,H4R 2Z5,Saint-Laurent,45.512185,-73.708016
+mtl-1483,1888 Rue de Cognac,H4R 3A9,Saint-Laurent,45.514117,-73.706692
+mtl-1484,2275 Avenue De Saint-Exupéry,H4R 3B6,Saint-Laurent,45.514667,-73.706912
+mtl-1485,2029 Boulevard Alexis-Nihon,H4R 3C4,Saint-Laurent,45.514985,-73.70873
+mtl-1486,2025 Rue Modigliani,H4R 3H2,Saint-Laurent,45.509289,-73.715517
+mtl-1487,2164 Rue John-McCurdy,H4R 3H9,Saint-Laurent,45.51618,-73.703205
+mtl-1488,3885 Carré Pauline-Lighstone,H4R 3K3,Saint-Laurent,45.506416,-73.721989
+mtl-1489,3956 Rue Céline-Marier,H4R 3N4,Saint-Laurent,45.502696,-73.729415
+mtl-1490,4252 Avenue Ernest-Hemingway,H4R 3N6,Saint-Laurent,45.50158,-73.725507
+mtl-1491,7200 Chemin Saint-François,H4S 1B7,Saint-Laurent,45.478909,-73.748454
+mtl-1492,1455 Boulevard Pitfield,H4S 1G3,Saint-Laurent,45.486441,-73.728802
+mtl-1493,3060 Rue De Baene,H4S 1L2,Saint-Laurent,45.499257,-73.74679
+mtl-1494,9300 Boulevard Henri-Bourassa Ouest,H4S 1L5,Saint-Laurent,45.499097,-73.748873
+mtl-1495,2628 Rue Sabourin,H4S 1M2,Saint-Laurent,45.49229,-73.749377
+mtl-1496,9395 Route Transcanadienne,H4S 1V3,Saint-Laurent,45.491781,-73.74654
+mtl-1497,5601 Chemin Saint-François,H4S 1W6,Saint-Laurent,45.488756,-73.738723
+mtl-1498,4100 Rue Seré,H4T 1A6,Saint-Laurent,45.486117,-73.705202
+mtl-1499,130 Montée de Liesse,H4T 1N4,Saint-Laurent,45.473553,-73.699139
+mtl-1500,121 Rue Barr,H4T 1W6,Saint-Laurent,45.481144,-73.691081
+mtl-1501,5897 Rue Honoré-Mercier,H1P 1C1,Saint-Léonard,45.596727,-73.603991
+mtl-1502,6345A Rue de Noyelles,H1P 1K5,Saint-Léonard,45.597031,-73.590327
+mtl-1503,5865 Rue des Artisans,H1P 1R5,Saint-Léonard,45.590115,-73.590204
+mtl-1504,6407A Rue Rameau,H1P 1R7,Saint-Léonard,45.595444,-73.584365
+mtl-1505,6377 Rue Louis-Sicard,H1P 1S9,Saint-Léonard,45.594342,-73.583661
+mtl-1506,6707 Rue Jarry Est,H1P 1W6,Saint-Léonard,45.597193,-73.579855
+mtl-1507,8579 Rue Pascal-Gagnon,H1P 1Y5,Saint-Léonard,45.602329,-73.586879
+mtl-1508,8135 Boulevard Langelier,H1P 2B7,Saint-Léonard,45.595941,-73.583029
+mtl-1509,9260 Boulevard Langelier,H1P 2E1,Saint-Léonard,45.604479,-73.604518
+mtl-1510,8150 Rue de Guyenne,H1P 2G6,Saint-Léonard,45.592712,-73.586066
+mtl-1511,8452 Rue Bonnivet,H1P 2H2,Saint-Léonard,45.594592,-73.591306
+mtl-1512,8512A Rue Chaminade,H1P 2K4,Saint-Léonard,45.593977,-73.59312
+mtl-1513,8541 Rue Chaminade,H1P 2K6,Saint-Léonard,45.594924,-73.593106
+mtl-1514,8651A Rue Albanel,H1P 2L3,Saint-Léonard,45.595401,-73.594481
+mtl-1515,8711 Rue Albanel,H1P 2L4,Saint-Léonard,45.596503,-73.595693
+mtl-1516,9129 Rue Périnault,H1P 2L6,Saint-Léonard,45.598508,-73.605097
+mtl-1517,9055 Rue Lutgarde,H1P 2N5,Saint-Léonard,45.596852,-73.605016
+mtl-1518,8055A Rue Comtois,H1P 2N8,Saint-Léonard,45.58889,-73.58779
+mtl-1519,6150 Boulevard Lavoisier,H1P 2X8,Saint-Léonard,45.598158,-73.599332
+mtl-1520,9052 Rue Nobel,H1P 2Y5,Saint-Léonard,45.601504,-73.60109
+mtl-1521,8604 Boulevard Langelier,H1P 2Y7,Saint-Léonard,45.598354,-73.591138
+mtl-1522,9019A Rue Nobel,H1P 3C4,Saint-Léonard,45.601503,-73.599971
+mtl-1523,5122 Rue Brazier,H1R 1G6,Saint-Léonard,45.589177,-73.610526
+mtl-1524,4469A Rue Frégault,H1R 1M7,Saint-Léonard,45.58007,-73.610214
+mtl-1525,4952A Rue Rimbaud,H1R 1N2,Saint-Léonard,45.585644,-73.605983
+mtl-1526,4732A Rue de Bapaume,H1R 1R7,Saint-Léonard,45.581605,-73.605437
+mtl-1527,4455 Rue Bourdages,H1R 1W7,Saint-Léonard,45.57545,-73.600666
+mtl-1528,5120 Rue Jarry Est,H1R 1Y4,Saint-Léonard,45.581425,-73.593479
+mtl-1529,4999 Rue La Durantaye,H1R 1Y8,Saint-Léonard,45.57995,-73.594393
+mtl-1530,5084 Rue de Capri,H1R 1Z2,Saint-Léonard,45.580194,-73.592377
+mtl-1531,8742A Rue Le Corbusier,H1R 2K7,Saint-Léonard,45.588337,-73.60395
+mtl-1532,8107 Rue de l'Aunis,H1R 2M7,Saint-Léonard,45.581417,-73.594919
+mtl-1533,8742 Rue Barbeau,H1R 2N4,Saint-Léonard,45.586213,-73.603752
+mtl-1534,8201 Rue de Domrémy,H1R 2N8,Saint-Léonard,45.582016,-73.597145
+mtl-1535,8327 Rue de Domrémy,H1R 2P1,Saint-Léonard,45.583474,-73.598277
+mtl-1536,8345 Rue Jean-Nicolet,H1R 2R2,Saint-Léonard,45.582432,-73.599518
+mtl-1537,8106 Rue de l'Alverne,H1R 2R5,Saint-Léonard,45.580333,-73.596409
+mtl-1538,8447 Rue de Pontmain,H1R 2R8,Saint-Léonard,45.582139,-73.601658
+mtl-1539,7944 Rue de Chamilly,H1R 2S3,Saint-Léonard,45.578424,-73.595274
+mtl-1540,8130 Boulevard Viau,H1R 2T3,Saint-Léonard,45.578153,-73.599133
+mtl-1541,8719 Boulevard Viau,H1R 2T9,Saint-Léonard,45.585105,-73.605674
+mtl-1542,9095A Boulevard Viau,H1R 2V6,Saint-Léonard,45.588454,-73.613357
+mtl-1543,9050 Rue Émile-Nelligan,H1R 2W1,Saint-Léonard,45.586679,-73.613975
+mtl-1544,9136 Rue Émile-Nelligan,H1R 2W1,Saint-Léonard,45.587484,-73.614571
+mtl-1545,9050 Rue de Provence,H1R 2W3,Saint-Léonard,45.587278,-73.613637
+mtl-1546,9079 Rue de Provence,H1R 2W4,Saint-Léonard,45.587822,-73.613757
+mtl-1547,8465 Rue de Bretagne,H1R 2W9,Saint-Léonard,45.580485,-73.603559
+mtl-1548,8212 Rue de Nice,H1R 2X9,Saint-Léonard,45.577002,-73.601756
+mtl-1549,9059A Rue Primot,H1R 3A8,Saint-Léonard,45.586042,-73.61425
+mtl-1550,8540A Rue de Cap-Chat,H1R 3B2,Saint-Léonard,45.580048,-73.605921
+mtl-1551,4507 Rue Pouget,H1R 3C6,Saint-Léonard,45.58149,-73.612869
+mtl-1552,8299 Rue Louis-XIV,H1R 3G2,Saint-Léonard,45.585204,-73.595563
+mtl-1553,9110A Rue Lionel-Groulx,H1R 3H1,Saint-Léonard,45.584022,-73.617603
+mtl-1554,9105 Rue de L'Aiglon,H1R 3K5,Saint-Léonard,45.585509,-73.616222
+mtl-1555,9004 Rue Maritain,H1R 3K6,Saint-Léonard,45.5838,-73.615193
+mtl-1556,4717D Rue d'Antibes,H1R 3K8,Saint-Léonard,45.585635,-73.615517
+mtl-1557,9040 Rue de L'Aiglon,H1R 3L7,Saint-Léonard,45.584716,-73.615512
+mtl-1558,9066 Rue de L'Aiglon,H1R 3L9,Saint-Léonard,45.584903,-73.615941
+mtl-1559,6279 Rue De Bellefeuille,H1S 1B9,Saint-Léonard,45.590934,-73.578678
+mtl-1560,5877 Rue Chardin,H1S 1E4,Saint-Léonard,45.586518,-73.58161
+mtl-1561,5852 Rue Chardin,H1S 1E5,Saint-Léonard,45.586067,-73.581332
+mtl-1562,4290 Rue de Venise,H1S 1G1,Saint-Léonard,45.570487,-73.594561
+mtl-1563,4385 Rue de Venise,H1S 1G2,Saint-Léonard,45.571616,-73.594094
+mtl-1564,4274 Rue de Naples,H1S 1G7,Saint-Léonard,45.569955,-73.593997
+mtl-1565,4300 Rue de Naples,H1S 1G7,Saint-Léonard,45.570233,-73.593744
+mtl-1566,4344 Rue de Naples,H1S 1G7,Saint-Léonard,45.5707,-73.593335
+mtl-1567,4297 Rue de Milan,H1S 1H1,Saint-Léonard,45.570044,-73.593534
+mtl-1568,4359 Rue de Milan,H1S 1H1,Saint-Léonard,45.570759,-73.592904
+mtl-1569,5832 Rue Jean-Talon Est,H1S 1M2,Saint-Léonard,45.585063,-73.579928
+mtl-1570,6713 Rue Jean-Talon Est,H1S 1N2,Saint-Léonard,45.594929,-73.574021
+mtl-1571,5612 Rue Mennereuil,H1S 1T1,Saint-Léonard,45.580247,-73.575847
+mtl-1572,5053 Rue de Paisley,H1S 1T8,Saint-Léonard,45.574706,-73.580247
+mtl-1573,5225 Rue de Paisley,H1S 1V4,Saint-Léonard,45.576586,-73.578548
+mtl-1574,6370 Rue de la Villanelle,H1S 1W1,Saint-Léonard,45.590417,-73.574192
+mtl-1575,6339 Rue de la Villanelle,H1S 1W2,Saint-Léonard,45.59029,-73.575216
+mtl-1576,7147 Rue Bonpart,H1S 1Y4,Saint-Léonard,45.584807,-73.574107
+mtl-1577,7392 Rue Nicolas-Gaudais,H1S 1Z3,Saint-Léonard,45.58387,-73.579236
+mtl-1578,7060 Rue Deslierres,H1S 2B7,Saint-Léonard,45.581026,-73.575808
+mtl-1579,7254 Rue Blondin,H1S 2C2,Saint-Léonard,45.581493,-73.578639
+mtl-1580,7284 Rue Blondin,H1S 2C2,Saint-Léonard,45.581725,-73.579151
+mtl-1581,7382A Rue de Lisieux,H1S 2G6,Saint-Léonard,45.579563,-73.582829
+mtl-1582,7622 Rue Verdier,H1S 2H9,Saint-Léonard,45.580622,-73.586867
+mtl-1583,7397A Rue Montpetit,H1S 2K5,Saint-Léonard,45.578365,-73.584276
+mtl-1584,7297 Rue Baudelaire,H1S 2R4,Saint-Léonard,45.573266,-73.586475
+mtl-1585,7299 Rue Baudelaire,H1S 2R4,Saint-Léonard,45.573396,-73.586356
+mtl-1586,4655 Rue de Neuilly,H1S 2R5,Saint-Léonard,45.573762,-73.589001
+mtl-1587,4681 Rue de Neuilly,H1S 2R5,Saint-Léonard,45.573495,-73.58819
+mtl-1588,4701 Rue de Neuilly,H1S 2R5,Saint-Léonard,45.57317,-73.587535
+mtl-1589,7167 Rue de Nogent,H1S 2S2,Saint-Léonard,45.570462,-73.586917
+mtl-1590,7656A Rue Colbert (Saint-Léonard),H1S 2X5,Saint-Léonard,45.572574,-73.594622
+mtl-1591,7160 Boulevard Langelier,H1S 2X6,Saint-Léonard,45.589686,-73.568926
+mtl-1592,7417 Rue de Lombardie,H1S 2X8,Saint-Léonard,45.570846,-73.591644
+mtl-1593,7587 Place Hébert,H1S 2Y1,Saint-Léonard,45.572359,-73.594821
+mtl-1594,7375 Rue de l'Élysée,H1S 3A2,Saint-Léonard,45.590563,-73.573408
+mtl-1595,7377 Rue de l'Élysée,H1S 3A2,Saint-Léonard,45.590547,-73.573413
+mtl-1596,4547 Rue de Sillery,H1S 3B5,Saint-Léonard,45.570364,-73.586108
+mtl-1597,4451 Rue de Palerme,H1S 3B9,Saint-Léonard,45.568965,-73.586152
+mtl-1598,6843 Rue d'Avila,H1T 1J3,Saint-Léonard,45.584623,-73.568609
+mtl-1599,6032 Rue Saint-Zotique Est,H1T 1R2,Saint-Léonard,45.582731,-73.567764
+mtl-1600,6031 Rue Bélanger,H1T 3T4,Saint-Léonard,45.584639,-73.571492
+mtl-1601,148 Rue de la Rotonde,H3E 0B8,Verdun,45.473754,-73.538335
+mtl-1602,100 Rue François,H3E 1G2,Verdun,45.454512,-73.54516
+mtl-1603,359 Rue Corot,H3E 1K8,Verdun,45.460743,-73.541468
+mtl-1604,379 Rue Corot,H3E 1K8,Verdun,45.460437,-73.542427
+mtl-1605,25 Rue Gabrielle-Roy,H3E 1M3,Verdun,45.465975,-73.538839
+mtl-1606,527 Rue De La Noue,H3E 1S2,Verdun,45.461567,-73.550817
+mtl-1607,591 Rue du Mélilot,H3E 1S7,Verdun,45.461649,-73.548361
+mtl-1608,605 Rue de la Métairie,H3E 1T2,Verdun,45.463079,-73.550013
+mtl-1609,622 Rue De La Noue,H3E 1W1,Verdun,45.462333,-73.548183
+mtl-1610,8 Cours des Bruyères,H3E 1W5,Verdun,45.466036,-73.53646
+mtl-1611,7 Cours du Fleuve,H3E 1X1,Verdun,45.465694,-73.536344
+mtl-1612,930 Rue des Camélias,H3E 1Y7,Verdun,45.466346,-73.549312
+mtl-1613,2000 Boulevard René-Lévesque,H3E 1Z7,Verdun,45.467205,-73.54022
+mtl-1614,60 Rue de l'Orée-du-Bois Ouest,H3E 2A3,Verdun,45.450238,-73.552404
+mtl-1615,4038 Rue Cool,H4G 1B4,Verdun,45.46373,-73.57748
+mtl-1616,3907 Rue Lanouette,H4G 1B5,Verdun,45.465225,-73.576894
+mtl-1617,4577 Rue Bannantyne,H4G 1E3,Verdun,45.459007,-73.576336
+mtl-1618,3880 Rue Claude,H4G 1H1,Verdun,45.465542,-73.572981
+mtl-1619,3186 Rue Joseph,H4G 1H7,Verdun,45.471572,-73.571365
+mtl-1620,3849 Rue Joseph,H4G 1J3,Verdun,45.465758,-73.572496
+mtl-1621,3391 Rue de Verdun,H4G 1K2,Verdun,45.469818,-73.571069
+mtl-1622,4357 Rue de Verdun,H4G 1L6,Verdun,45.460657,-73.571875
+mtl-1623,3722 Rue Evelyn,H4G 1P6,Verdun,45.466588,-73.569607
+mtl-1624,3988 Rue Evelyn,H4G 1P7,Verdun,45.464032,-73.569834
+mtl-1625,3573 Rue Gertrude,H4G 1R4,Verdun,45.468046,-73.569033
+mtl-1626,3971 Rue Gertrude,H4G 1R7,Verdun,45.464267,-73.569374
+mtl-1627,3586 Rue Ethel,H4G 1S1,Verdun,45.467831,-73.567332
+mtl-1628,3426 Rue de Rushbrooke,H4G 1S7,Verdun,45.469227,-73.56617
+mtl-1629,3604 Rue Wellington,H4G 1T6,Verdun,45.467715,-73.565925
+mtl-1630,3723 Rue Wellington,H4G 1V1,Verdun,45.466635,-73.566985
+mtl-1631,4568 Rue Wellington,H4G 1W7,Verdun,45.458581,-73.567167
+mtl-1632,4001 Rue Edna,H4G 1Y6,Verdun,45.463585,-73.565242
+mtl-1633,3587 Boulevard LaSalle,H4G 1Z5,Verdun,45.467894,-73.566897
+mtl-1634,4625 Boulevard LaSalle,H4G 2B5,Verdun,45.457935,-73.563689
+mtl-1635,4733 Boulevard LaSalle,H4G 2B6,Verdun,45.457278,-73.563879
+mtl-1636,522 Rue Strathmore,H4G 2E8,Verdun,45.468648,-73.570172
+mtl-1637,303 Rue de l'Église,H4G 2M3,Verdun,45.463053,-73.567838
+mtl-1638,499 Rue Galt,H4G 2P5,Verdun,45.462331,-73.571072
+mtl-1639,615 Rue Galt,H4G 2P6,Verdun,45.462249,-73.571788
+mtl-1640,625 Rue Gordon,H4G 2R7,Verdun,45.461484,-73.572119
+mtl-1641,192 Rue Rielle,H4G 2S5,Verdun,45.459814,-73.566171
+mtl-1642,461 Rue Rielle,H4G 2S6,Verdun,45.460496,-73.570098
+mtl-1643,878 Rue Rielle,H4G 2T1,Verdun,45.460205,-73.575187
+mtl-1644,403 Rue Willibrord,H4G 2T7,Verdun,45.459533,-73.569764
+mtl-1645,104 1re Avenue (Verdun),H4G 2V4,Verdun,45.458141,-73.565185
+mtl-1646,376 1re Avenue (Verdun),H4G 2V5,Verdun,45.458337,-73.569251
+mtl-1647,380 1re Avenue (Verdun),H4G 2V5,Verdun,45.458345,-73.569392
+mtl-1648,491 1re Avenue (Verdun),H4G 2V6,Verdun,45.458794,-73.570978
+mtl-1649,467 2e Avenue (Verdun),H4G 2W4,Verdun,45.458147,-73.570606
+mtl-1650,699 2e Avenue (Verdun),H4G 2W7,Verdun,45.45828,-73.573317
+mtl-1651,103 3e Avenue (Verdun),H4G 2X1,Verdun,45.45734,-73.565427
+mtl-1652,848 3e Avenue (Verdun),H4G 2X6,Verdun,45.457442,-73.575324
+mtl-1653,874 3e Avenue (Verdun),H4G 2X6,Verdun,45.457451,-73.575605
+mtl-1654,376 4e Avenue (Verdun),H4G 2Y2,Verdun,45.4566,-73.569466
+mtl-1655,995 4e Avenue (Verdun),H4G 2Y7,Verdun,45.457261,-73.57687
+mtl-1656,737 5e Avenue (Verdun),H4G 2Z4,Verdun,45.456543,-73.573929
+mtl-1657,659 6e Avenue (Verdun),H4G 3A3,Verdun,45.455815,-73.573071
+mtl-1658,773 6e Avenue (Verdun),H4G 3A3,Verdun,45.455868,-73.574439
+mtl-1659,852 6e Avenue (Verdun),H4G 3A4,Verdun,45.455516,-73.575538
+mtl-1660,408 Rue Henri-Duhamel,H4G 3K9,Verdun,45.472016,-73.566979
+mtl-1661,6033 Rue Monteith,H4H 1E3,Verdun,45.447522,-73.580654
+mtl-1662,5997 Rue Bannantyne,H4H 1H7,Verdun,45.447661,-73.577261
+mtl-1663,5202 Rue Wellington,H4H 1M9,Verdun,45.454387,-73.567456
+mtl-1664,5921 Boulevard LaSalle,H4H 1P6,Verdun,45.448032,-73.57113
+mtl-1665,274 Avenue Desmarchais,H4H 1S4,Verdun,45.454323,-73.568837
+mtl-1666,335 Avenue Desmarchais,H4H 1S5,Verdun,45.45497,-73.570436
+mtl-1667,429 Rue Argyle,H4H 1T9,Verdun,45.45326,-73.571572
+mtl-1668,638 Rue Argyle,H4H 1V1,Verdun,45.452935,-73.573259
+mtl-1669,1134 Rue Woodland,H4H 1V9,Verdun,45.452642,-73.580201
+mtl-1670,972 Rue Woodland,H4H 1V9,Verdun,45.452572,-73.576881
+mtl-1671,692 Rue Egan,H4H 1W5,Verdun,45.4519,-73.573871
+mtl-1672,863 Rue Osborne,H4H 1X3,Verdun,45.451745,-73.576147
+mtl-1673,1033 Rue Osborne,H4H 1X4,Verdun,45.451834,-73.578065
+mtl-1674,1165 Rue Osborne,H4H 1X4,Verdun,45.451922,-73.580302
+mtl-1675,621 Rue Beatty,H4H 1X9,Verdun,45.450982,-73.573282
+mtl-1676,329 Rue Moffat,H4H 1Y6,Verdun,45.450184,-73.569688
+mtl-1677,890 Rue Moffat,H4H 1Y8,Verdun,45.449973,-73.574751
+mtl-1678,1346 Rue Moffat,H4H 1Z3,Verdun,45.450371,-73.584532
+mtl-1679,347 Rue Manning,H4H 1Z5,Verdun,45.449472,-73.570263
+mtl-1680,1029 Rue Manning,H4H 1Z9,Verdun,45.4498,-73.578356
+mtl-1681,1265 Avenue Brown,H4H 2A7,Verdun,45.449113,-73.582331
+mtl-1682,1121 Rue Godin,H4H 2B6,Verdun,45.447954,-73.579939
+mtl-1683,1277 Rue Godin,H4H 2B6,Verdun,45.448222,-73.582739
+mtl-1684,1212 Rue Godin,H4H 2B8,Verdun,45.447647,-73.581664
+mtl-1685,1075 Rue Allard,H4H 2C7,Verdun,45.446883,-73.579528
+mtl-1686,1227 Rue Allard,H4H 2C9,Verdun,45.447377,-73.582201
+mtl-1687,1167 Rue Valiquette,H4H 2E6,Verdun,45.446477,-73.581138
+mtl-1688,1018 Rue Rolland,H4H 2G2,Verdun,45.444895,-73.578873
+mtl-1689,1159 Rue Rolland,H4H 2G5,Verdun,45.445757,-73.581265
+mtl-1690,1076 Rue Stephens,H4H 2G9,Verdun,45.444355,-73.579831
+mtl-1691,1035 Rue Stephens,H4H 2H1,Verdun,45.444634,-73.578988
+mtl-1692,1105 Rue Stephens,H4H 2H1,Verdun,45.44484,-73.580164
+mtl-1693,1067 Rue Leclair,H4H 2M3,Verdun,45.43907,-73.583212
+mtl-1694,1385 Rue Leclair,H4H 2M6,Verdun,45.439723,-73.587261
+mtl-1695,1500 Rue Leclair,H4H 2M7,Verdun,45.439507,-73.588837
+mtl-1696,1649 Rue Leclair,H4H 2M9,Verdun,45.440324,-73.591126
+mtl-1697,1299 Rue Crawford,H4H 2N4,Verdun,45.438744,-73.586151
+mtl-1698,1395 Rue Crawford,H4H 2N6,Verdun,45.439093,-73.58789
+mtl-1699,1281 Rue Clemenceau,H4H 2P9,Verdun,45.437367,-73.586021
+mtl-1700,1736 Rue Fayolle,H4H 2S6,Verdun,45.436839,-73.594533
+mtl-1701,2516 Rue Hochelaga,H2K 1J3,Ville-Marie,45.53508,-73.558761
+mtl-1702,2263 Rue Larivière,H2K 1P6,Ville-Marie,45.53096,-73.557607
+mtl-1703,2237 Rue Coupal,H2K 1Y1,Ville-Marie,45.529585,-73.555237
+mtl-1704,2323 Avenue Lalonde,H2K 1Y9,Ville-Marie,45.530234,-73.553599
+mtl-1705,2464 Rue La Fontaine (Montréal),H2K 2A3,Ville-Marie,45.530673,-73.551046
+mtl-1706,2475 Rue Champagne,H2K 2G9,Ville-Marie,45.529562,-73.547313
+mtl-1707,2167 Rue Bercy,H2K 2V4,Ville-Marie,45.535642,-73.553515
+mtl-1708,2171 Rue Bercy,H2K 2V4,Ville-Marie,45.535687,-73.553643
+mtl-1709,2084 Rue Bercy,H2K 2V5,Ville-Marie,45.534976,-73.552874
+mtl-1710,2110A Rue Bercy,H2K 2V5,Ville-Marie,45.535111,-73.553245
+mtl-1711,2046A Rue du Havre,H2K 2X7,Ville-Marie,45.533689,-73.553167
+mtl-1712,2068 Rue Frontenac,H2K 2Z3,Ville-Marie,45.533311,-73.553948
+mtl-1713,2580D Rue D'Iberville,H2K 3E1,Ville-Marie,45.535242,-73.56039
+mtl-1714,559 Rue Poupart,H2K 3E6,Ville-Marie,45.528842,-73.545576
+mtl-1715,2324 Rue Chapleau,H2K 3H3,Ville-Marie,45.533551,-73.55857
+mtl-1716,2267 Rue Chapleau,H2K 3H4,Ville-Marie,45.533705,-73.557853
+mtl-1717,2431 Rue Chapleau,H2K 3H4,Ville-Marie,45.534397,-73.559339
+mtl-1718,1719 Rue Dufresne,H2K 3K1,Ville-Marie,45.530171,-73.550814
+mtl-1719,2529B Rue Sheppard,H2K 3L3,Ville-Marie,45.534144,-73.560632
+mtl-1720,1590A Rue Fullum,H2K 3M4,Ville-Marie,45.527987,-73.550318
+mtl-1721,2358 Rue Parthenais,H2K 3T5,Ville-Marie,45.53157,-73.561244
+mtl-1722,2382 Rue Parthenais,H2K 3T5,Ville-Marie,45.531678,-73.561487
+mtl-1723,2137 Rue de Bordeaux,H2K 3Y7,Ville-Marie,45.528539,-73.559679
+mtl-1724,2142 Rue de Bordeaux,H2K 3Y8,Ville-Marie,45.528358,-73.560196
+mtl-1725,1664 Rue Dorion,H2K 4A7,Ville-Marie,45.524987,-73.554619
+mtl-1726,2078 Rue Dorion,H2K 4B2,Ville-Marie,45.527432,-73.559767
+mtl-1727,2134 Rue Dorion,H2K 4B2,Ville-Marie,45.527702,-73.560344
+mtl-1728,2302 Rue Dorion,H2K 4B2,Ville-Marie,45.528538,-73.562111
+mtl-1729,2328 Rue Dorion,H2K 4B2,Ville-Marie,45.528708,-73.562483
+mtl-1730,1470 Rue Cartier (Montréal),H2K 4C7,Ville-Marie,45.5237,-73.553048
+mtl-1731,1590 Rue Cartier (Montréal),H2K 4C9,Ville-Marie,45.524025,-73.553888
+mtl-1732,2094 Rue Cartier (Montréal),H2K 4E8,Ville-Marie,45.527094,-73.560214
+mtl-1733,2339 Rue Cartier (Montréal),H2K 4E9,Ville-Marie,45.528474,-73.562534
+mtl-1734,3079 Terrasse Thomas-Valin,H2K 4R6,Ville-Marie,45.538567,-73.550777
+mtl-1735,1028 Rue Ontario Est,H2L 1P9,Ville-Marie,45.519925,-73.562824
+mtl-1736,1301 Rue Ontario Est,H2L 1R8,Ville-Marie,45.522356,-73.561848
+mtl-1737,1381 Rue La Fontaine (Montréal),H2L 1T6,Ville-Marie,45.522465,-73.559089
+mtl-1738,1362 Rue Logan,H2L 1X3,Ville-Marie,45.521339,-73.557356
+mtl-1739,1495 Rue Logan,H2L 1X6,Ville-Marie,45.522448,-73.556843
+mtl-1740,1560 Rue Logan,H2L 1X8,Ville-Marie,45.522715,-73.556113
+mtl-1741,1325 Rue De Champlain,H2L 2R9,Ville-Marie,45.521758,-73.552337
+mtl-1742,2171 Rue De Champlain,H2L 2T1,Ville-Marie,45.526296,-73.562114
+mtl-1743,2287E Rue De Champlain,H2L 2T1,Ville-Marie,45.527015,-73.563485
+mtl-1744,1442 Rue Alexandre-DeSève,H2L 2V6,Ville-Marie,45.521308,-73.554564
+mtl-1745,1654 Rue Alexandre-DeSève,H2L 2V9,Ville-Marie,45.522461,-73.5568
+mtl-1746,1714 Rue Alexandre-DeSève,H2L 2V9,Ville-Marie,45.522682,-73.557573
+mtl-1747,1738 Rue Alexandre-DeSève,H2L 2V9,Ville-Marie,45.522808,-73.557842
+mtl-1748,1925 Rue Alexandre-DeSève,H2L 2W2,Ville-Marie,45.524156,-73.559513
+mtl-1749,1201B Rue Plessis,H2L 2X1,Ville-Marie,45.519886,-73.552578
+mtl-1750,1723A Rue Plessis,H2L 2X8,Ville-Marie,45.522484,-73.557944
+mtl-1751,1337 Rue Panet,H2L 2Y6,Ville-Marie,45.519813,-73.554133
+mtl-1752,1601 Rue Panet,H2L 2Z4,Ville-Marie,45.521144,-73.556945
+mtl-1753,2141 Rue Panet,H2L 3A4,Ville-Marie,45.523916,-73.56308
+mtl-1754,1250 Rue de la Visitation,H2L 3B4,Ville-Marie,45.518625,-73.554497
+mtl-1755,2249 Rue de la Visitation,H2L 3E1,Ville-Marie,45.523596,-73.564269
+mtl-1756,2269 Rue de la Visitation,H2L 3E1,Ville-Marie,45.523668,-73.564372
+mtl-1757,2020 Rue Beaudry,H2L 3G3,Ville-Marie,45.521613,-73.562691
+mtl-1758,1223 Rue Montcalm,H2L 3G6,Ville-Marie,45.51786,-73.554745
+mtl-1759,1457 Rue Montcalm,H2L 3G9,Ville-Marie,45.518902,-73.557025
+mtl-1760,1851 Rue Montcalm,H2L 3H6,Ville-Marie,45.520692,-73.561143
+mtl-1761,2029 Rue Montcalm,H2L 3H8,Ville-Marie,45.521437,-73.562749
+mtl-1762,2047 Rue Wolfe,H2L 3K1,Ville-Marie,45.521137,-73.563304
+mtl-1763,1241 Rue Saint-Timothée,H2L 3N5,Ville-Marie,45.516662,-73.556344
+mtl-1764,2076 Rue Saint-André,H2L 3V1,Ville-Marie,45.519259,-73.564917
+mtl-1765,2061 Rue Saint-André,H2L 3V2,Ville-Marie,45.519517,-73.564544
+mtl-1766,2041 Rue Saint-Christophe,H2L 3X1,Ville-Marie,45.518845,-73.564597
+mtl-1767,1701 Rue Saint-Hubert,H2L 3Z1,Ville-Marie,45.517352,-73.562624
+mtl-1768,2052 Rue Saint-Hubert,H2L 3Z5,Ville-Marie,45.518125,-73.565338
+mtl-1769,1000 Rue de la Commune Est,H2L 5C1,Ville-Marie,45.514219,-73.547459
+mtl-1770,583 Rue Saint-Timothée,H2L 5C7,Ville-Marie,45.514199,-73.550684
+mtl-1771,5 Rue Sainte-Catherine Est,H2X 1K3,Ville-Marie,45.510234,-73.563844
+mtl-1772,290 Rue Sainte-Catherine Est,H2X 1L4,Ville-Marie,45.512451,-73.561208
+mtl-1773,65 Rue Sainte-Catherine Ouest,H2X 1Z5,Ville-Marie,45.509419,-73.564438
+mtl-1774,1610 Rue Saint-Dominique,H2X 2W8,Ville-Marie,45.511277,-73.565791
+mtl-1775,2069 Rue Saint-Denis,H2X 3K8,Ville-Marie,45.516613,-73.566297
+mtl-1776,460 Rue Saint-Jean-Baptiste,H2Y 1E3,Ville-Marie,45.506111,-73.554781
+mtl-1777,165 Rue Saint-Paul Ouest,H2Y 1Z5,Ville-Marie,45.503259,-73.555193
+mtl-1778,173 Place D'Youville,H2Y 2B2,Ville-Marie,45.502734,-73.554743
+mtl-1779,321 Rue de la Commune Ouest,H2Y 2E1,Ville-Marie,45.500619,-73.553871
+mtl-1780,438 Rue Sainte-Hélène,H2Y 2K7,Ville-Marie,45.501058,-73.558145
+mtl-1781,1115 Rue Clark,H2Z 1K3,Ville-Marie,45.508345,-73.561444
+mtl-1782,416 Boulevard De Maisonneuve Ouest,H3A 1L2,Ville-Marie,45.505858,-73.569586
+mtl-1783,3419 Rue Peel,H3A 1W7,Ville-Marie,45.502451,-73.577034
+mtl-1784,705 Rue Sainte-Catherine Ouest,H3B 4G5,Ville-Marie,45.502805,-73.571519
+mtl-1785,1020 Rue Sainte-Catherine Ouest,H3B 5L2,Ville-Marie,45.500265,-73.572315
+mtl-1786,688 Rue Notre-Dame Ouest,H3C 0S5,Ville-Marie,45.500073,-73.559991
+mtl-1787,721 Rue Lusignan,H3C 1Z1,Ville-Marie,45.492585,-73.569659
+mtl-1788,160 Rue King,H3C 2P3,Ville-Marie,45.498603,-73.556615
+mtl-1789,1650L Avenue Cedar,H3G 1A4,Ville-Marie,45.497295,-73.58853
+mtl-1790,1559C Avenue des Pins Ouest,H3G 1B3,Ville-Marie,45.497845,-73.587264
+mtl-1791,1564 Avenue du Docteur-Penfield,H3G 1B9,Ville-Marie,45.496937,-73.585727
+mtl-1792,1563 Avenue du Docteur-Penfield,H3G 1C6,Ville-Marie,45.497234,-73.586329
+mtl-1793,27 Place De Richelieu,H3G 1E8,Ville-Marie,45.500136,-73.580486
+mtl-1794,2 Place Ontario,H3G 1E9,Ville-Marie,45.499461,-73.580485
+mtl-1795,2050 Rue de la Montagne,H3G 1Z7,Ville-Marie,45.49877,-73.57749
+mtl-1796,2112 Rue de la Montagne,H3G 1Z7,Ville-Marie,45.498975,-73.577755
+mtl-1797,2208 Boulevard De Maisonneuve Ouest,H3H 1L1,Ville-Marie,45.490883,-73.584503
+mtl-1798,2076 Rue Tupper,H3H 1N8,Ville-Marie,45.490795,-73.580793
+mtl-1799,3675 Chemin de la Côte-des-Neiges,H3H 1V5,Ville-Marie,45.49663,-73.587314
+mtl-1800,1420 Rue Saint-Mathieu,H3H 2J1,Ville-Marie,45.494044,-73.580119
+mtl-1801,2543 Rue Bélanger,H1Y 1A2,Villeray - Saint-Michel - Parc-Extension,45.552772,-73.598257
+mtl-1802,2030 Rue Champdoré,H1Z 1E9,Villeray - Saint-Michel - Parc-Extension,45.566378,-73.641382
+mtl-1803,3521A Rue Bressani,H1Z 1H2,Villeray - Saint-Michel - Parc-Extension,45.577133,-73.63155
+mtl-1804,4120 53e Rue,H1Z 1H4,Villeray - Saint-Michel - Parc-Extension,45.582295,-73.625667
+mtl-1805,3564 Rue Jarry Est,H1Z 2G3,Villeray - Saint-Michel - Parc-Extension,45.566559,-73.606845
+mtl-1806,9472 Rue Parthenais,H1Z 2N7,Villeray - Saint-Michel - Parc-Extension,45.568431,-73.640734
+mtl-1807,9363 Rue Parthenais,H1Z 2N8,Villeray - Saint-Michel - Parc-Extension,45.567937,-73.638728
+mtl-1808,9470 Rue D'Iberville,H1Z 2R6,Villeray - Saint-Michel - Parc-Extension,45.571404,-73.638233
+mtl-1809,8914 2e Avenue (Montréal),H1Z 2S6,Villeray - Saint-Michel - Parc-Extension,45.567473,-73.62794
+mtl-1810,9307 2e Avenue (Montréal),H1Z 2T2,Villeray - Saint-Michel - Parc-Extension,45.570749,-73.634623
+mtl-1811,9119 6e Avenue (Montréal),H1Z 2T9,Villeray - Saint-Michel - Parc-Extension,45.5698,-73.63093
+mtl-1812,7931 9e Avenue (Montréal),H1Z 2Y8,Villeray - Saint-Michel - Parc-Extension,45.561897,-73.608636
+mtl-1813,8955 9e Avenue (Montréal),H1Z 3A5,Villeray - Saint-Michel - Parc-Extension,45.570074,-73.626998
+mtl-1814,9189 9e Avenue (Montréal),H1Z 3A7,Villeray - Saint-Michel - Parc-Extension,45.571564,-73.630397
+mtl-1815,8969 10e Avenue (Montréal),H1Z 3C3,Villeray - Saint-Michel - Parc-Extension,45.570283,-73.625756
+mtl-1816,9103 10e Avenue (Montréal),H1Z 3C5,Villeray - Saint-Michel - Parc-Extension,45.571746,-73.629077
+mtl-1817,8259 Boulevard Saint-Michel,H1Z 3E4,Villeray - Saint-Michel - Parc-Extension,45.566006,-73.611142
+mtl-1818,8398 13e Avenue,H1Z 3K4,Villeray - Saint-Michel - Parc-Extension,45.566975,-73.614065
+mtl-1819,8391 13e Avenue,H1Z 3K5,Villeray - Saint-Michel - Parc-Extension,45.567173,-73.613642
+mtl-1820,9172A 13e Avenue,H1Z 3L5,Villeray - Saint-Michel - Parc-Extension,45.573761,-73.629018
+mtl-1821,8725 14e Avenue,H1Z 3M4,Villeray - Saint-Michel - Parc-Extension,45.570577,-73.619978
+mtl-1822,8008 22e Avenue,H1Z 3T1,Villeray - Saint-Michel - Parc-Extension,45.570435,-73.602532
+mtl-1823,8867 25e Avenue,H1Z 4B6,Villeray - Saint-Michel - Parc-Extension,45.579338,-73.614817
+mtl-1824,9084 25e Avenue,H1Z 4C5,Villeray - Saint-Michel - Parc-Extension,45.581151,-73.618886
+mtl-1825,2554 Rue Tillemont,H2A 1C2,Villeray - Saint-Michel - Parc-Extension,45.558396,-73.610398
+mtl-1826,3521 Rue François-Perrault,H2A 1L3,Villeray - Saint-Michel - Parc-Extension,45.563943,-73.60129
+mtl-1827,3265 Rue Fénelon,H2A 1M7,Villeray - Saint-Michel - Parc-Extension,45.561301,-73.602881
+mtl-1828,2549 Rue Everett,H2A 1R1,Villeray - Saint-Michel - Parc-Extension,45.555469,-73.603929
+mtl-1829,2542 Rue Jean-Talon Est,H2A 1T7,Villeray - Saint-Michel - Parc-Extension,45.554047,-73.601333
+mtl-1830,2587 Rue Jean-Talon Est,H2A 1V1,Villeray - Saint-Michel - Parc-Extension,45.55511,-73.601063
+mtl-1831,3303 Rue Jean-Talon Est,H2A 1W4,Villeray - Saint-Michel - Parc-Extension,45.559764,-73.597872
+mtl-1832,3736 Rue Belair,H2A 2B7,Villeray - Saint-Michel - Parc-Extension,45.561965,-73.59124
+mtl-1833,3918 Rue Belair,H2A 2C5,Villeray - Saint-Michel - Parc-Extension,45.564117,-73.589283
+mtl-1834,7556 Avenue Léonard-De Vinci,H2A 2P5,Villeray - Saint-Michel - Parc-Extension,45.565459,-73.599381
+mtl-1835,7717 Avenue Musset,H2A 2W8,Villeray - Saint-Michel - Parc-Extension,45.564168,-73.603734
+mtl-1836,7747A 13e Avenue,H2A 2X8,Villeray - Saint-Michel - Parc-Extension,45.563807,-73.604579
+mtl-1837,7326 8e Avenue (Montréal),H2A 3C9,Villeray - Saint-Michel - Parc-Extension,45.557681,-73.602377
+mtl-1838,7281 6e Avenue (Montréal),H2A 3E6,Villeray - Saint-Michel - Parc-Extension,45.557147,-73.601706
+mtl-1839,7268 1re Avenue (Montréal),H2A 3J3,Villeray - Saint-Michel - Parc-Extension,45.555396,-73.602757
+mtl-1840,2224 Rue L.-O.-David,H2E 1L5,Villeray - Saint-Michel - Parc-Extension,45.553067,-73.60874
+mtl-1841,2322 Rue L.-O.-David,H2E 1M1,Villeray - Saint-Michel - Parc-Extension,45.554142,-73.607761
+mtl-1842,2438B Rue L.-O.-David,H2E 1M3,Villeray - Saint-Michel - Parc-Extension,45.554762,-73.607149
+mtl-1843,1825 Rue Jean-Talon Est,H2E 1T4,Villeray - Saint-Michel - Parc-Extension,45.548286,-73.607114
+mtl-1844,7527 Rue Garnier,H2E 2A4,Villeray - Saint-Michel - Parc-Extension,45.548538,-73.613502
+mtl-1845,8076 Rue Fabre,H2E 2C2,Villeray - Saint-Michel - Parc-Extension,45.551516,-73.619425
+mtl-1846,7548 Rue Cartier (Montréal),H2E 2J5,Villeray - Saint-Michel - Parc-Extension,45.550771,-73.612073
+mtl-1847,6964 Rue de Bordeaux,H2E 2M3,Villeray - Saint-Michel - Parc-Extension,45.548071,-73.602411
+mtl-1848,6984 Rue de Bordeaux,H2E 2M3,Villeray - Saint-Michel - Parc-Extension,45.548224,-73.602731
+mtl-1849,7200 Rue de Bordeaux,H2E 2M4,Villeray - Saint-Michel - Parc-Extension,45.550047,-73.60673
+mtl-1850,7250 Avenue Louis-Hébert,H2E 2X4,Villeray - Saint-Michel - Parc-Extension,45.553657,-73.604521
+mtl-1851,1810 Rue Jarry Est,H2E 3A7,Villeray - Saint-Michel - Parc-Extension,45.553658,-73.618403
+mtl-1852,565 Rue de Liège Est,H2P 1K2,Villeray - Saint-Michel - Parc-Extension,45.545878,-73.634871
+mtl-1853,634 Rue Guizot Est,H2P 1N5,Villeray - Saint-Michel - Parc-Extension,45.545595,-73.630785
+mtl-1854,726 Rue Jarry Est,H2P 1V9,Villeray - Saint-Michel - Parc-Extension,45.545593,-73.626841
+mtl-1855,8375 Rue Saint-André,H2P 1Y7,Villeray - Saint-Michel - Parc-Extension,45.548385,-73.629959
+mtl-1856,8498 Rue Saint-André,H2P 1Y8,Villeray - Saint-Michel - Parc-Extension,45.548622,-73.631915
+mtl-1857,8306 Rue Saint-Hubert,H2P 1Z3,Villeray - Saint-Michel - Parc-Extension,45.547238,-73.629629
+mtl-1858,8155 Rue Saint-Gérard,H2P 2C6,Villeray - Saint-Michel - Parc-Extension,45.544814,-73.629144
+mtl-1859,8427 Rue Lajeunesse,H2P 2E7,Villeray - Saint-Michel - Parc-Extension,45.545411,-73.633717
+mtl-1860,8140 Rue Saint-Denis,H2P 2G6,Villeray - Saint-Michel - Parc-Extension,45.542563,-73.630061
+mtl-1861,8452 Rue Saint-Denis,H2P 2G8,Villeray - Saint-Michel - Parc-Extension,45.543988,-73.634968
+mtl-1862,8390 Rue Drolet,H2P 2H7,Villeray - Saint-Michel - Parc-Extension,45.543026,-73.634326
+mtl-1863,8343 Avenue Henri-Julien,H2P 2J5,Villeray - Saint-Michel - Parc-Extension,45.542603,-73.633787
+mtl-1864,8193 Rue Saint-Dominique,H2P 2L2,Villeray - Saint-Michel - Parc-Extension,45.540121,-73.632437
+mtl-1865,8464 Rue Saint-Dominique,H2P 2L5,Villeray - Saint-Michel - Parc-Extension,45.540998,-73.636587
+mtl-1866,8517 Boulevard Saint-Laurent,H2P 2M9,Villeray - Saint-Michel - Parc-Extension,45.541051,-73.637727
+mtl-1867,8634 Rue Saint-Urbain,H2P 2P3,Villeray - Saint-Michel - Parc-Extension,45.540001,-73.640955
+mtl-1868,8675 Avenue de l'Esplanade,H2P 2S1,Villeray - Saint-Michel - Parc-Extension,45.538784,-73.642202
+mtl-1869,321 Rue Gounod,H2R 1B2,Villeray - Saint-Michel - Parc-Extension,45.540918,-73.62674
+mtl-1870,46 Rue Jules-Verne,H2R 1M5,Villeray - Saint-Michel - Parc-Extension,45.53667,-73.620674
+mtl-1871,163 Rue De Castelnau Est,H2R 1P3,Villeray - Saint-Michel - Parc-Extension,45.536885,-73.618846
+mtl-1872,7719 Boulevard Saint-Laurent,H2R 1X1,Villeray - Saint-Michel - Parc-Extension,45.537476,-73.625452
+mtl-1873,7343 Avenue Henri-Julien,H2R 2B1,Villeray - Saint-Michel - Parc-Extension,45.53814,-73.61827
+mtl-1874,7455 Avenue Henri-Julien,H2R 2B1,Villeray - Saint-Michel - Parc-Extension,45.53874,-73.620371
+mtl-1875,7962 Rue Saint-Denis,H2R 2G1,Villeray - Saint-Michel - Parc-Extension,45.541774,-73.627306
+mtl-1876,8047 Rue Saint-Denis,H2R 2G2,Villeray - Saint-Michel - Parc-Extension,45.542583,-73.628319
+mtl-1877,7681 Rue Berri,H2R 2G8,Villeray - Saint-Michel - Parc-Extension,45.541456,-73.62217
+mtl-1878,7967 Rue Berri,H2R 2H2,Villeray - Saint-Michel - Parc-Extension,45.542768,-73.626739
+mtl-1879,7583 Rue Lajeunesse,H2R 2J3,Villeray - Saint-Michel - Parc-Extension,45.541718,-73.620775
+mtl-1880,7801 Rue Lajeunesse,H2R 2J5,Villeray - Saint-Michel - Parc-Extension,45.542659,-73.623917
+mtl-1881,7445 Avenue De Chateaubriand,H2R 2L7,Villeray - Saint-Michel - Parc-Extension,45.541938,-73.617267
+mtl-1882,7383B Rue Saint-Hubert,H2R 2N4,Villeray - Saint-Michel - Parc-Extension,45.542209,-73.615953
+mtl-1883,7925 Rue Saint-Hubert,H2R 2P4,Villeray - Saint-Michel - Parc-Extension,45.545737,-73.624323
+mtl-1884,7501 Rue Boyer,H2R 2R9,Villeray - Saint-Michel - Parc-Extension,45.544151,-73.617553
+mtl-1885,7502 Avenue Christophe-Colomb,H2R 2S7,Villeray - Saint-Michel - Parc-Extension,45.544465,-73.617129
+mtl-1886,7479 Avenue Christophe-Colomb,H2R 2S8,Villeray - Saint-Michel - Parc-Extension,45.5448,-73.616491
+mtl-1887,7617 Rue De Normanville,H2R 2V2,Villeray - Saint-Michel - Parc-Extension,45.546977,-73.617072
+mtl-1888,6926 Rue Hutchison,H3N 1Y6,Villeray - Saint-Michel - Parc-Extension,45.528501,-73.6193
+mtl-1889,6978 Rue Hutchison,H3N 1Y6,Villeray - Saint-Michel - Parc-Extension,45.528672,-73.619838
+mtl-1890,6915 Rue Hutchison,H3N 1Y9,Villeray - Saint-Michel - Parc-Extension,45.528718,-73.618865
+mtl-1891,7412 Rue Durocher,H3N 2A3,Villeray - Saint-Michel - Parc-Extension,45.529583,-73.625273
+mtl-1892,7797 Rue Durocher,H3N 2A5,Villeray - Saint-Michel - Parc-Extension,45.531369,-73.630163
+mtl-1893,7415 Avenue Querbes,H3N 2B7,Villeray - Saint-Michel - Parc-Extension,45.529377,-73.625604
+mtl-1894,7417 Avenue De L'Épée,H3N 2E4,Villeray - Saint-Michel - Parc-Extension,45.528764,-73.626085
+mtl-1895,7535 Avenue Champagneur,H3N 2K1,Villeray - Saint-Michel - Parc-Extension,45.528167,-73.628414
+mtl-1896,7846 Avenue d'Outremont,H3N 2L9,Villeray - Saint-Michel - Parc-Extension,45.528536,-73.63297
+mtl-1897,8555 Avenue d'Outremont,H3N 2M9,Villeray - Saint-Michel - Parc-Extension,45.531938,-73.643884
+mtl-1898,8577 Avenue d'Outremont,H3N 2M9,Villeray - Saint-Michel - Parc-Extension,45.532123,-73.644522
+mtl-1899,7593 Avenue Wiseman,H3N 2N7,Villeray - Saint-Michel - Parc-Extension,45.52732,-73.62991
+mtl-1900,8594 Avenue Stuart,H3N 2S5,Villeray - Saint-Michel - Parc-Extension,45.530846,-73.645422

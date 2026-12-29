@@ -1,4 +1,21 @@
 // Extracted from app/page.tsx — behavior unchanged.
+import type { PlannerAnalysis } from "../../lib/planner";
+
+export function recurringVisitScheduleLabel(analysis?: PlannerAnalysis | null) {
+  const visit = analysis?.visitSchedule;
+  if (!visit || !analysis) return;
+  return [analysis.recurrence.frequency, visit.firstDate, visit.visitsPerCycle + " visits per cycle",
+    visit.requestedWindows, visit.returnCondition, "Both visits pending calendar confirmation"].filter(Boolean).join(" · ");
+}
+
+export function quoteScheduleLabel(analysis?: PlannerAnalysis | null, arrivalTime?: string) {
+  if (!analysis) return;
+  const recurring = recurringVisitScheduleLabel(analysis);
+  if (recurring) return recurring;
+  const window = analysis.scheduleWindow;
+  if (window?.arrivalIsFlexible && arrivalTime) return window.dateLabel + " · proposed start at " + arrivalTime;
+  if (window?.arrivalTime) return window.arrivalLabel;
+}
 
 export function addMinutesToSchedule(schedule: string, minutes: number) {
   const start = clockToMinutes(schedule);

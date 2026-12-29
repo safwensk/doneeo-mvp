@@ -1,5 +1,26 @@
+import type { PlanOption } from "../app/_domain/plan-types";
 import { workspaceFetch as fetch } from "../../lib/workspace-api";
+
+export type ProposedTeamSnapshot = {
+  name: string;
+  sample: true;
+  members: PlanOption["teamFormation"];
+  assignments: PlanOption["serviceAssignments"];
+  comparison?: PlanOption["comparison"];
+};
+
+export function proposalForWorkOrder(option: PlanOption): ProposedTeamSnapshot {
+  return {
+    name: option.name,
+    sample: true,
+    members: option.teamFormation.map(({ name, role, rating }) => ({ name, role, rating })),
+    assignments: option.serviceAssignments,
+    comparison: option.comparison,
+  };
+}
+
 export type WorkOrderPayload = {
+  quote_id: string;
   public_reference: string;
   work_case_id: string;
   job_order_id: string;
@@ -30,6 +51,8 @@ export type WorkOrderPayload = {
     timeline: Array<{ sequence: number; taskSequence: number | null; title: string; description: string; minutes: number; lowMinutes: number; highMinutes: number; qualification: string; isGate: boolean }>;
     skills: string[];
     domains: string[];
+    proposed_team: ProposedTeamSnapshot;
+    customer_participation?: string;
     fulfillment: {
       mode: "single_team" | "coordinated_specialists";
       singleCustomerOrder: true;
@@ -39,9 +62,56 @@ export type WorkOrderPayload = {
   };
 };
 
-export function createWorkOrderReference() {
+export type WorkOrderQuote = {
+  catalogueCheck?: { status: string; optionCount: number; requiresApproval?: boolean };
+  id: string;
+  validUntil: string;
+  option: PlanOption;
+  protectionCost: number;
+  total: number;
+  estimatedMinutes: number;
+};
+
+export async function requestWorkOrderQuote(input: Record<string, unknown>): Promise<WorkOrderQuote> {
+  const response = await fetch("/api/operations", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "quote_work_order", ...input }),
+  });
+  const result = await response.json().catch(() => ({})) as WorkOrderQuote & { error?: string };
+  if (!response.ok || !result.id || !result.option) throw new Error(result.error || "Doneeo couldn't update this estimate.");
+  return result;
+}
+
+export async function recordPreviewExecution(reference: string, phase: "accept" | "decline" | "preflight" | "dispatch" | "arrive" | "verify_task", taskSequence?: number) {
+  const response = await fetch("/api/operations", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "preview_execution", reference, phase, taskSequence }),
+  });
+  if (!response.ok) {
+    const result = await response.json().catch(() => ({})) as { error?: string };
+    throw new Error(result.error || "Doneeo couldn't record this preview checkpoint.");
+  }
+}
+
+const checkoutReferences = new Map<string, string>();
+
+export function createWorkOrderReference(workCaseId: string) {
+  const key = `doneeo.checkoutReference.${workCaseId}`;
+  const previous = checkoutReferences.get(key);
+  if (previous) return previous;
   const suffix = `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`.replace(/[^a-z0-9]/gi, "").slice(-8).toUpperCase();
-  return `DN-${suffix.padStart(8, "0")}`;
+  let reference = `DN-${suffix.padStart(8, "0")}`;
+  try {
+    const saved = window.sessionStorage.getItem(key);
+    if (saved) reference = saved;
+    else window.sessionStorage.setItem(key, reference);
+  } catch {
+    // Keep retries stable within the page if browser storage is unavailable.
+  }
+  checkoutReferences.set(key, reference);
+  return reference;
 }
 
 export type SavedWorkOrder = {

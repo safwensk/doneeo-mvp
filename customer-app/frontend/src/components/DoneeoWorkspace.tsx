@@ -5,6 +5,7 @@ import Workspace from '../github/app/page';
 export default function DoneeoWorkspace(props: {
   accountId: string;
   initialRequest: string;
+  initialPhotos?: readonly File[];
   onStarted: () => void;
   onSignOut: () => void;
 }) {

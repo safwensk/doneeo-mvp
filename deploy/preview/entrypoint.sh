@@ -22,6 +22,9 @@ fi
 export DONEEO_DATA_DIR="$data_root/customer"
 export DONEEO_EXECUTOR_DEMO=true
 export DONEEO_PLANNER_STATE="$data_root/planner"
+if [ -z "${DONEEO_PLANNER_INTERNAL_TOKEN:-}" ]; then
+  export DONEEO_PLANNER_INTERNAL_TOKEN="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("base64url"))')"
+fi
 bash scripts/db-local.sh --keep
 children=()
 cleanup() { kill -TERM "${children[@]}" 2>/dev/null || true; wait "${children[@]}" 2>/dev/null || true; }

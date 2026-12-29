@@ -3,9 +3,13 @@ import { readFileSync, readdirSync } from "node:fs";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import test, { type TestContext } from "node:test";
 import { assignmentCoversTask, optionsFor } from "../app/_domain/plan-options";
+import { POST as operate } from "../app/api/operations/route";
 import { POST } from "../app/api/plan/route";
+import { POST as learning } from "../app/api/internal/learning/route";
+import { learningAttemptFunnel, listLearningAttempts } from "../lib/application/d1-learning-observations";
 import type { D1DatabaseLike, D1PreparedStatementLike } from "../lib/application/d1-requirement-contract-store";
-import { planTemplateSignature } from "../lib/plan-template";
+import { applyLearningQuestionHints, planTemplateSignature } from "../lib/plan-template";
+import { findLearningQuestionHints } from "../lib/application/d1-learning-job-sheets";
 import type { PlannerAnalysis } from "../lib/planner";
 
 type RouteState = {
@@ -98,7 +102,7 @@ function isolateProviderEnvironment(t: TestContext, configured = false) {
   const modelKeys = ["GEMINI_API_KEY", "XAI_API_KEY", "GROK_API_KEY", "Grok", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"];
   const keys = [
     ...modelKeys, "OPENAI_MODEL", "OPENAI_REASONING_EFFORT",
-    "GOOGLE_MAPS_API_KEY", "GOOglemap_API_KEY", "DONEEO_PLAN_AI", "DONEEO_PLAN_AI_VALIDATION", "DONEEO_TASK_ML",
+    "GOOGLE_MAPS_API_KEY", "GOOglemap_API_KEY", "DONEEO_PLAN_AI", "DONEEO_PLAN_AI_FINAL_DRAFT", "DONEEO_PLAN_AI_QUESTION_REVIEW", "DONEEO_PLAN_AI_VALIDATION", "DONEEO_TASK_ML",
   ];
   const previous = keys.map(key => [key, process.env[key]] as const);
   for (const key of keys) {
@@ -107,6 +111,8 @@ function isolateProviderEnvironment(t: TestContext, configured = false) {
   }
   if (configured) {
     process.env.DONEEO_PLAN_AI = "on";
+    process.env.DONEEO_PLAN_AI_FINAL_DRAFT = "off";
+    process.env.DONEEO_PLAN_AI_QUESTION_REVIEW = "off";
     process.env.DONEEO_TASK_ML = "on";
   }
   t.after(() => {
@@ -118,7 +124,7 @@ function isolateProviderEnvironment(t: TestContext, configured = false) {
 }
 
 test("the replay architect uses the same pending-plan checks and takes precedence over OpenAI", async t => {
-  installPlannerDatabase(t);
+  const db = installPlannerDatabase(t);
   isolateProviderEnvironment(t, true);
   const externalFetch = t.mock.method(globalThis, "fetch", async () => { throw new Error("Replay has no hosted provider"); });
   const runtime = globalThis as typeof globalThis & { __DONEEO_SIMULATION_ARCHITECT__?: (prompt: string) => Promise<string> };
@@ -143,6 +149,7 @@ test("the replay architect uses the same pending-plan checks and takes precedenc
   assert.equal(result.analysis.questions[0].id, "donation_bag_count");
   assert.equal(result.requirementReady, false);
   assert.equal(result.planConfirmed, false);
+  assert.equal((await learningAttemptFunnel(d1Binding(db))).attempted, 0);
 });
 
 test("a split delivery keeps both drop-offs and waits for three separately confirmed addresses", async t => {
@@ -211,6 +218,198 @@ test("a repeating laundry handoff preserves the folded return and the customer's
   assert.equal(fetch.mock.callCount(), 0);
 });
 
+const couchOrder = "I need someone to pick up a couch I bought on Marketplace and bring it to my apartment";
+const knownCouch = {
+  stop_1_address: "110 Rue Exemple, Montréal", stop_2_address: "240 Rue Exemple, Montréal",
+  sofa_details: "84 x 35 x 30 in, about 120 lb", pickup_contact: "I'll coordinate the handoff on Saturday.",
+  stop_1_access: "Ground floor, driveway parking.", stop_2_access: "Ground floor, wide doors and parking.",
+  schedule: "Saturday at 10 am",
+};
+
+test("a second task inside a reply persists and prevents an incomplete confirmation", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const start = await submit({ request: couchOrder, operationId: "ledger-extra" });
+  const more = await submit({ ...continueCase(start, "ledger-extra-reply"),
+    answers: { sofa_details: knownCouch.sofa_details + ". Also move 10 boxes to my basement." } });
+  assert.equal(more.answers.sofa_details, knownCouch.sofa_details);
+  const next = await submit({ ...continueCase(more, "ledger-extra-rest"), answers: knownCouch });
+  assert.equal(next.requirementReady, false);
+  assert.match(next.analysis.tasks.join(" "), /10 boxes/i);
+  assert.equal(next.analysis.decisionState?.amendments.additions.length, 1);
+  assert.ok(next.analysis.questions.some(q => q.id === "handling_contents"));
+  assert.ok(next.analysis.questions.some(q => q.id === "handling_size_weight"), "Couch details cannot answer the box weight");
+  assert.ok(next.analysis.decisionState?.graph.every(n => n.role && n.completion));
+});
+
+test("editing a delivery replaces the old destination, records its history and reprices access", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const start = await submit({ request: couchOrder, operationId: "ledger-edit" });
+  const ready = await submit({ ...continueCase(start, "ledger-first-plan"), answers: knownCouch });
+  assert.equal(ready.requirementReady, true);
+  const revised = await submit({ ...continueCase(ready, "ledger-new-stop"),
+    planEdit: { stepId: "unload_place", revision: "Change delivery to 350 Rue Exemple, Laval. There are three flights of stairs and no elevator." } });
+  assert.deepEqual(revised.analysis.routeNodes.map(n => n.location), [knownCouch.stop_1_address, "350 Rue Exemple, Laval"]);
+  assert.ok(revised.analysis.decisionState?.history.some(f => f.value === knownCouch.stop_2_address));
+  assert.ok(revised.analysis.intelligence!.estimate.accessMinutes > ready.analysis.intelligence!.estimate.accessMinutes);
+  assert.equal(revised.planConfirmed, false);
+});
+
+test("an unknown size cannot silently satisfy the carrying question", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const start = await submit({ request: couchOrder, operationId: "ledger-unknown" });
+  const next = await submit({ ...continueCase(start,"ledger-unknown-answer"), answers: { ...knownCouch, sofa_details: "I don't know" } });
+  assert.equal(next.requirementReady, false);
+  assert.match(next.analysis.questions[0].label, /listing/);
+  assert.equal(next.analysis.decisionState?.facts.find(f => f.key === "sofa_details")?.status, "uncertain");
+  const fixed = await submit({ ...continueCase(next, "ledger-known"), answers: { sofa_details: knownCouch.sofa_details } });
+  assert.equal(fixed.requirementReady, true);
+});
+
+test("one indoor couch needs one size and one path, with the customer's help retained", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const start = await submit({ request: "Please help me move a couch from my living room to the bedroom. I can help.", operationId: "one-couch" });
+  const next = await submit({ ...continueCase(start,"one-couch-size"), answers: {
+    sofa_details: knownCouch.sofa_details, sofa_access_fit: "Same level, no stairs, wide doors.",
+    service_address: knownCouch.stop_1_address, schedule: knownCouch.schedule } });
+  assert.equal(next.analysis.questions.some(q => ["handling_access","handling_size_weight"].includes(q.id)), false);
+  assert.equal(next.requirementReady, true, JSON.stringify(next.analysis.questions));
+  assert.equal(next.analysis.customerCanHelp, true);
+  assert.equal(next.analysis.intelligence?.estimate.routeMinutes, 0);
+});
+
+test("delivery only clarifies the origin and cannot create an installation", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const start = await submit({ request: "I need a dishwasher delivered to my kitchen. Do not install it.", operationId: "origin" });
+  assert.equal(start.analysis.questions[0].id,"delivery_origin");
+  const next = await submit({ ...continueCase(start,"origin-pickup"), answers: { delivery_origin: "Pickup at another address" } });
+  assert.equal(next.analysis.tasks.some(t => /install/i.test(t)), false);
+  assert.equal(next.analysis.tasks.length, 2);
+});
+
+test("a delivery-only dolly stays local until suitability at other stops is confirmed", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const start = await submit({ request: couchOrder, operationId: "ledger-dolly" });
+  const response = await submit({ ...continueCase(start,"dolly-offer"),
+    answers:{...knownCouch,stop_2_access:"Ground floor, driveway parking. I have a dolly we can use at the apartment."} });
+  assert.equal(response.analysis.questions[0].id, "dolly_rating");
+  assert.equal(response.requirementReady, false);
+  const next = await submit({...continueCase(response,"dolly-rating"), answers:{dolly_rating:"One 250 lb cart, working at the apartment."}});
+  assert.notEqual(next.analysis.intelligence?.resources.find(r=>r.id==="dolly")?.status,"customer_confirmed");
+});
+
+test("contradictory stairs and an uncertain elevator fit each require a specific answer", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const start = await submit({ request: couchOrder,operationId:"ledger-access" });
+  const later = await submit({...continueCase(start,"ambiguous-access"),
+    answers:{...knownCouch,stop_2_access:"No stairs but there are two flights at delivery."}});
+  assert.match(later.analysis.questions[0].label,/step-free/);
+  const uncertain = await submit({...continueCase(later,"unsure-fit"),
+    answers:{stop_2_access:"I don’t know if the couch will fit in the elevator."}});
+  assert.match(uncertain.analysis.questions[0].help ?? "", /cabin dimensions/);
+  assert.equal(uncertain.answers.stop_2_address, knownCouch.stop_2_address);
+  assert.equal(uncertain.requirementReady,false);
+});
+
+test("two separate pickups and deliveries retain all four handoffs", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const start = await submit({request:"Pick up a sofa in Anjou and deliver it to Rosemont, then pick up another sofa in Laval and deliver it to Longueuil.",operationId:"four-stops"});
+  assert.equal(start.analysis.tasks.length,4);
+  const addresses = ["11 Rue Exemple, Anjou","22 Rue Exemple, Rosemont","33 Rue Exemple, Laval","44 Rue Exemple, Longueuil"];
+  const facts = Object.fromEntries(addresses.flatMap((location,i) => [
+    ["route_handoff_" + (i+1) + "_address",location],["route_handoff_" + (i+1) + "_access","Wide doors and ground-level driveway, no stairs."]]));
+  const details = "Seller will meet crew with 80x35x30 inch couch, 120 lb.";
+  const ready = await submit({...continueCase(start,"four-addresses"),answers:{...facts,schedule:"Saturday at 9 am",sofa_1_details:details,sofa_3_details:details}});
+  assert.deepEqual(ready.analysis.routeNodes.map(node=>node.location),addresses);
+  assert.equal(ready.requirementReady,true,JSON.stringify(ready.analysis.questions));
+});
+
+test("delivery then TV mounting have separate phases and required hardware checks", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const start = await submit({request:"Pick up a TV in Anjou and bring it to my apartment, then mount it on the wall.",operationId:"tv-mount"});
+  assert.equal(start.analysis.tasks.length,3);
+  assert.ok(start.analysis.questions.some(q=>q.id === "wall_type"));
+  const graph = start.analysis.decisionState!.graph;
+  assert.ok(graph[2].prerequisites.includes(graph[1].id));
+  assert.ok(graph[2].resources.includes("mounting_hardware"));
+});
+
+test("one-time window cleaning is scoped to the first recurring visit", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const start = await submit({request:"Clean my kitchen every Friday and wash my windows once on the first visit.",operationId:"weekly-window"});
+  assert.equal(start.analysis.recurrence.recurring,true);
+  assert.deepEqual(start.analysis.decisionState?.graph.map(g=>!!g.firstVisitOnly),[false,true]);
+  assert.ok(start.analysis.questions.some(q=>q.id==="window_scope"));
+});
+
+test("garage sorting has a separate qualified shelf installation and proof", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const start = await submit({request:"I need help to organize my garage and put up two shelves.",operationId:"garage-shelf"});
+  const graph = start.analysis.decisionState!.graph;
+  assert.equal(graph.length,2);
+  assert.match(graph[1].role,/specialist/i);
+  assert.match(graph[1].completion,/stability/);
+});
+
+test("daily plant and cat care keeps separate instructions without maintenance intake", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const start = await submit({request:"I need someone to water 8 indoor plants and feed my cat every day for a week.",operationId:"two-visits"});
+  assert.equal(start.analysis.tasks.length,2);
+  assert.ok(start.analysis.questions.some(q=>q.id==="plant_instructions"));
+  assert.ok(start.analysis.questions.some(q=>q.id==="feeding_instructions"));
+  assert.equal(start.analysis.questions.some(q=>q.id==="maintenance_condition"),false);
+});
+
+test("removing a later task drops that work and preserves the agreed couch stops", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const start = await submit({request:couchOrder,operationId:"remove-later"});
+  const added = await submit({...continueCase(start,"add-later"),answers:{...knownCouch,
+    sofa_details:knownCouch.sofa_details + ". Also, move 10 boxes to my basement after delivery."}});
+  const ready = await submit({...continueCase(added,"boxes-ready"),answers:{
+    handling_origin:"The living room of my delivery apartment.",handling_contents:"Books, no fragile items.",
+    handling_access:"Clear stairs, wide doors and driveway.",handling_size_weight:"10 lb per small box."}});
+  assert.equal(ready.requirementReady,true,JSON.stringify(ready.analysis.questions));
+  const cancel = await submit({...continueCase(ready,"cancel-boxes"),planEdit:{stepId:"onsite_box_move",revision:"Cancel the box move."}});
+  assert.equal(cancel.requirementReady,false);
+  assert.equal(cancel.analysis.questions[0].id,"replacement_scope");
+  const revised = await submit({...continueCase(cancel,"keep-couch"),answers:{replacement_scope:couchOrder}});
+  assert.equal(revised.analysis.tasks.length,2);
+  assert.equal(revised.answers.handling_contents,undefined);
+  assert.deepEqual(revised.analysis.routeNodes.map(n=>n.location),[knownCouch.stop_1_address,knownCouch.stop_2_address]);
+  assert.equal(revised.requirementReady,true);
+});
+
+test("a carpet extractor and a fixed access period survive an ordinary cleaning request", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const start = await submit({request:"Clean the room. One handles carpet extraction, the other wipes tables and vacuums the floor. Please rent the carpet machine. We have only 8–11 a.m. Thursday.",operationId:"event-carpet"});
+  assert.equal(start.analysis.intelligence?.resources.find(r=>r.id==="carpet_extractor")?.status,"rental_requested");
+  assert.equal(start.analysis.scheduleWindow?.accessWindow?.closesAt,"11:00 AM");
+  assert.equal(start.analysis.tasks.length,2);
+  assert.ok(start.analysis.questions.some(q=>q.id==="carpet_surface"));
+});
+
+test("anchoring and a requested lifting aid are considered before confirmation", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const start = await submit({request:"J’ai une grande armoire à assembler et à ancrer au mur. Louer un support de levage.",operationId:"armoire"});
+  assert.ok(start.analysis.questions.some(q=>q.id==="lifting_support"));
+  assert.ok(start.analysis.questions.some(q=>q.id==="wall_type"));
+  assert.equal(start.requirementReady,false);
+});
+
 test("Marketplace couch intake preserves distinct stops, seller handoff, access, and two-mover options", async t => {
   installPlannerDatabase(t);
   isolateProviderEnvironment(t, true);
@@ -260,6 +459,50 @@ test("Marketplace couch intake preserves distinct stops, seller handoff, access,
   assert.ok(options.length > 0);
   assert.ok(options.every(option => option.teamFormation.length >= 2));
   assert.equal(fetch.mock.callCount(), 0);
+});
+
+test("a saved Marketplace table request retains pickup, delivery, assembly and confirmed bulb replacement", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const pickup = "110 Rue Exemple, Montréal";
+  const delivery = "240 Rue Exemple, Montréal, apt 5";
+  const first = await submit({
+    request: "I want somone to pick up a dining table that I bought from market place and bring it to my appartment, then assemble it, after this I have 3 lamps need to be chnage in my bedroom.",
+    operationId: "table-lamps-intake",
+    answers: {
+      stop_1_address: pickup, stop_1_floor: "Ground floor", stop_1_elevator: false, stop_1_vehicle_access: "Yes — close access",
+      stop_2_floor: "2nd floor", stop_2_elevator: true, stop_2_vehicle_access: "Yes — close access",
+      dining_table_details: "One boxed dining table, 140 cm by 80 cm, 18 kg", dining_table_access_fit: "Clear wide doors and elevator fit",
+      parts_complete: true, furniture_anchoring: false, packaging_removal: false, site_access: "Clear access to the apartment",
+      schedule: "Saturday at 10 AM", table_weight: "18 kg", lamp_change_scope: "Bulb", replacement_bulbs: true,
+      lamp_access: true, power_available: false,
+    },
+  });
+  assert.equal(first.requirementReady, false);
+  assert.ok(first.analysis.questions.some(question => question.id === "stop_2_address" && question.required));
+  assert.equal(first.analysis.routeNodes[1].location, "my apartment");
+
+  const vagueAddress = await POST(new Request("http://localhost/api/plan", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ...continueCase(first, "table-lamps-vague-address"), answers: { stop_2_address: "My apartment" } }),
+  }));
+  assert.equal(vagueAddress.status, 422);
+
+  const ready = await submit({ ...continueCase(first, "table-lamps-apartment-address"), answers: { stop_2_address: delivery } });
+  assert.equal(ready.requirementReady, true, JSON.stringify(ready.analysis.questions));
+  assert.deepEqual(ready.analysis.routeNodes.map(node => node.location), [pickup, delivery]);
+  const streams = ready.analysis.intelligence!.workstreams;
+  assert.deepEqual(streams.map(stream => stream.domain), ["transport_handling", "transport_handling", "furniture_assembly", "electrical"]);
+  const phases = ready.analysis.intelligence!.primitives;
+  assert.ok(phases.some(phase => phase.itemId === "dining_table" && phase.workAction === "delivery" && phase.locationIndex === 1));
+  assert.ok(phases.some(phase => phase.itemId === "dining_table" && phase.id === "assembly_build"));
+  const lighting = phases.find(phase => phase.id === "electrical_work");
+  assert.match(lighting?.label ?? "", /replace 3 bulbs in the bedroom.+once power is available/i);
+  assert.equal(lighting?.qualification, "general_helper");
+  assert.equal(lighting?.locationIndex, 1);
+  assert.ok(!ready.analysis.equipment.some(equipment => equipment.id === "electrical_parts"));
+  const confirmed = await submit({ ...continueCase(ready, "table-lamps-confirm"), confirmPlan: true });
+  assert.equal(confirmed.planConfirmed, true);
 });
 
 test("confirmed templates persist once, guide similar requests and keep new facts separate", async t => {
@@ -406,6 +649,189 @@ test("confirmed templates persist once, guide similar requests and keep new fact
   assert.match(JSON.stringify({ tasks: changed.analysis.tasks, blocks: changed.analysis.taskBlocks, unresolved: changed.analysis.intelligence?.unresolved }), /assembl(?:e|y)/i);
   assert.deepEqual(rows(), captured);
   assert.deepEqual(learningRows(), learning);
+
+  const workOrder = database.prepare(
+    `INSERT INTO work_orders (public_reference, work_case_id, requirement_contract_ref, request_text, category, required_skills_json, status, created_at)
+     VALUES ('verified-case', ?, ?, 'private request', 'moving', ?, 'in_progress', '2026-02-01T00:00:00.000Z')
+     RETURNING id`,
+  ).get(confirmed.workCaseId, confirmed.requirementContractRef!, JSON.stringify({
+    proposed_team: { sample: true }, tasks: confirmed.analysis.intelligence!.workstreams,
+  })) as { id: number };
+  const sendOperation = (body: Record<string, unknown>) => operate(new Request("http://localhost/api/operations", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ...body, reference: "verified-case" }),
+  }));
+  const complete = () => sendOperation({ action: "work_order_status", status: "completed" });
+  assert.equal((await complete()).status, 409);
+  assert.deepEqual(learningRows(), learning);
+
+  const checkpoint = database.prepare(
+    "INSERT INTO preview_execution_checks (work_order_id, phase, task_sequence, recorded_at) VALUES (?, ?, ?, '2026-02-01T00:00:00.000Z')",
+  );
+  checkpoint.run(workOrder.id, "arrive", 0);
+  for (const task of confirmed.analysis.intelligence!.workstreams) {
+    assert.equal((await sendOperation({ action: "preview_execution", phase: "verify_task", taskSequence: task.sequence })).status, 200);
+  }
+  assert.equal((await complete()).status, 200);
+  const finished = learningRows();
+  assert.equal(finished.length, 1);
+  assert.ok(finished[0].completed_at);
+  assert.equal(finished[0].completion_source, "sample_checkpoints");
+  assert.equal(finished[0].review_status, "pending");
+  assert.equal((await complete()).status, 200);
+  assert.deepEqual(learningRows(), finished);
+});
+
+test("the quote endpoint gives the customer the hard site-window conflict for an otherwise confirmed plan", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const request = "For a one-off clean, vacuum and mop the living room floor at 104 Rue Test, Montréal. "
+    + "It's one room of sealed hardwood; use my vacuum and fragrance-free cleaner. I'll be home. "
+    + "Saturday. Venue only allows access from 9:00 to 9:10 a.m.";
+  const initial = await submit({ request, operationId: "tight-venue-initial" });
+  const draft = initial.requirementReady ? initial : await submit({
+    ...continueCase(initial, "tight-venue-facts"),
+    answers: { service_address: "104 Rue Test, Montréal", home_access: "I will be home", cleaning_supplies: "I have them on site",
+      cleaning_depth: "Standard clean", surface_notes: "No delicate surfaces or allergies. Avoid bleach and fragranced products." },
+  });
+  assert.equal(draft.requirementReady, true, JSON.stringify(draft.analysis.questions));
+  const confirmed = await submit({ ...continueCase(draft, "tight-venue-confirm"), confirmPlan: true });
+  assert.equal(confirmed.planConfirmed, true);
+  const quote = await operate(new Request("http://localhost/api/operations", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      action: "quote_work_order", workCaseId: confirmed.workCaseId, requirementContractRef: confirmed.requirementContractRef,
+      expectedStateVersion: confirmed.stateVersion, optionKey: "recommended",
+    }),
+  }));
+  assert.equal(quote.status, 409);
+  assert.match((await quote.json() as { error: string }).error, /do not fit the requested window.*more min/i);
+});
+
+test("the protected learning queue captures, reviews, exports and backfills confirmed plans", async t => {
+  const db = installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const globals = globalThis as typeof globalThis & { __DONEEO_PLANNER_INTERNAL_TOKEN__?: string };
+  const previousToken = globals.__DONEEO_PLANNER_INTERNAL_TOKEN__;
+  const token = "isolated-learning-test-only-no-live-token";
+  globals.__DONEEO_PLANNER_INTERNAL_TOKEN__ = token;
+  t.after(() => { globals.__DONEEO_PLANNER_INTERNAL_TOKEN__ = previousToken; });
+
+  const send = (body: Record<string, unknown>, credentials: string | null = token) => learning(
+    new Request("http://localhost/api/internal/learning", {
+      method: "POST", headers: { "content-type": "application/json", ...(credentials ? { "X-Doneeo-Planner-Token": credentials } : {}) },
+      body: JSON.stringify(body),
+    }),
+  );
+  assert.equal((await send({ action: "list" }, null)).status, 403);
+  assert.equal((await send({ action: "export" }, "another-test-token-that-is-invalid")).status, 403);
+
+  const request = "For a one-off clean, vacuum and mop the living room floor. It's one room of sealed hardwood; use my vacuum and fragrance-free cleaner. I'll be home.";
+  const initial = await submit({ request, operationId: "learn-request" });
+  assert.deepEqual(await learningAttemptFunnel(d1Binding(db)), { attempted: 1, needsInformation: 1, blocked: 0, ready: 0, confirmed: 0 });
+  const draft = await submit({
+    ...continueCase(initial, "learn-facts"),
+    answers: { service_address: "104 Rue Test, Montréal", schedule: "Thursday at 10:00 AM", home_access: "I will be home",
+      cleaning_depth: "Standard clean", surface_notes: "No delicate surfaces or allergies. Avoid bleach and fragranced products." },
+  });
+  assert.equal(draft.requirementReady, true, JSON.stringify(draft.analysis.questions));
+  assert.deepEqual(await learningAttemptFunnel(d1Binding(db)), { attempted: 1, needsInformation: 0, blocked: 0, ready: 1, confirmed: 0 });
+  assert.equal((await (await send({ action: "list" })).json() as { total: number }).total, 0);
+  const confirmed = await submit({ ...continueCase(draft, "learn-confirm"), confirmPlan: true });
+  assert.equal(confirmed.planConfirmed, true);
+  assert.deepEqual(await learningAttemptFunnel(d1Binding(db)), { attempted: 1, needsInformation: 0, blocked: 0, ready: 0, confirmed: 1 });
+  const confirmedAttempts = await listLearningAttempts(d1Binding(db), 1, "confirmed");
+  assert.equal(confirmedAttempts.total, 1);
+  assert.equal((await listLearningAttempts(d1Binding(db), 1, "ready")).total, 0);
+  assert.ok(confirmedAttempts.cases[0].planned.some(task => task.domain === "cleaning"));
+  assert.doesNotMatch(JSON.stringify(confirmedAttempts), /104 Rue Test|Thursday|fragrance-free|living room/);
+  await submit({ ...continueCase(draft, "learn-confirm"), confirmPlan: true });
+  assert.deepEqual(await listLearningAttempts(d1Binding(db), 1, "confirmed"), confirmedAttempts);
+
+  const pending = await send({ action: "list" });
+  assert.equal(pending.status, 200);
+  assert.equal(pending.headers.get("cache-control"), "no-store");
+  const queue = await pending.text();
+  assert.ok(!queue.includes("104 Rue Test") && !queue.includes(request));
+  const { cases, counts } = JSON.parse(queue);
+  assert.deepEqual(counts, { pending: 1, approved: 0, rejected: 0 });
+  const { caseId } = cases[0];
+  const approve = { action: "review", caseId, decision: "approved", examples: [{ text: "Vacuum the floor before mopping.", action: "clean" }] };
+  assert.equal((await send({ ...approve, examples: [{ text: "Clean at 104 Rue Test.", action: "clean" }] })).status, 400);
+  assert.equal((await send(approve)).status, 200);
+  assert.equal((await send(approve)).status, 200);
+  assert.equal((await send({ ...approve, decision: "rejected" })).status, 409);
+  assert.deepEqual(await (await send({ action: "export" })).json(), {
+    examples: [{ caseId, text: "Vacuum the floor before mopping.", action: "clean", reviewStatus: "approved", completionSource: null }],
+  });
+  assert.equal((await send({ action: "reopen", caseId })).status, 200);
+  assert.deepEqual(await (await send({ action: "export" })).json(), { examples: [] });
+
+  // Model a plan that was confirmed before learning capture was installed.
+  db.prepare("DELETE FROM job_learning_cases WHERE case_id = ?").run(caseId);
+  assert.deepEqual(await (await send({ action: "backfill" })).json(), { imported: 1, more: false });
+  assert.deepEqual(await (await send({ action: "backfill" })).json(), { imported: 0, more: false });
+  assert.equal((await (await send({ action: "list" })).json() as { cases: Array<{ caseId: string }> }).cases[0].caseId, caseId);
+});
+
+test("a confirmed 100-sheet import can be retried, exported, and used as planning memory without creating work", async t => {
+  const db = installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const globals = globalThis as typeof globalThis & { __DONEEO_PLANNER_INTERNAL_TOKEN__?: string };
+  const previousToken = globals.__DONEEO_PLANNER_INTERNAL_TOKEN__;
+  const token = "isolated-training-fixture-token-0001";
+  globals.__DONEEO_PLANNER_INTERNAL_TOKEN__ = token;
+  t.after(() => { globals.__DONEEO_PLANNER_INTERNAL_TOKEN__ = previousToken; });
+  const send = async (action: string, input: Record<string, unknown> = {}, auth: string | null = token) => {
+    const response = await learning(new Request("http://localhost/api/internal/learning", {
+      method: "POST", headers: { "content-type": "application/json", ...(auth ? { "X-Doneeo-Planner-Token": auth } : {}) },
+      body: JSON.stringify({ action, ...input }),
+    }));
+    return { status: response.status, json: await response.json() };
+  };
+  const jobs = Array.from({ length: 100 }, (_, index) => ({
+    id: "synthetic-" + index, title: "Closet reset exercise " + index,
+    request: "I need someone to organize a small closet.",
+    confirmed: true,
+    tasks: [{ action: "organize", description: "Sort clothes into groups.", questionKeys: ["sorting_decisions", "organization_size"],
+      minimumCrew: 1, completion: "The clothes are grouped by category.", equipment: ["Storage bins"] }],
+  }));
+  const document = { version: 1, jobs };
+  assert.equal((await send("importSheets", { document }, null)).status, 403);
+  assert.deepEqual(await send("importSheets", { document }), {
+    status: 200, json: { imported: 100, duplicates: 0, conflicts: 0, examples: 100, patterns: 200 },
+  });
+  assert.deepEqual((await send("importSheets", { document })).json, {
+    imported: 0, duplicates: 100, conflicts: 0, examples: 0, patterns: 0,
+  });
+  const changed = { ...jobs[0], tasks: [{ ...jobs[0].tasks[0], questionKeys: ["delivery_item_weight"] }] };
+  assert.equal((await send("importSheets", { document: { version: 1, jobs: [changed] } })).json.conflicts, 1);
+  assert.equal(db.prepare("SELECT count(*) AS n FROM learning_sheet_question_hints").get()?.n, 200);
+  assert.equal((await send("importSheets", { document: { version: 1, jobs: [{ ...jobs[0], confirmed: false }] } })).status, 400);
+  assert.equal((await send("importSheets", { document: { version: 1, jobs: [{ ...jobs[0], request: "Send a quote to example@example.test." }] } })).status, 400);
+
+  const queue = await send("listSheets");
+  assert.equal(queue.json.total, 100);
+  assert.equal(queue.json.cases[0].tasks[0].completion, "The clothes are grouped by category.");
+  const first = (await send("export")).json;
+  assert.equal(first.examples.length, 50);
+  assert.equal(first.examples[0].source, "confirmed_job_sheet");
+  assert.equal((await send("export", { cursor: first.nextCursor })).json.examples.length, 50);
+  assert.equal((await send("overview")).json.data.approvedExamples, 100);
+
+  const simulation = await send("simulate", { document: { version: 1, jobs: [{ ...jobs[0], confirmed: false }] } });
+  assert.equal(simulation.status, 200, JSON.stringify(simulation.json));
+  assert.equal(simulation.json.totals.cases, 1);
+  assert.equal(db.prepare("SELECT count(*) AS n FROM work_cases").get()?.n, 0);
+  assert.equal(db.prepare("SELECT count(*) AS n FROM work_orders").get()?.n, 0);
+  assert.equal(db.prepare("SELECT count(*) AS n FROM learning_job_sheets").get()?.n, 100);
+  const plan = await submit({ request: "Organize the bins in my hallway, then clean the hallway floor.", operationId: "different-job" });
+  const hints = await findLearningQuestionHints(d1Binding(db), plan.analysis);
+  assert.deepEqual(hints, ["organization_size", "sorting_decisions"]);
+  const adjusted = applyLearningQuestionHints(plan.analysis, hints);
+  assert.equal(adjusted.extractedAnswers, plan.analysis.extractedAnswers);
+  assert.equal(adjusted.intelligence, plan.analysis.intelligence);
+  assert.deepEqual(adjusted.questions.map(question => question.id).sort(), plan.analysis.questions.map(question => question.id).sort());
 });
 
 const knownPlaceAndTime = {
@@ -465,6 +891,61 @@ function openAIDraftResponse(draft: object) {
   });
 }
 
+test("a prepaid parcel keeps distinct pickup and delivery steps even with ground-floor access at both stops", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const first = await submit({
+    request: "Can a helper pick up a light package from a staffed counter and bring it to me? It is 3 kg and already paid. No need to open it. Ground floor pickup and delivery, both in Pierrefonds.",
+    operationId: "prepaid-parcel-intake",
+  });
+  const ready = await submit({ ...continueCase(first, "prepaid-parcel-facts"), answers: {
+    stop_1_address: "302 Rue Atlas", stop_2_address: "410 Rue du Parc",
+    stop_1_floor: "Ground floor", stop_1_vehicle_access: "Yes — close access", stop_2_vehicle_access: "Yes — close access",
+    handling_destination: "Ground-floor entrance", handling_access: "Clear path and curb access", pickup_contact_help: false,
+    schedule: "Saturday at 10:30 AM", item: "One prepaid light parcel",
+  } });
+  assert.equal(ready.requirementReady, true, JSON.stringify(ready.analysis.intelligence?.unresolved));
+  assert.equal(ready.analysis.routeNodes.length, 2);
+  const phases = ready.analysis.intelligence!.primitives;
+  assert.ok(phases.some(phase => phase.workAction === "pickup" && phase.locationIndex === 0));
+  assert.ok(phases.some(phase => phase.workAction === "delivery" && phase.locationIndex === 1));
+  assert.ok(phases.every(phase => !phase.id.startsWith("onsite_handling_")));
+  const confirmed = await submit({ ...continueCase(ready, "prepaid-parcel-confirm"), confirmPlan: true });
+  assert.equal(confirmed.planConfirmed, true);
+});
+
+test("recurring plumbing inspection plans one licensed inspection and a findings report per visit", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const first = await submit({
+    request: "For a vacant downtown condo in Ville-Marie, I want a licensed plumber to inspect the same recurring under-sink drip once a month for three months and send me a note after each visit. Do not replace anything before I agree on the price. Wednesday afternoons; the concierge can let them in.",
+    operationId: "plumbing-inspection-intake",
+  });
+  assert.ok(first.analysis.questions.every(question => !["plumbing_modification", "plumbing_parts_status"].includes(question.id)));
+  const ready = await submit({ ...continueCase(first, "plumbing-inspection-facts"), answers: {
+    water_shutoff: "Not sure", service_address: "302 Rue Atlas", schedule: "Wednesday at 13:00, monthly for three visits",
+  } });
+  assert.equal(ready.requirementReady, true, JSON.stringify(ready.analysis.intelligence?.unresolved));
+  assert.equal(ready.analysis.recurrence.cadence?.visitCount, 3);
+  const phases = ready.analysis.intelligence!.primitives;
+  assert.deepEqual(phases.map(phase => phase.id), ["plumbing_inspection", "plumbing_report"]);
+  assert.ok(phases.every(phase => phase.qualification === "licensed_professional"));
+  assert.ok(!ready.analysis.equipment.some(item => item.id === "plumbing_parts"));
+  const confirmed = await submit({ ...continueCase(ready, "plumbing-inspection-confirm"), confirmPlan: true });
+  assert.equal(confirmed.planConfirmed, true);
+});
+
+test("an art-show request keeps rented folding tables and sealed artwork boxes distinct", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const result = await submit({
+    request: "Looking for a crew of three to set up eight folding tables and move fifteen sealed artwork boxes from the loading bay upstairs via the freight elevator. Those tables need to be rented and picked up beforehand.",
+    operationId: "art-show-intake",
+  });
+  assert.ok(result.analysis.questions.every(question => !/dining_table|picture_art/.test(question.id)));
+  assert.equal(result.planConfirmed, false);
+});
+
 test("the classifier keeps a supported request and its address and schedule questions local", async t => {
   installPlannerDatabase(t);
   isolateProviderEnvironment(t, true);
@@ -489,8 +970,67 @@ test("the classifier keeps a supported request and its address and schedule ques
   assert.equal(fetch.mock.callCount(), 0);
 });
 
-test("an unresolved scope gets one OpenAI draft and still needs to pass the local coverage check", async t => {
+test("AI can clarify a question without replacing its required answer or reopening answered facts", async t => {
   installPlannerDatabase(t);
+  isolateProviderEnvironment(t, true);
+  process.env.DONEEO_PLAN_AI_QUESTION_REVIEW = "on";
+  const detail = "Measure the widest part with the drawers removed if they are already out.";
+  const fetch = t.mock.method(globalThis, "fetch", async (_url: RequestInfo | URL, options?: RequestInit) => {
+    const prompt: string = JSON.parse(String(options?.body)).input;
+    assert.match(prompt, /Clarify Doneeo's existing follow-up questions/);
+    const { pendingQuestions } = JSON.parse(prompt.slice(prompt.indexOf("\n{") + 1));
+    assert.ok(pendingQuestions.every((question: { id: string }) => !/address|contact/.test(question.id)));
+    return openAIDraftResponse({ questionGuidance: { [pendingQuestions[0].id]: detail, unknown: "Ignore this field" },
+      questions: [{ id: "invented", label: "Do you need another dresser moved?" }] });
+  });
+  const draft = await submit({
+    request: "I need one mover to help me carry a 42 kg dresser from the front room into the back bedroom. I can take the other end, same floor, drawers already out. I own moving blankets.",
+    operationId: "question-guidance-intake",
+  });
+  assert.equal(fetch.mock.callCount(), 1);
+  assert.match(draft.mode, /^openai-question-review/);
+  assert.equal(draft.requirementReady, false);
+  assert.ok(draft.analysis.questions.some(question => question.required !== false && question.help?.includes(detail)));
+  assert.ok(!draft.analysis.questions.some(question => question.id === "invented"));
+
+  const refresh = await submit({ ...continueCase(draft, "question-guidance-refresh") });
+  assert.equal(fetch.mock.callCount(), 1);
+  assert.ok(refresh.analysis.questions.some(question => question.help?.includes(detail)));
+});
+
+test("the planning draft annotates confirmed phases after intake without changing scope", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t, true);
+  process.env.DONEEO_PLAN_AI_FINAL_DRAFT = "on";
+  const detail = "Keep papers with the labels already on their folders.";
+  const fetch = t.mock.method(globalThis, "fetch", async (_url: RequestInfo | URL, options?: RequestInit) => {
+    const prompt: string = JSON.parse(String(options?.body)).input;
+    assert.match(prompt, /Draft the complete execution plan/);
+    assert.doesNotMatch(prompt, /302 Rue Atlas/);
+    const context = JSON.parse(prompt.slice(prompt.indexOf("\n{") + 1));
+    const id = context.localPhases[0].id;
+    return openAIDraftResponse({ planningNotes: { [id]: detail, unknown_phase: "Do not show this" },
+      tasks: ["Repair an outlet"], recommendedTeamSize: 4, questions: [{ id: "invented", label: "What else?" }] });
+  });
+  const initial = await submit({ request: "I need the boxes of papers on one bookcase sorted into labelled folders for my home office.", operationId: "final-draft-intake" });
+  assert.equal(initial.requirementReady, false);
+  assert.equal(fetch.mock.callCount(), 0);
+
+  const ready = await submit({ ...continueCase(initial, "final-draft-facts"), answers: knownPlaceAndTime });
+  assert.equal(ready.requirementReady, true);
+  assert.equal(ready.planConfirmed, false);
+  assert.match(ready.mode, /^openai-plan-draft/);
+  assert.deepEqual(Object.values(ready.analysis.planningNotes ?? {}), [detail]);
+  assert.ok(ready.analysis.tasks.every(task => !/outlet/.test(task)));
+  assert.ok(!ready.analysis.questions.some(question => question.id === "invented"));
+
+  const refreshed = await submit({ ...continueCase(ready, "final-draft-refresh") });
+  assert.equal(fetch.mock.callCount(), 1);
+  assert.deepEqual(refreshed.analysis.planningNotes, ready.analysis.planningNotes);
+});
+
+test("an unresolved scope gets one OpenAI draft and still needs to pass the local coverage check", async t => {
+  const db = installPlannerDatabase(t);
   isolateProviderEnvironment(t, true);
   const timeout = t.mock.method(AbortSignal, "timeout", AbortSignal.timeout);
   const fetch = t.mock.method(globalThis, "fetch", async () => openAIDraftResponse({
@@ -509,6 +1049,7 @@ test("an unresolved scope gets one OpenAI draft and still needs to pass the loca
   const [url, init] = fetch.mock.calls[0].arguments;
   assert.equal(String(url), "https://api.openai.com/v1/responses");
   assert.equal(init?.method, "POST");
+  assert.equal(init?.redirect, "manual");
   assert.equal(new Headers(init?.headers).get("authorization"), "Bearer test-provider-key");
   assert.ok(timeout.mock.calls.some(call => call.arguments[0] === 12_000 && call.result === init?.signal));
   const request = JSON.parse(String(init?.body));
@@ -530,6 +1071,13 @@ test("an unresolved scope gets one OpenAI draft and still needs to pass the loca
   assert.equal(draft.analysis.extractedAnswers.handling_access, "Ground level with a clear driveway");
   assert.equal(draft.requirementReady, false);
   assert.equal(draft.planConfirmed, false);
+  const observations = await listLearningAttempts(d1Binding(db), 1);
+  assert.equal(observations.total, 1);
+  assert.ok(observations.cases[0].expected.some(outcome => outcome.action === "move"));
+  assert.ok(observations.cases[0].missing.some(outcome => outcome.action === "move"));
+  assert.equal(observations.cases[0].details.architect, "draft_rejected");
+  assert.doesNotMatch(JSON.stringify(db.prepare("SELECT observation_json FROM job_learning_observations").all()),
+    /302 Rue Atlas|planning@example\.test|1234|donation bags|clear driveway/);
 
   const attempt = await POST(new Request("http://localhost/api/plan", {
     method: "POST",
@@ -541,7 +1089,8 @@ test("an unresolved scope gets one OpenAI draft and still needs to pass the loca
 });
 
 test("a Gemini-only configuration keeps unresolved scope local", async t => {
-  installPlannerDatabase(t);
+  const db = installPlannerDatabase(t);
+  db.exec("DROP TABLE job_learning_observations");
   isolateProviderEnvironment(t);
   process.env.GEMINI_API_KEY = "test-gemini-key";
   process.env.DONEEO_PLAN_AI = "on";
@@ -587,7 +1136,7 @@ test("after a failed provider call, routine saved intake and plan rechecks stay 
   assert.equal(fetch.mock.callCount(), 1);
 });
 
-test("a substantive clarification to a blocked work scope may get one new draft", async t => {
+test("an optional scope reply can be skipped without changing the case or asking AI to redraft", async t => {
   installPlannerDatabase(t);
   isolateProviderEnvironment(t, true);
   const fetch = t.mock.method(globalThis, "fetch", async () => new Response("Unavailable", { status: 503 }));
@@ -599,6 +1148,20 @@ test("a substantive clarification to a blocked work scope may get one new draft"
   assert.equal(initial.analysis.rulesGate?.status, "blocked");
   assert.ok(initial.analysis.questions.some(question => question.id === "scope_details"));
   assert.equal(fetch.mock.callCount(), 1);
+
+  for (const [index, reply] of ["No", "No more details", "Non."].entries()) {
+    const skipped = await submit({
+      ...continueCase(initial, `selective-openai-scope-skip-${index}`),
+      answers: { scope_details: reply },
+    });
+    assert.equal(skipped.mode, "scope-review-skipped");
+    assert.equal(skipped.stateVersion, initial.stateVersion);
+    assert.equal(skipped.planConfirmed, false);
+    assert.equal(skipped.requirementReady, false);
+    assert.equal(skipped.analysis.sourceText, initial.analysis.sourceText);
+    assert.deepEqual(skipped.answers, initial.answers);
+    assert.equal(fetch.mock.callCount(), 1);
+  }
 
   const clarification = "Le retour des tables se fait le lendemain matin et les huit cadres restent dans la salle après le vernissage.";
   const updated = await submit({
@@ -654,4 +1217,99 @@ test("one specific AI clarification can help without confirming the unresolved w
   assert.ok(saved.analysis.questions.some(candidate => candidate.id === question.id));
   assert.equal(saved.planConfirmed, false);
   assert.equal(fetch.mock.callCount(), 1);
+});
+
+const transferOrder = "i need somone to pickup sofa that i baught from market place and bring ot to my appartment , then i have fridge i need to take it to my other appartment";
+const transferFacts = {
+  stop_1_address: "10 Rue des Fleurs", stop_2_address: "20 Rue des Pins", stop_3_address: "30 Rue du Lac app 5",
+  stop_1_access: "stairs only", stop_2_access: "2nd floor stairs", stop_3_access: "3rd floor stairs",
+  sofa_details: "2 placess sofa", refrigerator_details: "lg 32inch", refrigerator_condition: "Used and disconnected",
+  refrigerator_destination_scope: "Place, level and connect power", schedule: "tomorow 10 am",
+};
+
+for (const separate of [false,true]) {
+  test("two moves collect each detail once, with " + (separate ? "four stops" : "one shared stop"), async t => {
+    installPlannerDatabase(t);
+    isolateProviderEnvironment(t);
+    const network = t.mock.method(globalThis, "fetch", async () => { throw Error("Offline"); });
+    const replies: Record<string,string> = {
+      ...transferFacts, sofa_details: "I don’t know",
+      stop_1_address: "10 Rue des Fleurs, stairs only", stop_2_address: "20 Rue des Pins, 2nd floor stairs",
+      stop_3_address: "30 Rue du Lac app 5, 3rd floor stairs",
+      second_pickup_address: "40 Rue du Port, ground floor",
+    };
+    let state = await submit({request:transferOrder, operationId:"transfer-start"});
+    const seen = new Set<string>();
+    while (state.analysis.questions.length) {
+      const q = state.analysis.questions[0];
+      assert.ok(!seen.has(q.id), "Duplicate question " + q.id);
+      seen.add(q.id);
+      const reply = q.id === "second_pickup_location" ? q.options?.[Number(separate)] : replies[q.id];
+      assert.ok(reply, "Unexpected prompt " + q.id);
+      state = await submit({...continueCase(state,"transfer-reply-" + seen.size), answers:{[q.id]:reply}, discussionQuestionId:q.id});
+    }
+    assert.equal(state.requirementReady, true, JSON.stringify(state.analysis.decisionState?.issues));
+    assert.equal(state.planConfirmed, false);
+    assert.equal(seen.size, separate ? 10 : 9, JSON.stringify([...seen]));
+    assert.deepEqual(state.analysis.routeNodes.map(n=>n.location), [
+      transferFacts.stop_1_address,transferFacts.stop_2_address,...(separate?["40 Rue du Port"]:[]),transferFacts.stop_3_address,
+    ]);
+    assert.equal(state.analysis.routeNodes[1].actions.length, separate ? 1 : 2);
+    assert.equal(state.analysis.decisionState?.facts.find(f=>f.key==="stop_3_address")?.stop, separate ? 4 : 3);
+    assert.equal(state.analysis.decisionState?.facts.find(f=>f.key==="second_pickup_location")?.stop, separate ? 3 : 2);
+    const phases = state.analysis.intelligence!.primitives.filter(p=>!p.stage);
+    assert.deepEqual(phases.map(p=>p.locationIndex), separate ? [0,1,2,3] : [0,1,1,2]);
+    assert.deepEqual(phases.map(p=>p.itemId), ["sofa","sofa","refrigerator","refrigerator"]);
+    assert.ok(phases.every(p=>p.minimumCrew === 2));
+    assert.equal(state.analysis.scheduleWindow?.arrivalTime, "10:00 AM");
+    assert.match(state.analysis.intelligence!.workstreams[0].completionGate, /clearance/);
+    assert.match(state.analysis.intelligence!.workstreams[3].completionGate, /settling/);
+    const reviewed = await submit({...continueCase(state,"transfer-confirm"),confirmPlan:true});
+    assert.equal(reviewed.planConfirmed, true);
+    assert.equal(network.mock.callCount(),0);
+  });
+}
+
+test("a legacy handoff conflicting with the original delivery requires one route decision", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const first = await submit({request:transferOrder, operationId:"handoff-start"});
+  const state = await submit({...continueCase(first,"handoff-answers"),answers:{
+    ...transferFacts, route_handoff_1_address:transferFacts.stop_1_address,
+    route_handoff_2_address:transferFacts.stop_3_address, fridge_location:transferFacts.stop_3_address,
+    sofa_access_fit:"i dont know", refrigerator_access_fit:"May require door/handle removal",
+  }});
+  assert.deepEqual(state.analysis.questions.map(q=>q.id), ["route_review"]);
+  assert.equal(state.requirementReady, false);
+  const route = state.analysis.questions[0].options![1];
+  const resolved = await submit({...continueCase(state,"handoff-chosen"),answers:{route_review:route}});
+  assert.equal(resolved.requirementReady, true);
+  assert.deepEqual(resolved.analysis.routeNodes.map(n=>n.location), [transferFacts.stop_1_address,transferFacts.stop_3_address,transferFacts.stop_2_address]);
+  assert.equal(resolved.answers.stop_2_access, transferFacts.stop_3_access);
+  assert.equal(resolved.answers.stop_3_access, transferFacts.stop_2_access);
+  const again = await submit(continueCase(resolved,"handoff-recheck"));
+  assert.equal(again.requirementReady,true);
+  assert.deepEqual(again.analysis.questions,[]);
+  assert.deepEqual(again.analysis.routeNodes,resolved.analysis.routeNodes);
+});
+
+test("a transfer never clears a fridge connection that still needs specialist review", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const first = await submit({request:transferOrder, operationId:"connection-start"});
+  const pending = await submit({...continueCase(first,"connection-facts"), answers:{...transferFacts,
+    second_pickup_location:"At the first delivery address",refrigerator_condition:"Disconnection still needed"}});
+  assert.equal(pending.requirementReady,false);
+  assert.ok(pending.analysis.rulesGate?.issues.some(i=>i.code==="safety.fridge_connection" && i.severity==="block"));
+});
+
+test("two moves reuse addresses and item-specific size from the initial request", async t => {
+  installPlannerDatabase(t);
+  isolateProviderEnvironment(t);
+  const state = await submit({operationId:"facts-up-front",
+    request:"Pick up my two-seat sofa at 10 Rue des Fleurs and bring it to my apartment at 20 Rue des Pins, then take my fridge to my other apartment at 30 Rue du Lac."});
+  const ids = state.analysis.questions.map(q=>q.id);
+  assert.equal(ids[0], "second_pickup_location");
+  assert.ok(!ids.some(id=>id.endsWith("_address") || id==="sofa_details"));
+  assert.ok(ids.includes("refrigerator_details"));
 });

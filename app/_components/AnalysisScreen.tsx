@@ -635,6 +635,8 @@ export function AnalysisScreen({
   onRecheck: () => Promise<void>;
   error: string;
 }) {
+  const blockingIssues = analysis.rulesGate?.issues.filter(issue => issue.severity === "block") ?? [];
+  const canRecheckScope = gateBlocked && blockingIssues.length === 1 && blockingIssues[0].code === "scope.unplanned_outcome";
   return (
     <section className="mx-auto max-w-[720px] px-[7%] pb-16 pt-10">
       <button
@@ -691,11 +693,11 @@ export function AnalysisScreen({
         <Button
           variant="primary"
           size="lg"
-          disabled={answerState === "validating" || gateBlocked || !requiredComplete || !equipmentComplete}
-          onClick={requirementReady ? onReview : () => void onRecheck()}
+          disabled={answerState === "validating" || (gateBlocked && !canRecheckScope) || !requiredComplete || !equipmentComplete}
+          onClick={requirementReady && !gateBlocked ? onReview : () => void onRecheck()}
         >
           {gateBlocked
-            ? "Request blocked by Doneeo Rules Gate"
+            ? canRecheckScope ? "Recheck request" : "Request blocked by Doneeo Rules Gate"
             : answerState === "validating"
               ? "Checking your details…"
               : !requiredComplete

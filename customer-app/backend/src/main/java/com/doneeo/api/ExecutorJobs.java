@@ -28,6 +28,15 @@ public class ExecutorJobs {
     private static final List<Step> SAMPLE_STEPS = List.of(
             new Step(0, 15, "Pick up the rental equipment"), new Step(15, 45, "Travel and check access"),
             new Step(45, 195, "Mount, level and check two shelving units"), new Step(195, 225, "Return the rented equipment"));
+    private static final String SAMPLE_COMPLETION_TITLE = "Sample job completed";
+    private static final String JOBS_QUERY = """
+            SELECT j.*, CASE WHEN j.status='COMPLETED' THEN COALESCE(c.completed_at, (
+                SELECT MIN(n.created_at) FROM executor_notifications n
+                WHERE n.account_id=j.account_id AND n.job_id=j.id AND n.title=?
+            )) END AS completed_at
+            FROM executor_jobs j
+            LEFT JOIN executor_job_completions c ON c.job_id=j.id
+            """;
 
     public record Step(int fromMinute, int toMinute, String label) {}
     public record Supply(String item, String source, String instructions) {}
@@ -35,11 +44,13 @@ public class ExecutorJobs {
                        List<String> workerKit, List<String> customerKit, List<Supply> sourced,
                        int workPay, int equipmentPay, String paymentTerms, boolean demo) {}
     public record Note(String id, String kind, String message, long createdAt) {}
-    public record Job(String id, long start, long end, String status, int progress, boolean equipmentHold, Plan plan) {}
+    public record Job(String id, long start, long end, String status, int progress, boolean equipmentHold, Plan plan,
+                      Long completedAt) {}
     public record JobDetails(Job job, List<Note> notes) {}
     public record Workspace(ExecutorProfiles.Profile profile, boolean demo, boolean canReview, boolean matchingReady,
                             List<ExecutorAssets.Document> documents, List<Job> jobs,
-                            List<ExecutorNotifications.Notification> notifications) {}
+                            List<ExecutorNotifications.Notification> notifications, boolean matchingSuspended,
+                            ExecutorPerformance stats) {}
     public record AccountAction(String accountId) {}
     public record JobAction(String accountId, String action, Boolean bringConfirmed, String message, Integer step) {}
 
@@ -48,14 +59,18 @@ public class ExecutorJobs {
     private final ExecutorProfiles profiles;
     private final ExecutorAssets assets;
     private final ExecutorNotifications notifications;
+    private final ProviderMatching matching;
+    private final RentalCatalog rentals;
 
     public ExecutorJobs(JdbcTemplate database, ObjectMapper json, ExecutorProfiles profiles, ExecutorAssets assets,
-                        ExecutorNotifications notifications) {
+                        ExecutorNotifications notifications, ProviderMatching matching, RentalCatalog rentals) {
         this.database = database;
         this.json = json;
         this.profiles = profiles;
         this.assets = assets;
         this.notifications = notifications;
+        this.matching = matching;
+        this.rentals = rentals;
     }
 
     @GetMapping("/workspace")
@@ -63,9 +78,12 @@ public class ExecutorJobs {
         String account = principal.getName();
         var profile = profiles.find(account);
         var docs = assets.documents(account);
-        boolean ready = profile != null && profile.setup() != null && !profile.availability().isEmpty()
-                && verified(docs, "identity") && (!"professional".equals(profile.role()) || verified(docs, "trade"));
-        return new Workspace(profile, assets.demo(), assets.canReview(account), ready, docs, jobs(account), notifications.list(account));
+        boolean suspended = matching.suspended(account);
+        boolean ready = ProviderMatching.ready(profile, suspended, ProviderMatching.verificationStatus(profile, docs));
+        var jobs = jobs(account);
+        boolean demo = assets.demo();
+        return new Workspace(profile, demo, assets.canReview(account), ready, docs, jobs, notifications.list(account), suspended,
+                ExecutorPerformance.summarize(jobs, profile, demo, Instant.now()));
     }
 
     @PostMapping("/notifications/{id}/seen")
@@ -82,6 +100,7 @@ public class ExecutorJobs {
         String account = principal.getName();
         ExecutorProfiles.requireAccount(account, input.accountId());
         assets.lockAccount(account);
+        matching.requireOffersAllowed(account);
         var profile = requireProfile(account);
         var existing = jobs(account).stream().filter(job -> "OFFERED".equals(job.status()) && job.end() > Instant.now().toEpochMilli())
                 .findFirst().orElse(null);
@@ -144,7 +163,9 @@ public class ExecutorJobs {
                 if (!"COMPLETED".equals(job.status())) {
                     requireStatus(job, "REVIEW");
                     status(account, job, "COMPLETED");
-                    notifications.send(account, id, "Sample job completed", job.plan().title());
+                    database.update("INSERT INTO executor_job_completions (job_id, completed_at) VALUES (?,?)",
+                            job.id(), Instant.now().toEpochMilli());
+                    notifications.send(account, id, SAMPLE_COMPLETION_TITLE, job.plan().title());
                 }
             }
             default -> throw bad("Choose a supported job action.");
@@ -155,12 +176,13 @@ public class ExecutorJobs {
     private void accept(String account, Job job, boolean bringConfirmed) {
         if (List.of("UPCOMING", "IN_PROGRESS", "REVIEW", "COMPLETED").contains(job.status())) return;
         requireStatus(job, "OFFERED");
+        matching.requireOffersAllowed(account);
         if (job.equipmentHold()) throw conflict("Doneeo needs to update the equipment plan before you accept.");
         if (!job.plan().workerKit().isEmpty() && !bringConfirmed) throw bad("Confirm the equipment you can bring before accepting.");
         var profile = requireProfile(account);
         if (!job.plan().demo()) {
             var docs = assets.documents(account);
-            if (!verified(docs, "identity") || ("professional".equals(profile.role()) && !verified(docs, "trade"))) {
+            if (!"verified".equals(ProviderMatching.verificationStatus(profile, docs))) {
                 throw conflict("Finish the required verification before accepting this work.");
             }
         }
@@ -171,6 +193,7 @@ public class ExecutorJobs {
                 || overlaps(account, job.start(), job.end())) {
             throw conflict("Your calendar no longer has the full job window available. Review the offer or decline it.");
         }
+        rentals.requireOwnKitAvailable(account, job.plan().workerKit(), job.start(), job.end(), Instant.now().toEpochMilli());
         status(account, job, "UPCOMING");
         notifications.send(account, job.id(), "Job accepted", "Your full calendar window is reserved for " + job.plan().title() + ".");
     }
@@ -227,13 +250,13 @@ public class ExecutorJobs {
         throw conflict("Add an available window of at least 3 hours and 45 minutes in Calendar to try the sample offer.");
     }
 
-    private static boolean available(ExecutorProfiles.Profile profile, ZonedDateTime start, ZonedDateTime end) {
+    static boolean available(ExecutorProfiles.Profile profile, ZonedDateTime start, ZonedDateTime end) {
         return start.toLocalDate().equals(end.toLocalDate()) && !profile.setup().blockedDates().contains(start.toLocalDate().toString())
                 && profile.availability().stream().anyMatch(hours -> hours.day() == start.getDayOfWeek()
                 && !start.toLocalTime().isBefore(LocalTime.parse(hours.start())) && !end.toLocalTime().isAfter(LocalTime.parse(hours.end())));
     }
 
-    private boolean overlaps(String account, long start, long end) {
+    boolean overlaps(String account, long start, long end) {
         Integer count = database.queryForObject("""
                 SELECT COUNT(*) FROM executor_jobs WHERE account_id=? AND start_at < ? AND end_at > ?
                 AND status IN ('UPCOMING','IN_PROGRESS','REVIEW','COMPLETED')
@@ -268,21 +291,22 @@ public class ExecutorJobs {
     }
 
     private Job requireJob(String account, String id) {
-        return database.query("SELECT * FROM executor_jobs WHERE id=? AND account_id=?", (row, i) -> row(row), id, account)
+        return database.query(JOBS_QUERY + " WHERE j.id=? AND j.account_id=?", (row, i) -> row(row),
+                        SAMPLE_COMPLETION_TITLE, id, account)
                 .stream().findFirst().orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Job not found."));
     }
 
     private List<Job> jobs(String account) {
-        return database.query("SELECT * FROM executor_jobs WHERE account_id=? ORDER BY start_at DESC,id", (row, i) -> row(row), account);
+        return database.query(JOBS_QUERY + " WHERE j.account_id=? ORDER BY j.start_at DESC,j.id", (row, i) -> row(row),
+                SAMPLE_COMPLETION_TITLE, account);
     }
 
     private Job row(ResultSet row) throws SQLException {
+        long recordedAt = row.getLong("completed_at");
+        Long completedAt = row.wasNull() ? null : recordedAt;
         return new Job(row.getString("id"), row.getLong("start_at"), row.getLong("end_at"), row.getString("status"),
-                row.getInt("progress"), row.getInt("equipment_hold") != 0, json.readValue(row.getString("plan_json"), Plan.class));
-    }
-
-    private static boolean verified(List<ExecutorAssets.Document> documents, String kind) {
-        return documents.stream().anyMatch(doc -> doc.kind().equals(kind) && "VERIFIED".equals(doc.status()));
+                row.getInt("progress"), row.getInt("equipment_hold") != 0, json.readValue(row.getString("plan_json"), Plan.class),
+                completedAt);
     }
 
     private void requireDemo(Job job) { if (!assets.demo() || !job.plan().demo()) throw forbidden(); }

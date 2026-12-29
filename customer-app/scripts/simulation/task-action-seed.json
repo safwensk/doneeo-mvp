@@ -1,0 +1,129 @@
+{
+  "pickup": [
+    "pick up a display stand at the depot", "pickup the repair order at the counter",
+    "collect the keys from reception", "collecting the framed print at the store",
+    "retrieve the laptop from the service desk", "pick the parcel up at the post office",
+    "ramasse le colis au point de collecte", "récupérer ma commande au comptoir",
+    "va chercher le badge au bureau", "aller chercher une trousse au magasin",
+    "cueillir ma commande chez le vendeur", "reprendre le colis au comptoir"
+  ],
+  "delivery": [
+    "deliver the parcel to the studio", "drop off the package at their reception",
+    "transport the banner to the venue", "ship the replacement to the office",
+    "deliver the appliance to the loading dock", "take it across town for delivery",
+    "livrer la commande à l'entrepôt", "déposer le colis à la réception",
+    "transporter la caisse au centre communautaire", "apporter le paquet chez ma fille",
+    "livre la table au créateur", "faire livrer les fournitures au bureau"
+  ],
+  "move": [
+    "carry the suitcase into the hallway", "move this loveseat beside the window",
+    "reposition the workbench in the same space", "shift the cart across the room",
+    "relocate the cabinet from the lobby to the next room", "slide the bench over toward the wall",
+    "déplace le fauteuil dans la pièce voisine", "bouger le banc contre le mur",
+    "porter le panier au rez-de-chaussée", "descendre le coffre dans le vestibule",
+    "sortez le tabouret de la remise", "déplacer le petit chariot près de la porte"
+  ],
+  "mount": [
+    "wall mount the display stand", "hang the family portrait above the mantel",
+    "anchor the shelves to the wall", "fasten the picture rail to the wall",
+    "suspend the framed picture over the sideboard", "mount the coat hooks on the wall",
+    "accrochez le tableau sur le mur", "ancrer la bibliothèque dans les montants",
+    "suspendre le cadre au-dessus du bureau", "fixer les crochets au mur",
+    "pose murale d'un support de rangement", "ancre ce meuble dans le mur"
+  ],
+  "install": [
+    "install the replacement faucet", "connect the new washing machine",
+    "hook up the washer to its existing hookups", "fit the new off-the-shelf fixture",
+    "reinstall my network switch", "the new appliance needs installing this week",
+    "installer le nouveau luminaire", "brancher la machine à laver",
+    "raccorder le robinet", "pose du nouveau thermostat",
+    "réinstaller le routeur", "installe le module fourni"
+  ],
+  "disconnect": [
+    "disconnect the equipment before I move it", "unplug the old router",
+    "unhook the previous washer", "have the old appliance disconnected",
+    "disconnect it from the outlet", "unplug and isolate the defective unit",
+    "débranche le routeur existant", "déconnecter le module du secteur",
+    "déraccorder la machine actuelle", "débrancher le luminaire avant de toucher le boîtier",
+    "appareil à débrancher au préalable", "déconnecte le vieux périphérique"
+  ],
+  "assemble": [
+    "assemble my flat-pack stool", "put the flat-pack side table together",
+    "build the shelving kit from its instructions", "disassemble the bed frame for storage",
+    "set up the pre-cut storage rack", "take apart the prefabricated stand",
+    "assembler la bibliothèque en kit", "monter le meuble en suivant la notice",
+    "démonter le bureau pliant", "remonter le petit jeu de construction",
+    "assemble les pièces de l'étagère", "le cadre du lit est à démonter"
+  ],
+  "clean": [
+    "clean the kitchen counters", "vacuum the entryway mat", "mop the laundry room",
+    "wipe down the tables", "sanitize the washroom sinks", "shampoo the fabric seats",
+    "nettoie les surfaces de la salle", "passer l'aspirateur dans la chambre",
+    "laver le plancher du couloir", "essuyer les tables",
+    "faire le ménage dans la buanderie", "aspirer le tapis de l'escalier"
+  ],
+  "organize": [
+    "sort the ornaments by owner", "organize these certificates by year",
+    "organise the supplies by type", "sort the vouchers into trays",
+    "the shipping receipts sorted into separate envelopes", "the small parts sorted into bins",
+    "have the address cards sorted alphabetically", "declutter the art supply shelf",
+    "trier les câbles selon leur longueur", "classer les contrats par année",
+    "organiser le matériel par usage", "ranger ces ustensiles dans les tiroirs",
+    "les accessoires triés par taille", "classe ces photos selon la date"
+  ],
+  "paint": [
+    "paint my fence white", "repaint the interior trim with the supplied paint",
+    "apply paint to the wooden panels", "put a coat of paint on the exterior door",
+    "prime and paint the repaired area", "the display panels need repainting",
+    "peindre les panneaux en bois", "repeindre la rambarde", "appliquer une couche de peinture",
+    "la porte est à repeindre", "peins les plinthes", "peinture du mur de l'entrée"
+  ],
+  "garden": [
+    "mow the small lawn", "trim the privet hedge", "weed the flower bed",
+    "prune the low shrubs", "edge the borders around the lawn", "water the garden planters",
+    "tondre la pelouse", "tailler la haie", "désherber les plates-bandes",
+    "ramasser les feuilles mortes", "élaguer les arbustes", "arrose les plantes du balcon"
+  ],
+  "repair": [
+    "repair the wobbly cabinet hinge", "patch the small hole in the panel",
+    "fix the door latch", "replace the broken handle", "tighten the loose fasteners",
+    "restore the damaged drawer runner", "réparer la poignée du tiroir",
+    "remplacer le joint endommagé", "resserrer les vis de la fixation",
+    "changer la roulette cassée", "répare le loquet", "restaurer les charnières"
+  ],
+  "inspect": [
+    "inspect the roof from ground level", "test the light sensor",
+    "verify that the latch locks", "diagnose the cause of the humming noise",
+    "check whether the outlet is working", "assess the condition of the flooring",
+    "inspecter la fenêtre", "tester le fonctionnement de la pompe",
+    "vérifie l'état du filtre", "diagnostiquer la cause de la vibration",
+    "contrôler le bon fonctionnement du mécanisme", "faire un diagnostic du bruit"
+  ],
+  "dispose": [
+    "donate the used coats at a charity", "recycle the scrap metal",
+    "dispose of the damaged chair", "get rid of the broken stools",
+    "take the waste to an authorised disposal site", "drop these books at a donation centre",
+    "donner les manteaux à l'organisme", "recycler le vieux métal",
+    "jeter les pièces cassées", "évacuer les gravats au dépôt autorisé",
+    "le vieux vêtement doit aller au don", "dépose ces articles au centre de dons"
+  ],
+  "remove": [
+    "remove the railing intact", "take off the decorative panel",
+    "detach the backing plate", "lift off the old canopy",
+    "strip the wallpaper from the plaster", "remove the temporary sign",
+    "retirer le tapis protecteur", "enlever les montants temporaires",
+    "décrocher le tableau du mur", "détacher la plaque",
+    "retire les fixations existantes", "enlève cette protection"
+  ],
+  "none": [
+    "I have a dolly available", "the door is wide", "the old unit is already installed",
+    "the hedge was trimmed last week", "leave the documents untouched", "no moving work",
+    "my tenant has the keys", "tomorrow after lunch", "wait for my instructions",
+    "I can lend a hand", "the spare parts are in the garage", "there is room for one truck",
+    "the appliance is already disconnected", "there is a coat hook on the wall",
+    "she said the parcel was delivered", "I have a vacuum cleaner", "this area is not to be cleaned",
+    "la porte est large", "il sort à quinze heures", "j'ai un chariot disponible",
+    "l'appareil est déjà installé", "les boîtes sont dans la remise", "rien à retirer",
+    "lundi au matin", "la locataire a les clés", "éviter le matériel fragile"
+  ]
+}

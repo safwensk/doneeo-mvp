@@ -1,8 +1,20 @@
+import { planDuties } from "../../../lib/planning-decisions";
 import { architecturePosition } from "../../../lib/canonical-architecture";
+import { jobLearningCompletion } from "../../../lib/application/d1-job-learning-case-store";
 import { D1WorkCaseStore } from "../../../lib/application/d1-work-case-store";
 import { WorkCaseService } from "../../../lib/application/work-case-service";
 import type { D1DatabaseLike } from "../../../lib/application/d1-requirement-contract-store";
 import { WorkCaseInvariantError, type WorkCaseControlState } from "../../../lib/work-case";
+import { sampleAssignmentsFor } from "../../../lib/sample-assignments";
+import type { ProposedTeamSnapshot } from "../../../lib/work-orders";
+import { proposalForWorkOrder } from "../../../lib/work-orders";
+import { assignmentCoversTask, equipmentSupplyKey, evaluatePlanOptions } from "../../_domain/plan-options";
+import type { PlanOption } from "../../_domain/plan-types";
+import { quoteScheduleLabel } from "../../_domain/schedule-format";
+import type { PlannerAnalysis } from "../../../lib/planner";
+import { isReadyForPlanReview } from "../../../lib/planning-continuity";
+import { PREVIEW_QUOTE_VALID_MINUTES } from "../../../lib/policy/montreal-pilot";
+import { POST as calculateRoute } from "../route/route";
 
 type D1Statement = {
   bind(...values: unknown[]): D1Statement;
@@ -19,6 +31,7 @@ function getDatabase() {
 }
 
 type WorkOrderInput = {
+  quote_id?: string;
   public_reference: string;
   work_case_id: string;
   job_order_id: string;
@@ -37,15 +50,217 @@ type WorkOrderInput = {
   equipment_plan?: Record<string, unknown>;
   estimated_duration_min?: number;
   work_plan?: {
-    tasks?: Array<{ sequence?: number; title?: string; domain?: string; qualification?: string; completionGate?: string }>;
+    tasks?: Array<{ sequence?: number; title?: string; domain?: string; qualification?: string; completionGate?: string; minimumCrew?: number }>;
     timeline?: Array<{ sequence?: number; taskSequence?: number | null; title?: string; description?: string; minutes?: number; isGate?: boolean }>;
     skills?: string[];
     domains?: string[];
+    proposed_team?: ProposedTeamSnapshot;
     fulfillment?: { mode?: "single_team" | "coordinated_specialists"; groups?: Array<{ id?: string; title?: string; executorRole?: string; taskSequences?: number[]; vehicleRequired?: boolean; handoffAfterTask?: number | null }> };
   };
   route_plan?: { pickup?: string; destination?: string; status?: string; stops?: Array<string | { location?: string; actions?: string[]; access?: Record<string, unknown>; contactName?: string }> };
   work_steps?: string[];
 };
+
+type PreviewQuote = {
+  id: string;
+  workCaseId: string;
+  requirementContractRef: string;
+  stateVersion: number;
+  validUntil: string;
+  option: PlanOption;
+  total: number;
+  protectionCost: number;
+  estimatedMinutes: number;
+  duties?: ReturnType<typeof planDuties>;
+  requiredTasks: Array<{ sequence: number; title: string; qualification: string; minimumCrew: number }>;
+  stops: Array<{ location: string; actions: string[] }>;
+  schedule: string;
+};
+
+type QuoteInput = {
+  workCaseId?: string;
+  requirementContractRef?: string;
+  expectedStateVersion?: number;
+  optionKey?: string;
+  customerEquipmentIds?: string[];
+  protection?: boolean;
+};
+
+const previewStages = ["accept", "preflight", "dispatch", "arrive"] as const;
+
+async function previewOrderByReference(db: D1Binding, reference: string) {
+  const order = await db.prepare(
+    "SELECT id,status,required_skills_json,required_equipment_json FROM work_orders WHERE public_reference=?",
+  ).bind(reference).first<{ id: number; status: string; required_skills_json: string; required_equipment_json: string }>();
+  if (!order) return null;
+  const plan = JSON.parse(order.required_skills_json) as WorkOrderInput["work_plan"];
+  return { ...order, plan };
+}
+
+async function previewChecks(db: D1Binding, id: number) {
+  const { results } = await db.prepare("SELECT phase,task_sequence FROM preview_execution_checks WHERE work_order_id=?")
+    .bind(id).all<{ phase: string; task_sequence: number }>();
+  return new Set(results.map(check => check.phase === "verify_task" ? `task:${check.task_sequence}` : check.phase));
+}
+
+async function recordPreviewCheck(db: D1Binding, reference: string, phase: string, sequence: number, now: string) {
+  const order = await previewOrderByReference(db, reference);
+  if (!order?.plan?.proposed_team?.sample) return Response.json({ error: "This preview action requires a saved sample order." }, { status: 409 });
+  const conflict = (error: string) => Response.json({ error }, { status: 409 });
+  const checks = await previewChecks(db, order.id);
+  const isTask = phase === "verify_task";
+  const key = isTask ? `task:${sequence}` : phase;
+  if (checks.has(key)) return Response.json({ ok: true, replayed: true });
+  if (order.status === "completed" || order.status === "rematching") return conflict("The approved preview assignment is no longer active.");
+  if (phase === "decline") {
+    if (checks.has("accept") || order.status !== "team_pending") return conflict("An accepted assignment requires review before replacement.");
+    await db.batch([
+      db.prepare("INSERT OR IGNORE INTO preview_execution_checks (work_order_id,phase,task_sequence,recorded_at) SELECT id,'decline',0,? FROM work_orders WHERE id=? AND status='team_pending'").bind(now, order.id),
+      db.prepare("UPDATE assignments SET status='declined',responded_at=? WHERE work_order_id=? AND status='offered' AND EXISTS (SELECT 1 FROM preview_execution_checks WHERE work_order_id=? AND phase='decline')").bind(now, order.id, order.id),
+      db.prepare("UPDATE work_orders SET status='rematching' WHERE id=? AND status='team_pending'").bind(order.id),
+    ]);
+    if (!(await previewChecks(db, order.id)).has("decline")) return conflict("This assignment changed before the decline was recorded.");
+    return Response.json({ ok: true, next: "replacement_requires_approval" });
+  }
+  const stageIndex = previewStages.findIndex(stage => stage === phase);
+  if (!isTask && stageIndex < 0) return Response.json({ error: "Choose a supported preview action." }, { status: 400 });
+  if (!isTask && stageIndex > 0 && !checks.has(previewStages[stageIndex - 1])) return conflict("Record the previous readiness checkpoint first.");
+  if (phase === "preflight") {
+    const equipment = JSON.parse(order.required_equipment_json) as { items?: Array<{ source?: string; cost?: number; approved?: boolean }> };
+    if (equipment.items?.some(item => (item.source === "Rental" || item.source === "Purchase") && Number(item.cost) > 0 && item.approved !== true)) {
+      return conflict("Approve all required rentals and purchases before preflight.");
+    }
+  }
+  if (isTask) {
+    const next = order.plan.tasks?.find(task => !checks.has(`task:${task.sequence}`));
+    if (!checks.has("arrive") || !next || next.sequence !== sequence) return conflict("Arrival and any previous task must be verified first.");
+  }
+  const statements = [phase === "accept"
+    ? db.prepare("INSERT OR IGNORE INTO preview_execution_checks (work_order_id,phase,task_sequence,recorded_at) SELECT id,'accept',0,? FROM work_orders WHERE id=? AND status='team_pending'").bind(now, order.id)
+    : db.prepare("INSERT OR IGNORE INTO preview_execution_checks (work_order_id,phase,task_sequence,recorded_at) VALUES (?,?,?,?)").bind(order.id, phase, isTask ? sequence : 0, now)];
+  if (phase === "accept") {
+    statements.push(db.prepare("UPDATE assignments SET status='accepted',responded_at=? WHERE work_order_id=? AND status='offered'").bind(now,order.id));
+    statements.push(db.prepare("UPDATE work_orders SET status='equipment_check' WHERE id=? AND status='team_pending'").bind(order.id));
+  } else if (phase === "preflight") {
+    statements.push(db.prepare("UPDATE work_orders SET status='ready' WHERE id=? AND status='equipment_check'").bind(order.id));
+  } else if (phase === "arrive") {
+    statements.push(db.prepare("UPDATE work_orders SET status='in_progress' WHERE id=? AND status='ready'").bind(order.id));
+  }
+  await db.batch(statements);
+  if (phase === "accept" && !(await previewChecks(db, order.id)).has("accept")) return conflict("This assignment changed before the acceptance was recorded.");
+  return Response.json({ ok: true });
+}
+
+async function createPreviewQuote(db: D1Binding, input: QuoteInput, now: string) {
+  const store = new D1WorkCaseStore(db as unknown as D1DatabaseLike);
+  const current = typeof input.workCaseId === "string" ? await store.get(input.workCaseId) : null;
+  if (!current || current.current.requirementContractRef !== input.requirementContractRef
+    || current.currentLayerId !== "L02" || current.stateVersion !== input.expectedStateVersion) {
+    return Response.json({ error: "Review the current confirmed plan before choosing a team." }, { status: 409 });
+  }
+  const analysis = await store.getLatestAnalysis(current.workCaseId) as PlannerAnalysis | null;
+  if (!analysis?.planConfirmed || !analysis.intelligence || !isReadyForPlanReview(analysis)) {
+    return Response.json({ error: "Finish and confirm the job plan before choosing an option." }, { status: 409 });
+  }
+  const supplied = new Set(Array.isArray(input.customerEquipmentIds) ? input.customerEquipmentIds : []);
+  const equipmentChoices = Object.fromEntries(analysis.equipment.filter(item => supplied.has(item.id)).map(item => [equipmentSupplyKey(item.id), true]));
+  const addresses = analysis.routeNodes.map(node => node.location);
+  let offerAnalysis = analysis;
+  if (addresses.length > 1 && (process.env.GOOGLE_MAPS_API_KEY || process.env.GOOglemap_API_KEY)) {
+    const route = await calculateRoute(new Request("http://localhost/api/route", { method: "POST", body: JSON.stringify({ addresses }) }));
+    if (route.ok) {
+      const { trafficMinutes } = await route.json() as { trafficMinutes?: number };
+      if (Number.isFinite(trafficMinutes) && trafficMinutes! > 0) {
+        offerAnalysis = { ...analysis, estimate: { ...analysis.estimate, travelMinutes: trafficMinutes! } };
+      }
+    }
+  }
+  const proposals = evaluatePlanOptions(offerAnalysis, equipmentChoices);
+  const option = proposals.options.find(plan => plan.key === input.optionKey);
+  if (!option || !current.current.requirementContractRef) {
+    const reason = typeof input.optionKey === "string" && Object.hasOwn(proposals.unavailable, input.optionKey)
+      ? proposals.unavailable[input.optionKey as PlanOption["key"]] : proposals.reason;
+    return Response.json({ error: reason ?? "This crew option changed. Return to the current team options." }, { status: 409 });
+  }
+  const roster = new Set(option.teamFormation.map(member => member.name));
+  const assigned: Record<string, string[]> = {};
+  const minimums = new Map<string, number>();
+  const coversEveryTask = analysis.intelligence.workstreams.every(stream => {
+    const assignments = option.serviceAssignments.filter(assignment => assignmentCoversTask(assignment, stream.sequence));
+    const crew = new Set(assignments[0]?.executors.split(" + ") ?? []);
+    const minimum = (option.customerParticipation && stream.customerContribution?.paidCrew) || stream.minimumCrew;
+    assigned[stream.id] = [...crew];
+    minimums.set(stream.id, minimum);
+    return assignments.length === 1 && crew.size >= minimum && [...crew].every(name => roster.has(name));
+  });
+  if (!coversEveryTask) return Response.json({ error: "This crew option does not meet all confirmed task assignments." }, { status: 409 });
+  const estimatedMinutes = option.timing?.serviceMinutes;
+  if (estimatedMinutes === undefined) return Response.json({ error: "This option needs a duration estimate before review." }, { status: 409 });
+  let duties: PreviewQuote["duties"];
+  if (analysis.decisionState) {
+    const graph = analysis.decisionState.graph.map(node => ({...node, minimumCrew: minimums.get(node.id) ?? node.minimumCrew}));
+    if (graph.length !== minimums.size || graph.some(node => !minimums.has(node.id))) {
+      return Response.json({ error: "Review the changed task list before comparing teams." }, { status: 409 });
+    }
+    // The sample lead coordinates return until operations assigns a named collector.
+    duties = planDuties(graph, assigned, undefined, option.timing?.rentalReturnMinutes, option.teamFormation[0]?.name);
+    if (duties.issues.length) return Response.json({error: duties.issues.join(" · ")}, {status: 409});
+  }
+  const protectionCost = input.protection === true ? 15 : 0;
+  const quote: PreviewQuote = {
+    id: crypto.randomUUID(), workCaseId: current.workCaseId, requirementContractRef: current.current.requirementContractRef,
+    stateVersion: current.stateVersion, validUntil: new Date(Date.parse(now) + PREVIEW_QUOTE_VALID_MINUTES * 60_000).toISOString(),
+    option, duties, total: option.price + protectionCost, protectionCost, estimatedMinutes,
+    requiredTasks: analysis.intelligence.workstreams.map(({ sequence, title, qualification, minimumCrew }) => ({ sequence, title, qualification, minimumCrew })),
+    stops: [...(analysis.handlingAndDelivery?.onsiteAddress ? [{ location: analysis.handlingAndDelivery.onsiteAddress, actions: [analysis.tasks[0]] }] : []), ...analysis.routeNodes.map(({ location, actions }) => ({ location, actions }))],
+    schedule: quoteScheduleLabel(analysis, option.timing?.arrivalTime) ?? String(analysis.extractedAnswers.schedule || analysis.extractedAnswers.requested_time || ""),
+  };
+  await db.prepare("INSERT INTO preview_checkout_quotes (id,work_case_id,valid_until,snapshot) VALUES (?,?,?,?)")
+    .bind(quote.id, quote.workCaseId, quote.validUntil, JSON.stringify(quote)).run();
+  return Response.json({ id: quote.id, validUntil: quote.validUntil, option: quote.option, duties, protectionCost, total: quote.total, estimatedMinutes }, { status: 201 });
+}
+
+async function validatePreviewQuote(db: D1Binding, payload: WorkOrderInput, now: string): Promise<string | null> {
+  const stored = typeof payload.quote_id === "string" && await db.prepare(
+    "SELECT snapshot FROM preview_checkout_quotes WHERE id=? AND work_case_id=?",
+  ).bind(payload.quote_id, payload.work_case_id).first<{ snapshot: string }>();
+  if (!stored) return "Open order review to get the current quote before approving.";
+  const quote = JSON.parse(stored.snapshot) as PreviewQuote;
+  if (!Array.isArray(quote.stops) || !Number.isInteger(quote.estimatedMinutes)) return "This estimate is from an earlier preview. Refresh it before approving.";
+  if (quote.validUntil <= now) return "This quote expired. Refresh it and review the current total before approving.";
+  if (quote.requirementContractRef !== payload.requirement_contract_ref || quote.stateVersion !== payload.expected_work_case_version) {
+    return "The confirmed plan changed. Review a new quote before approving.";
+  }
+  const equal = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.stringify(right);
+  const proposed = payload.work_plan?.proposed_team;
+  const expected = proposalForWorkOrder(quote.option);
+  if (!proposed || proposed.sample !== true || proposed.name !== expected.name || !Array.isArray(proposed.members)
+    || !equal(proposed.members, expected.members)
+    || !equal(proposed.assignments, expected.assignments)
+    || payload.selected_plan !== quote.option.key || payload.team_size !== expected.members.length) {
+    return "The named crew or its task assignments changed. Review the revised quote.";
+  }
+  const tasks = Array.isArray(payload.work_plan?.tasks)
+    ? payload.work_plan.tasks.map(({ sequence, title, qualification, minimumCrew }) => ({ sequence, title, qualification, minimumCrew })) : [];
+  const stops = Array.isArray(payload.route_plan?.stops)
+    ? payload.route_plan.stops.map(stop => typeof stop === "string" ? { location: stop, actions: [] } : { location: stop.location, actions: stop.actions }) : [];
+  if (payload.estimated_duration_min !== quote.estimatedMinutes || !equal(tasks, quote.requiredTasks) || (quote.stops.length > 0 && !equal(stops, quote.stops))
+    || (quote.schedule && payload.schedule_text !== quote.schedule)) {
+    return "The tasks, route or schedule changed. Review the revised plan before approving.";
+  }
+  const items = Array.isArray(payload.equipment_plan?.items) ? payload.equipment_plan.items : [];
+  const rows = (input: Array<PlanOption["equipmentRows"][number] & { quantity?: number }>) =>
+    input.map(({ id, name, source, cost, quantity }) => ({ id, name, source, cost, quantity: quantity ?? 1 }));
+  if (!equal(rows(items), rows(quote.option.equipmentRows))
+    || items.some(row => (row.source === "Rental" || row.source === "Purchase") && row.approved !== true)) {
+    return "The equipment or purchase approval changed. Review the revised quote.";
+  }
+  if (payload.pricing?.total !== quote.total || payload.pricing?.currency !== "CAD"
+    || !equal(payload.pricing.breakdown, [...quote.option.breakdown, ...(quote.protectionCost ? ["Service protection $" + quote.protectionCost] : [])])) {
+    return "The estimate changed. Review the current total before approving.";
+  }
+  return null;
+}
 
 async function addEvent(db: D1Binding, workOrderId: number, eventType: string, title: string, detail: string, actor: string, createdAt: string) {
   await db.prepare("INSERT INTO work_order_events (work_order_id,event_type,title,detail,actor,created_at) VALUES (?,?,?,?,?,?)")
@@ -54,6 +269,8 @@ async function addEvent(db: D1Binding, workOrderId: number, eventType: string, t
 
 async function ensureSchema(db: D1Binding) {
   await db.batch([
+    db.prepare("CREATE TABLE IF NOT EXISTS preview_checkout_quotes (id text PRIMARY KEY,work_case_id text NOT NULL,valid_until text NOT NULL,snapshot text NOT NULL)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS preview_execution_checks (work_order_id integer NOT NULL,phase text NOT NULL,task_sequence integer NOT NULL,recorded_at text NOT NULL,PRIMARY KEY(work_order_id,phase,task_sequence))"),
     db.prepare("CREATE TABLE IF NOT EXISTS executors (id text PRIMARY KEY NOT NULL,name text NOT NULL,profile_type text NOT NULL,status text DEFAULT 'available' NOT NULL,rating real NOT NULL,completed_jobs integer DEFAULT 0 NOT NULL,location text NOT NULL,service_radius_km integer DEFAULT 20 NOT NULL,team_size integer DEFAULT 1 NOT NULL,lead_eligible integer DEFAULT false NOT NULL,vehicle text,hourly_rate integer NOT NULL)"),
     db.prepare("CREATE TABLE IF NOT EXISTS skills (id text PRIMARY KEY NOT NULL,name text NOT NULL,category text NOT NULL,regulated integer DEFAULT false NOT NULL)"),
     db.prepare("CREATE TABLE IF NOT EXISTS equipment_catalog (id text PRIMARY KEY NOT NULL,name text NOT NULL,category text NOT NULL,description text NOT NULL)"),
@@ -100,8 +317,8 @@ async function advanceToFulfillment(db: D1Binding, input: WorkOrderInput, now: s
   });
 
   if (current.currentLayerId === "L02") {
-    const analysis = await store.getLatestAnalysis(current.workCaseId) as { planConfirmed?: boolean } | null;
-    if (analysis?.planConfirmed !== true) throw new Error("Confirm the job plan before choosing and ordering an option.");
+    const analysis = await store.getLatestAnalysis(current.workCaseId) as PlannerAnalysis | null;
+    if (!analysis?.planConfirmed || !isReadyForPlanReview(analysis)) throw new Error("Confirm the complete job plan before choosing and ordering an option.");
     current = (await service.advanceLayer({
       commandKey: `work-order:${input.public_reference}:governance`,
       workCaseId: current.workCaseId,
@@ -189,22 +406,69 @@ export async function POST(request: Request) {
   try {
     await seedDatabase();
     const db = getDatabase();
-    const body = await request.json() as { action?: string; payload?: WorkOrderInput; assignmentId?: number; status?: string; reference?: string; workOrderId?: number; equipmentId?: string; executorId?: string; replacementExecutorId?: string; profileListed?: boolean; response?: string };
+    const body = await request.json() as QuoteInput & { action?: string; payload?: WorkOrderInput; assignmentId?: number; status?: string; reference?: string; workOrderId?: number; equipmentId?: string; executorId?: string; replacementExecutorId?: string; profileListed?: boolean; response?: string; phase?: string; taskSequence?: number };
     const now = new Date().toISOString();
+    if (body.action === "quote_work_order") return createPreviewQuote(db, body, now);
+    if (body.action === "preview_execution" && body.reference && body.phase) {
+      return recordPreviewCheck(db, body.reference, body.phase, Number(body.taskSequence), now);
+    }
     if (body.action === "create_work_order" && body.payload) {
       const p = body.payload;
       if (!p.work_case_id || !p.job_order_id || !p.requirement_contract_ref || !p.correlation_id || !Number.isInteger(p.expected_work_case_version)) {
         return Response.json({ error: "Canonical WorkCase, JobOrder and Requirement Contract control fields are required" }, { status: 400 });
       }
 
-      const duplicate = await db.prepare("SELECT public_reference,work_case_id FROM work_orders WHERE public_reference=? OR work_case_id=? LIMIT 1")
-        .bind(p.public_reference, p.work_case_id).first<{ public_reference: string; work_case_id: string | null }>();
+      const workPlan = JSON.stringify(p.work_plan || { tasks: [], timeline: p.work_steps || [], skills: [], domains: [] });
+      const equipmentPlan = JSON.stringify(p.equipment_plan || {});
+      const total = Number(p.pricing?.total || 0);
+      const rawStops = p.route_plan?.stops?.length ? p.route_plan.stops
+        : [p.pickup_address || "Pickup to confirm", p.delivery_address || "Destination to confirm"];
+      const stops = rawStops.map((rawStop, index) => {
+        const stop = typeof rawStop === "string" ? { location: rawStop } : rawStop;
+        const onsiteFirst = index === 0 && (stop.actions ?? []).some(action => /^move\b.*\b(?:room|property)\b/i.test(action));
+        const stopType = rawStops.length === 1 || p.route_plan?.status === "one-property work" || onsiteFirst ? "service"
+          : index === 0 ? "pickup" : index === rawStops.length - 1 ? "delivery" : "delivery_pickup";
+        return {
+          stop_order: index + 1,
+          stop_type: stopType,
+          address: stop.location || `Stop ${index + 1}`,
+          actions_json: JSON.stringify(stop.actions ?? []),
+          access_json: JSON.stringify(stop.access ?? {}),
+          contact_name: stop.contactName || null,
+        };
+      });
+      const duplicate = await db.prepare("SELECT public_reference,work_case_id,required_skills_json,required_equipment_json,price,schedule_text,selected_plan FROM work_orders WHERE public_reference=? OR work_case_id=? LIMIT 1")
+        .bind(p.public_reference, p.work_case_id).first<{
+          public_reference: string; work_case_id: string | null; required_skills_json: string; required_equipment_json: string;
+          price: number; schedule_text: string | null; selected_plan: string | null;
+        }>();
       if (duplicate) {
         if (duplicate.public_reference !== p.public_reference || duplicate.work_case_id !== p.work_case_id) {
           return Response.json({ error: "This WorkCase is already linked to another operational work order" }, { status: 409 });
         }
+        if (duplicate.required_skills_json !== workPlan || duplicate.required_equipment_json !== equipmentPlan
+          || duplicate.price !== total || duplicate.schedule_text !== (p.schedule_text || null)
+          || duplicate.selected_plan !== (p.selected_plan || null)) {
+          return Response.json({ error: "This work order was already saved with a different team, equipment plan or estimate." }, { status: 409 });
+        }
+        const savedStops = await db.prepare(
+          "SELECT s.stop_order,s.stop_type,s.address,s.actions_json,s.access_json,s.contact_name FROM work_order_stops s JOIN work_orders w ON w.id=s.work_order_id WHERE w.public_reference=? ORDER BY s.stop_order",
+        ).bind(p.public_reference).all<(typeof stops)[number]>();
+        const stopKeys = Object.keys(stops[0]) as Array<keyof (typeof stops)[number]>;
+        if (savedStops.results.length !== stops.length
+          || savedStops.results.some((stop, index) => stopKeys.some(key => stop[key] !== stops[index][key]))) {
+          return Response.json({ error: "This work order was already saved with different route details." }, { status: 409 });
+        }
         const current = await new D1WorkCaseStore(db as unknown as D1DatabaseLike).get(p.work_case_id);
         return Response.json({ ok: true, reference: p.public_reference, replayed: true, control: current ? { state: current.state, stateVersion: current.stateVersion, ...architecturePosition(current.currentLayerId) } : null });
+      }
+
+      const proposal = p.work_plan?.proposed_team;
+      const quoteError = await validatePreviewQuote(db, p, now);
+      if (quoteError) return Response.json({ error: quoteError }, { status: 409 });
+      const selectedRoster = proposal ? sampleAssignmentsFor(proposal, p.team_size ?? 1) : null;
+      if (proposal && !selectedRoster) {
+        return Response.json({ error: "Choose a team from the current sample options before confirming." }, { status: 400 });
       }
 
       let control: WorkCaseControlState;
@@ -217,38 +481,44 @@ export async function POST(request: Request) {
         throw error;
       }
 
-      await db.prepare("INSERT INTO work_orders (public_reference,work_case_id,job_order_id,requirement_contract_ref,request_text,category,city,pickup_address,delivery_address,schedule_text,selected_plan,required_team_size,required_skills_json,required_equipment_json,price,status,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
-        .bind(p.public_reference,p.work_case_id,p.job_order_id,p.requirement_contract_ref,p.request_text,p.job_category,p.city,p.pickup_address || null,p.delivery_address || null,p.schedule_text || null,p.selected_plan || null,p.team_size || 1,JSON.stringify(p.work_plan || { tasks: [], timeline: p.work_steps || [], skills: [], domains: [] }),JSON.stringify(p.equipment_plan || {}),Number(p.pricing?.total || 0),"team_pending",now).run();
-      const created = await db.prepare("SELECT id FROM work_orders WHERE public_reference=?").bind(p.public_reference).first<{ id: number }>();
-      if (created?.id) {
-        const domains = p.work_plan?.domains || [];
-        const requestedTeamSize = Math.max(1, p.team_size || 1);
-        const mixedHandlingAndMounting = domains.includes("transport_handling") && domains.includes("mounting");
-        const coordinatedSpecialists = p.work_plan?.fulfillment?.mode === "coordinated_specialists";
-        const matches = coordinatedSpecialists
-          ? [["alex","Service A lead · driver · Tasks 1–2",1],["samir","Cross-service handling support · Tasks 1–5",0],["julie","Service B lead · installation and wall mounting · Tasks 3–5",0]]
-          : mixedHandlingAndMounting
-          ? [["julie","Lead wall-mounting executor",1], ...(requestedTeamSize > 1 ? [["samir","Handling and safe-lift support",0]] : [])]
-          : p.job_category === "moving" && requestedTeamSize > 1 ? [["alex","Team lead · driver",1],["samir","Handling support",0]]
-          : p.job_category === "installation" ? [["julie","Lead installer",1]]
-          : p.job_category === "cleaning" ? [["nadia","Cleaning lead",1]]
-          : [["alex","Lead executor",1]];
-        const rawStops = p.route_plan?.stops?.length ? p.route_plan.stops : [p.pickup_address || "Pickup to confirm", p.delivery_address || "Destination to confirm"];
-        const stopStatements = rawStops.map((rawStop, index) => {
-          const stop = typeof rawStop === "string" ? { location: rawStop, actions: [] as string[], access: {} as Record<string, unknown>, contactName: undefined as string | undefined } : rawStop;
-          const stopType = rawStops.length === 1 || p.route_plan?.status === "one-property work" ? "service" : index === 0 ? "pickup" : index === rawStops.length - 1 ? "delivery" : "delivery_pickup";
-          return db.prepare("INSERT INTO work_order_stops (work_order_id,stop_order,stop_type,address,actions_json,access_json,contact_name,estimated_minutes) VALUES (?,?,?,?,?,?,?,?)")
-            .bind(created.id,index + 1,stopType,stop.location || `Stop ${index + 1}`,JSON.stringify(stop.actions || []),JSON.stringify(stop.access || {}),stop.contactName || null,index === 0 ? 20 : 25);
-        });
-        await db.batch([
-          ...matches.map(match => db.prepare("INSERT OR IGNORE INTO assignments (work_order_id,executor_id,role,is_lead,status,offered_at) VALUES (?,?,?,?, 'offered',?)").bind(created.id,match[0],match[1],match[2],now)),
-          ...stopStatements,
-        ]);
-        await addEvent(db,created.id,"order_created","Customer confirmed the work order",`${rawStops.length} ordered stops, ${p.team_size || 1} executor(s), and the selected price were locked.`,"Customer",now);
-        if ((p.work_plan?.tasks?.length || 0) > 1) await addEvent(db,created.id,"multi_task_plan_locked",`${p.work_plan!.tasks!.length} ordered tasks locked`,p.work_plan!.tasks!.map(task => `Task ${task.sequence}: ${task.title}`).join(" · "),"Doneeo",now);
-        if (coordinatedSpecialists) await addEvent(db,created.id,"service_groups_coordinated","One customer order assigned across two internal services","Service A owns retailer pickup and delivery. Service B owns in-home installation, mounting and final box placement. Doneeo manages the handoff after Task 2.","Doneeo",now);
-        await addEvent(db,created.id,"team_offered","Doneeo sent individual offers",`${matches.length} matched executor(s) received the same structured work order.`,"Doneeo",now);
-      }
+      const domains = p.work_plan?.domains ?? [];
+      const requestedTeamSize = Math.max(1, p.team_size || 1);
+      const mixedHandlingAndMounting = domains.includes("transport_handling") && domains.includes("mounting");
+      const coordinatedSpecialists = p.work_plan?.fulfillment?.mode === "coordinated_specialists";
+      const matches = selectedRoster ? selectedRoster.map(profile => [profile.executorId, profile.role, Number(profile.isLead)])
+        : coordinatedSpecialists
+        ? [["alex","Service A lead · driver · Tasks 1–2",1],["samir","Cross-service handling support · Tasks 1–5",0],["julie","Service B lead · installation and wall mounting · Tasks 3–5",0]]
+        : mixedHandlingAndMounting
+        ? [["julie","Lead wall-mounting executor",1], ...(requestedTeamSize > 1 ? [["samir","Handling and safe-lift support",0]] : [])]
+        : p.job_category === "moving" && requestedTeamSize > 1 ? [["alex","Team lead · driver",1],["samir","Handling support",0]]
+        : p.job_category === "installation" ? [["julie","Lead installer",1]]
+        : p.job_category === "cleaning" ? [["nadia","Cleaning lead",1]]
+        : [["alex","Lead executor",1]];
+      const stopStatements = stops.map(stop => db.prepare(
+        "INSERT INTO work_order_stops (work_order_id,stop_order,stop_type,address,actions_json,access_json,contact_name,estimated_minutes) SELECT id,?,?,?,?,?,?,? FROM work_orders WHERE public_reference=?",
+      ).bind(stop.stop_order,stop.stop_type,stop.address,stop.actions_json,stop.access_json,stop.contact_name,stop.stop_order === 1 ? 20 : 25,p.public_reference));
+      const event = (eventType: string, title: string, detail: string, actor: string) => db.prepare(
+        "INSERT INTO work_order_events (work_order_id,event_type,title,detail,actor,created_at) SELECT id,?,?,?,?,? FROM work_orders WHERE public_reference=?",
+      ).bind(eventType,title,detail,actor,now,p.public_reference);
+      const tasks = p.work_plan?.tasks ?? [];
+      const serviceGroups = p.work_plan?.fulfillment?.groups ?? [];
+      await db.batch([
+        db.prepare("INSERT INTO work_orders (public_reference,work_case_id,job_order_id,requirement_contract_ref,request_text,category,city,pickup_address,delivery_address,schedule_text,selected_plan,required_team_size,required_skills_json,required_equipment_json,price,status,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+          .bind(p.public_reference,p.work_case_id,p.job_order_id,p.requirement_contract_ref,p.request_text,p.job_category,p.city,p.pickup_address || null,p.delivery_address || null,p.schedule_text || null,p.selected_plan || null,p.team_size || 1,workPlan,equipmentPlan,total,"team_pending",now),
+        ...(selectedRoster ?? []).map(profile => db.prepare(
+          "INSERT OR IGNORE INTO executors (id,name,profile_type,status,rating,completed_jobs,location,lead_eligible,hourly_rate) VALUES (?,?,'solo','available',?,?,?,?,0)",
+        ).bind(profile.executorId, profile.name, profile.rating, profile.completedJobs, p.city, Number(profile.isLead))),
+        ...matches.map(([executorId, role, isLead]) => db.prepare(
+          "INSERT INTO assignments (work_order_id,executor_id,role,is_lead,status,offered_at) SELECT id,?,?,?,'offered',? FROM work_orders WHERE public_reference=?",
+        ).bind(executorId,role,isLead,now,p.public_reference)),
+        ...stopStatements,
+        event("order_created","Customer confirmed the work order",`${rawStops.length} ordered stops, ${p.team_size || 1} executor(s), and the selected price were locked.`,"Customer"),
+        ...(tasks.length > 1 ? [event("multi_task_plan_locked", `${tasks.length} ordered tasks locked`,
+          tasks.map(task => `Task ${task.sequence}: ${task.title}`).join(" · "),"Doneeo")] : []),
+        ...(coordinatedSpecialists ? [event("service_groups_coordinated","Doneeo coordinated the service handoff",
+          serviceGroups.map(group => `${group.title} · Tasks ${(group.taskSequences ?? []).join(", ")}`).join(" | "),"Doneeo")] : []),
+        event("team_offered","Doneeo recorded sample offers",`${matches.length} sample assignment(s) linked to this work order.`,"Doneeo"),
+      ]);
       return Response.json({
         ok: true,
         reference: p.public_reference,
@@ -262,11 +532,15 @@ export async function POST(request: Request) {
       }, { status: 201 });
     }
     if (body.action === "assignment_status" && body.assignmentId && body.status) {
-      const assignment = await db.prepare("SELECT a.work_order_id,a.executor_id,e.name FROM assignments a JOIN executors e ON e.id=a.executor_id WHERE a.id=?").bind(body.assignmentId).first<{ work_order_id: number; executor_id: string; name: string }>();
+      if (!["accepted", "declined"].includes(body.status)) return Response.json({ error: "Choose accept or decline." }, { status: 400 });
+      const assignment = await db.prepare("SELECT a.work_order_id,a.executor_id,e.name,w.required_skills_json FROM assignments a JOIN executors e ON e.id=a.executor_id JOIN work_orders w ON w.id=a.work_order_id WHERE a.id=?").bind(body.assignmentId).first<{ work_order_id: number; executor_id: string; name: string; required_skills_json: string }>();
+      if (assignment && (JSON.parse(assignment.required_skills_json) as WorkOrderInput["work_plan"])?.proposed_team?.sample) {
+        return Response.json({ error: "Record named sample assignments through the preview checkpoints." }, { status: 409 });
+      }
       await db.prepare("UPDATE assignments SET status=?, responded_at=? WHERE id=?").bind(body.status, now, body.assignmentId).run();
       if (assignment) {
         await addEvent(db,assignment.work_order_id,`executor_${body.status}`,`${assignment.name} ${body.status} the assignment`,body.status === "accepted" ? "This executor independently validated the role, route, schedule and payout." : "Doneeo will preserve the customer order and replace only this role.",assignment.name,now);
-        const outstanding = await db.prepare("SELECT COUNT(*) AS count FROM assignments WHERE work_order_id=? AND status='offered'").bind(assignment.work_order_id).first<{ count: number }>();
+        const outstanding = await db.prepare("SELECT COUNT(*) AS count FROM assignments WHERE work_order_id=? AND status<>'accepted'").bind(assignment.work_order_id).first<{ count: number }>();
         if (body.status === "accepted" && Number(outstanding?.count || 0) === 0) {
           await db.prepare("UPDATE work_orders SET status='equipment_check' WHERE id=?").bind(assignment.work_order_id).run();
           await addEvent(db,assignment.work_order_id,"team_confirmed","Every assigned executor has responded","Doneeo is now resolving only the equipment gaps that remain after profile equipment is applied.","Doneeo",now);
@@ -277,13 +551,42 @@ export async function POST(request: Request) {
     if (body.action === "work_order_status" && body.status && (body.workOrderId || body.reference)) {
       const allowed = ["matching", "team_pending", "equipment_check", "ready", "in_progress", "awaiting_customer", "completed", "rematching"];
       if (!allowed.includes(body.status)) return Response.json({ error: "Unsupported work-order status" }, { status: 400 });
-      if (body.workOrderId) await db.prepare("UPDATE work_orders SET status=? WHERE id=?").bind(body.status, body.workOrderId).run();
-      else await db.prepare("UPDATE work_orders SET status=? WHERE public_reference=?").bind(body.status, body.reference).run();
-      const order = body.workOrderId ? { id: body.workOrderId } : await db.prepare("SELECT id FROM work_orders WHERE public_reference=?").bind(body.reference).first<{ id: number }>();
-      if (order?.id) await addEvent(db,order.id,`status_${body.status}`,`Order moved to ${body.status.replaceAll("_", " ")}`,`The shared customer, executor and testing views now use the ${body.status} state.`,"Doneeo",now);
+      const target = body.reference ?? (await db.prepare("SELECT public_reference FROM work_orders WHERE id=?")
+        .bind(body.workOrderId).first<{ public_reference: string }>())?.public_reference;
+      const order = target ? await previewOrderByReference(db, target) : null;
+      if (!order) return Response.json({ error: "This work order was not found." }, { status: 404 });
+      if (body.status !== "completed" && order.plan?.proposed_team?.sample) {
+        return Response.json({ error: "Record execution through the approved preview checkpoints." }, { status: 409 });
+      }
+      if (body.status === "completed") {
+        if (order.status === "completed") return Response.json({ ok: true, replayed: true });
+        if (order.plan?.proposed_team?.sample) {
+          const checks = await previewChecks(db, order.id);
+          const tasks = order.plan.tasks ?? [];
+          if (order.status !== "in_progress" || !checks.has("arrive") || !tasks.length || !tasks.every(task => checks.has(`task:${task.sequence}`))) {
+            return Response.json({ error: "Verify each task against the approved plan before closing the order." }, { status: 409 });
+          }
+        }
+      }
+      if (order.status === body.status) return Response.json({ ok: true, replayed: true });
+      const updates = [
+        db.prepare("INSERT INTO work_order_events (work_order_id,event_type,title,detail,actor,created_at) SELECT id,?,?,?,?,? FROM work_orders WHERE id=? AND status=?")
+          .bind(`status_${body.status}`, `Order moved to ${body.status.replaceAll("_", " ")}`, "The approved execution record was updated.", "Doneeo", now, order.id, order.status),
+        db.prepare("UPDATE work_orders SET status=? WHERE id=? AND status=?").bind(body.status, order.id, order.status),
+      ];
+      if (body.status === "completed") {
+        updates.push(jobLearningCompletion(db, { workOrderId: order.id, sample: order.plan?.proposed_team?.sample === true, now }));
+      }
+      await db.batch(updates);
       return Response.json({ ok: true });
     }
     if (body.action === "replace_assignment" && body.workOrderId && body.executorId && body.replacementExecutorId) {
+      const order = await db.prepare("SELECT required_skills_json FROM work_orders WHERE id=?").bind(body.workOrderId)
+        .first<{ required_skills_json: string }>();
+      const plan = order ? JSON.parse(order.required_skills_json) as WorkOrderInput["work_plan"] : null;
+      if (plan?.proposed_team?.members.length) {
+        return Response.json({ error: "A replacement for a named executor requires a revised customer-approved offer." }, { status: 409 });
+      }
       await db.prepare("UPDATE assignments SET status='replaced', responded_at=? WHERE work_order_id=? AND executor_id=?").bind(now,body.workOrderId,body.executorId).run();
       await db.prepare("INSERT OR REPLACE INTO assignments (work_order_id,executor_id,role,is_lead,status,offered_at,responded_at) VALUES (?,?,?,0,'accepted',?,?)").bind(body.workOrderId,body.replacementExecutorId,"Handling support",now,now).run();
       await db.prepare("UPDATE work_orders SET status='equipment_check' WHERE id=?").bind(body.workOrderId).run();
@@ -360,6 +663,7 @@ export async function POST(request: Request) {
         db.prepare("DELETE FROM work_order_events WHERE work_order_id IN (SELECT id FROM work_orders WHERE job_order_id = 'JOB-1')"),
         db.prepare("DELETE FROM work_orders WHERE job_order_id = 'JOB-1'"),
         db.prepare("DELETE FROM requirement_contracts WHERE contract_id = 'RC-1'"),
+        db.prepare("DELETE FROM job_learning_cases WHERE work_case_id = 'WC-1'"),
         db.prepare("DELETE FROM work_cases WHERE work_case_id = 'WC-1'"),
       ]);
 

@@ -16,6 +16,7 @@ export type Profile = {
   availability: Hours[]; qualifications: { trade: string; region: string } | null; setup: Setup | null;
 };
 export type Draft = Profile & { setup: Setup };
+export type MatchingLocation = Pick<Profile, 'serviceArea'> & Pick<Setup, 'address' | 'radiusKm'>;
 export type Kind = 'photo' | 'identity' | 'trade' | 'driver';
 export type Document = { kind: Kind; status: 'READY' | 'IN_REVIEW' | 'VERIFIED' | 'NEEDS_UPDATE'; note: string; revision: string; hasFile: boolean };
 export type Pending = { accountId: string; name: string; document: Document };
@@ -23,14 +24,23 @@ export type JobStatus = 'OFFERED' | 'DECLINED' | 'UPCOMING' | 'IN_PROGRESS' | 'R
 export type JobStep = { fromMinute: number; toMinute: number; label: string };
 export type Job = {
   id: string; start: number; end: number; status: JobStatus; progress: number; equipmentHold: boolean;
+  completedAt?: number | null;
   plan: { title: string; location: string; role: string; scope: string; access: string; steps: JobStep[];
     workerKit: string[]; customerKit: string[]; sourced: { item: string; source: string; instructions: string }[];
     workPay: number; equipmentPay: number; paymentTerms: string; demo: boolean };
 };
 export type JobDetails = { job: Job; notes: { id: string; kind: string; message: string; createdAt: number }[] };
 export type Notification = { id: string; jobId: string | null; title: string; message: string; createdAt: number; seen: boolean };
+export type WorkerEarnings = { completedJobs: number; earnedThisWeekCents: number; earnedTotalCents: number; undatedCompletedJobs: number };
+export type WorkerStats = WorkerEarnings & {
+  reviewCount: number | null;
+  averageRating: number | null;
+  timeZone: string;
+  weekStart: string;
+  sample: WorkerEarnings;
+};
 export type Workspace = { profile: Profile | null; demo: boolean; canReview: boolean; matchingReady: boolean;
-  documents: Document[]; jobs: Job[]; notifications: Notification[] };
+  documents: Document[]; jobs: Job[]; notifications: Notification[]; matchingSuspended?: boolean; stats?: WorkerStats };
 
 const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 export const timeZones = [...new Set(['UTC', browserZone, ...(Intl.supportedValuesOf?.('timeZone') ?? [])])];
@@ -53,12 +63,27 @@ export function toDraft(profile: Profile | null): Draft {
   };
 }
 
+export function matchingLocationDraft(profile: Draft): MatchingLocation {
+  const { address, radiusKm } = profile.setup;
+  const serviceArea = profile.serviceArea.trim();
+  const city = address.city.trim();
+  return { address, radiusKm, serviceArea: serviceArea.toLowerCase() === city.toLowerCase() ? '' : serviceArea };
+}
+
+export function matchingAddressLabel(address?: Partial<Address> | null): string {
+  if (!address?.street?.trim()) return '';
+  const unit = address.unit?.trim();
+  const region = [address.region, address.postalCode].filter(Boolean).join(' ');
+  return [address.street, unit ? 'Unit ' + unit : '', address.city, region, address.country].filter(Boolean).join(', ');
+}
+
 export const profileUrl = '/api/executor/profile';
 export const workspaceUrl = '/api/executor/workspace';
 export const jobsUrl = '/api/executor/jobs';
 export const money = (cents: number) => new Intl.NumberFormat('en-CA', { style:'currency', currency:'CAD', maximumFractionDigits: cents % 100 === 0 ? 0 : 2 }).format(cents / 100);
 export const clock = (time: number, timeZone: string) => new Intl.DateTimeFormat('en-CA', { timeZone, hour:'numeric', minute:'2-digit' }).format(time);
 export const dateLabel = (time: number, timeZone: string) => new Intl.DateTimeFormat('en-CA', { timeZone, weekday:'long', month:'short', day:'numeric' }).format(time);
+export const completedDate = (job: Job) => job.completedAt ?? job.start;
 export const dateKey = (time: number, timeZone: string) => {
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone, year:'numeric', month:'2-digit', day:'2-digit' }).formatToParts(time);
   return ['year','month','day'].map(type => parts.find(part => part.type === type)?.value).join('-');

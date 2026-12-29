@@ -1,7 +1,7 @@
 import type { JobCategory, PlannerAnalysis } from "../../lib/planner";
 import { alternateExecutorTeam, executorHourlyRate, executorTeamComparison, formExecutorTeam } from "./executor-pool";
 import type { Answers, PlanKey, PlanOption, ServiceAssignment } from "./plan-types";
-import { clockToMinutes } from "./schedule-format";
+import { evaluateQuoteTiming } from "./quote-feasibility";
 
 export function assignmentCoversTask(assignment: ServiceAssignment, taskSequence: number) {
   const numbers = assignment.tasks.match(/\d+/g)?.map(Number) || [];
@@ -257,6 +257,10 @@ function alternatePackage(plan: TeamPackage, key: PlanKey, alternate: 1 | 2): Te
 }
 
 export function optionsFor(analysis: PlannerAnalysis, answers: Answers): PlanOption[] {
+  return evaluatePlanOptions(analysis, answers).options;
+}
+
+export function evaluatePlanOptions(analysis: PlannerAnalysis, answers: Answers) {
   answers = { ...analysis.extractedAnswers, ...answers };
   analysis = { ...analysis, extractedAnswers: answers };
   const recalculated = recalculateJob(analysis, answers);
@@ -470,6 +474,10 @@ export function optionsFor(analysis: PlannerAnalysis, answers: Answers): PlanOpt
       : [assisted, fullService];
   }
 
+  const ownedEquipment = new Set(intelligence?.resources.filter(item => item.status === "customer_confirmed").map(item => item.id));
+  const requestedRentals = new Set(intelligence?.resources.filter(item => item.status === "rental_requested").map(item => item.id));
+  const unavailable: Partial<Record<PlanKey, string>> = {};
+  const blockedRentals = new Map<string, { id: string; name: string }>();
   const quote = (plan: TeamPackage): PlanOption => {
     const formed = plan.formed;
     const mixed = analysis.handlingAndDelivery && intelligence;
@@ -480,21 +488,29 @@ export function optionsFor(analysis: PlannerAnalysis, answers: Answers): PlanOpt
     };
     const equipmentRows = analysis.equipment.map(item => {
       const customerSupplied = answers[equipmentSupplyKey(item.id)] === true;
-      const customerHas = customerSupplied || answers[`equipment_${item.id}`] === true || (item.id === "mounting_hardware" && answers.mount_hardware_status === "All available");
+      const equipmentAnswer = answers[`equipment_${item.id}`];
+      const customerHas = customerSupplied || equipmentAnswer === true || (equipmentAnswer !== false && ownedEquipment.has(item.id))
+        || (item.id === "mounting_hardware" && answers.mount_hardware_status === "All available");
       const assignedStreams = streams.filter(stream => stream.resourceIds.includes(item.id));
-      const providerHas = assignedStreams.length
+      const providerHas = !requestedRentals.has(item.id) && (assignedStreams.length
         ? assignedStreams.every(stream => membersForTask(stream.sequence).some(member => member.assets.includes(item.id)))
-        : formed.members.some(member => member.assets.includes(item.id));
+        : formed.members.some(member => member.assets.includes(item.id)));
       const source = customerHas ? "Customer" as const : providerHas ? "Provider" as const : item.supplyType === "consumable" ? "Purchase" as const : "Rental" as const;
-      return { id: item.id, name: item.name, source, cost: customerHas || providerHas ? 0 : item.rentalEstimate, availability: source === "Rental" ? "Available · Montréal equipment partner (simulated)" : source === "Purchase" ? "Available · supply purchase added to invoice (simulated)" : source === "Provider" ? "Verified in provider inventory" : "Confirmed by customer", customerSupplied };
+      return { id: item.id, name: item.name, source, cost: customerHas || providerHas ? 0 : item.rentalEstimate, availability: source === "Rental" ? "Rental stock and pickup hours pending" : source === "Purchase" ? "Supply price and stock pending" : source === "Provider" ? "Sample kit · availability pending" : "Confirmed by customer", customerSupplied };
     });
     const rentalCost = equipmentRows.filter(item => item.source === "Rental").reduce((total, item) => total + item.cost, 0);
     const purchaseCost = equipmentRows.filter(item => item.source === "Purchase").reduce((total, item) => total + item.cost, 0);
     const rentalTotal = rentalCost + purchaseCost;
-    const hasRental = equipmentRows.some(item => item.source === "Rental");
-    const hasPurchase = equipmentRows.some(item => item.source === "Purchase");
-    const rentalMinutes = hasRental ? 40 : hasPurchase ? 15 : 0;
-    const rentalLogistics = hasRental ? "Doneeo coordinates pickup and return with the matched crew" : hasPurchase ? "Missing supplies are purchased before arrival and itemized on the order" : "No rental or supply-purchase trip required";
+    const rentals = equipmentRows.filter(item => item.source === "Rental");
+    const purchases = equipmentRows.filter(item => item.source === "Purchase");
+    const setupMinutes = analysis.preparation.filter(step => step.kind === "equipment").reduce((sum, step) => sum + Math.max(0, step.durationMinutes), 0);
+    const proposedMinutes = (kind: "rental" | "materials") =>
+      analysis.preparation.filter(step => step.kind === kind).reduce((sum, step) => sum + Math.max(0, step.durationMinutes), 0);
+    const rentalPickupMinutes = rentals.length ? Math.max(rentals.length * 20, proposedMinutes("rental")) : 0;
+    const rentalReturnMinutes = rentals.length * 20;
+    const purchaseMinutes = purchases.length ? Math.max(purchases.length * 15, proposedMinutes("materials")) : 0;
+    const rentalMinutes = rentalPickupMinutes + rentalReturnMinutes + purchaseMinutes;
+    const rentalLogistics = rentals.length ? "Doneeo coordinates rental pickup before service and return after use" : purchases.length ? "Doneeo sources the listed supplies before service" : "No rental or supply-purchase trip planned";
     const crewHourlyRate = (members: FormedTeam["members"]) => members.reduce((sum, member) => sum + executorHourlyRate(member, laborRate), 0);
     const averageRate = crewHourlyRate(formed.members) / Math.max(formed.members.length, 1);
     const phaseLabour = costedStreams.length
@@ -513,22 +529,33 @@ export function optionsFor(analysis: PlannerAnalysis, answers: Answers): PlanOpt
     const travelCrew = mixed ? membersForTask(2).filter(member => deliveryWorkers.has(member.name)) : [];
     const drivingLabor = mixed ? Math.ceil((recalculated.routeMinutes + repositionMinutes) / 60 * crewHourlyRate(travelCrew)) : 0;
     const vehicleCost = routeCost + Math.ceil(repositionMinutes * .65);
-    const totalMinutes = Math.ceil(plan.workMinutes / 5) * 5 + recalculated.routeMinutes + repositionMinutes + (intelligence?.estimate.bufferMinutes || 0) + (mixed ? 11 : 5);
+    const handoffMinutes = 5 * plan.assignments.filter(assignment => assignment.handoffAfterTask !== undefined).length;
+    const totalMinutes = Math.ceil(plan.workMinutes / 5) * 5 + recalculated.routeMinutes + repositionMinutes + handoffMinutes + (intelligence?.estimate.bufferMinutes || 0) + (mixed ? 11 : 5);
     const duration = Math.floor(totalMinutes / 60) + "h" + String(totalMinutes % 60).padStart(2, "0");
+    const { timing, conflict } = evaluateQuoteTiming(analysis, { serviceMinutes: totalMinutes, setupMinutes, purchaseMinutes,
+      rentalPickupMinutes, rentalReturnMinutes, equipmentNeedsConfirmation: equipmentRows.some(item => item.source !== "Customer") });
+    if (conflict) {
+      unavailable[plan.key] = conflict.message;
+      if (conflict.kind === "rental") {
+        for (const { id, name } of rentals) blockedRentals.set(id, { id, name });
+      }
+    }
     const credential = providerClass === "regulated_care_provider" ? "Care credentials and permitted scope must be verified before booking"
       : providerClass === "specialist_only" ? "Specialist eligibility and safeguards must be verified before booking"
       : regulated ? "Applicable professional licence, insurance and task eligibility required"
       : "Task skills, identity and equipment checked before booking";
     const count = formed.members.length;
+    const comparison = executorTeamComparison(formed);
     return {
-      key: plan.key, name: plan.name, badge: plan.badge, strategy: plan.strategy, why: plan.why, inclusions: plan.inclusions,
+      key: plan.key, name: plan.name, badge: plan.badge, strategy: analysis.visitSchedule ? "One collection cycle includes two visits. The estimate covers active work across both visits." : plan.strategy, why: plan.why, inclusions: plan.inclusions,
       customerParticipation: plan.customerParticipation, fulfillmentLabel: plan.fulfillmentLabel, serviceAssignments: plan.assignments,
       duration, repositionMinutes: plan.repositionMinutes, team: count + (count === 1 ? " executor" : " executors"), teamFormation: formed.members, formationType: formed.formationType, credential,
       equipment: "Equipment and materials itemized below", match: "Skill, eligibility, equipment and availability",
       provider: formed.members.map(member => member.name).join(" + "),
       providerRating: count === 1 ? formed.members[0].rating : count + " matched executors",
-      comparison: executorTeamComparison(formed),
-      rentalLogistics, rentalMinutes, rentalTotal, equipmentRows,
+      comparison: { ...comparison, availability: analysis.visitSchedule
+        ? "Both visits require calendar confirmation" : "Sample · " + comparison.availability + " · confirmation pending" },
+      rentalLogistics, rentalMinutes, rentalTotal, equipmentRows, timing,
       price: laborCost + drivingLabor + vehicleCost + rentalTotal + plan.coordinationCost + reservationCost,
       breakdown: [
         `Labour & access $${laborCost}`,
@@ -542,34 +569,31 @@ export function optionsFor(analysis: PlannerAnalysis, answers: Answers): PlanOpt
     };
   };
 
-  const arrival = clockToMinutes(analysis.scheduleWindow?.arrivalTime || "");
-  const deadline = clockToMinutes(analysis.scheduleWindow?.deadlineTime || "");
-  const availableMinutes = arrival === null || deadline === null
-    ? null : deadline - arrival + (deadline < arrival ? 1440 : 0);
-  const eligible = (option: PlanOption) => {
-    if (!coversTaskAssignments(analysis, option)) return false;
-    if (availableMinutes === null) return true;
-    const duration = /^(\d+)h(\d+)$/.exec(option.duration);
-    return duration !== null && Number(duration[1]) * 60 + Number(duration[2]) <= availableMinutes;
+  const build = (plan: TeamPackage) => {
+    const option = quote(plan);
+    if (!coversTaskAssignments(analysis, option)) {
+      unavailable[plan.key] = "This crew does not cover every task, qualification and equipment requirement. Review the confirmed plan.";
+    }
+    return option;
   };
-  const priced = packages.map(plan => ({ plan, option: quote(plan) }))
-    .filter(({ option }) => eligible(option));
-  if (!priced.length) return [];
-  if (priced.length === 2 && priced[0].option.customerParticipation && priced[0].option.price >= priced[1].option.price) {
-    priced.shift();
+  let options = packages.map(build);
+  if (options.length === 2 && options.every(option => !unavailable[option.key])
+    && options[0].customerParticipation && options[0].price >= options[1].price) {
+    const losingKey = options[0].key;
+    options = options.slice(1);
+    packages = packages.filter(plan => plan.key !== losingKey);
   }
-  priced.sort((left, right) => left.option.price - right.option.price);
-  if (priced.length === 3) return priced.map(entry => entry.option);
-  const preferred = priced[0];
-  const byPrice = (left: PlanOption, right: PlanOption) => left.price - right.price;
-  if (priced.length === 2) {
-    return [preferred.option, priced[1].option, quote(alternatePackage(preferred.plan, "complete", 1))]
-      .filter(eligible).sort(byPrice);
+  if (packages.length === 1) {
+    const [base] = packages;
+    options = [{ ...options[0], name: "Matched to your plan" },
+      ...(["budget", "recommended", "complete"] as const).filter(key => key !== base.key)
+        .map((key, index) => build(alternatePackage(base, key, index === 0 ? 1 : 2)))];
+  } else if (packages.length === 2) {
+    const alternateBase = options.filter(option => !unavailable[option.key]).sort((left, right) => left.price - right.price)[0] ?? options[0];
+    const key = (["budget", "recommended", "complete"] as const).find(key => !options.some(option => option.key === key))!;
+    options.push(build(alternatePackage(packages.find(plan => plan.key === alternateBase.key)!, key, 1)));
   }
-
-  return [
-    quote({ ...preferred.plan, name: "Flexible availability" }),
-    quote(alternatePackage(preferred.plan, "budget", 1)),
-    quote(alternatePackage(preferred.plan, "complete", 2)),
-  ].filter(eligible).sort(byPrice);
+  options = options.filter(option => !unavailable[option.key]).sort((left, right) => left.price - right.price);
+  return { options, unavailable, reason: options.length ? undefined : Object.values(unavailable)[0],
+    blockedRentals: options.length ? [] : [...blockedRentals.values()] };
 }

@@ -62,6 +62,7 @@ function AuthenticatedWorker({account,onSignOut,signingOut,sessionError,onExpire
   const [draft,setDraft] = useState<Profile|null>(null);
   const [stage,setStage] = useState<'setup'|'submitted'|'workspace'>('setup');
   const [editing,setEditing] = useState(false);
+  const [openingEditor, setOpeningEditor] = useState(false);
   const [error,setError] = useState('');
   const [retry,setRetry] = useState(0);
   useEffect(()=>{
@@ -79,8 +80,35 @@ function AuthenticatedWorker({account,onSignOut,signingOut,sessionError,onExpire
     return()=>{active=false;};
   },[onExpired,retry]);
 
+  async function openEditor() {
+    if (openingEditor) return;
+    setOpeningEditor(true);
+    setError('');
+    try {
+      setDraft(await api<Profile|null>(`${profileUrl}/draft`));
+      setEditing(true);
+      setStage('setup');
+    } catch (issue) {
+      if (issue instanceof ApiError && issue.status === 401) onExpired();
+      else setError('Doneeo couldn’t load your latest profile draft. Try opening it again.');
+    } finally { setOpeningEditor(false); }
+  }
+
   if(workspace && stage==='workspace') return <ExecutorWorkspace account={account} workspace={workspace} onUpdate={setWorkspace} onSignOut={onSignOut}
-    signingOut={signingOut} error={sessionError} onEdit={()=>{setEditing(true);setStage('setup');}} />;
+    onKitSaved={saved => setWorkspace(current => {
+      if (!current?.profile?.setup || !saved.setup) return current;
+      const { kit, vehicle } = saved.setup;
+      const profile = { ...current.profile, equipment: saved.equipment, setup: { ...current.profile.setup, kit, vehicle } };
+      return { ...current, profile };
+    })}
+    onAvailabilitySaved={saved => setWorkspace(current => {
+      if (!current?.profile?.setup || !saved.setup) return current;
+      const { timeZone, availability } = saved;
+      const profile = { ...current.profile, timeZone, availability,
+        setup: { ...current.profile.setup, blockedDates: saved.setup.blockedDates } };
+      return { ...current, profile };
+    })}
+    signingOut={signingOut} error={error || sessionError} onEdit={()=>void openEditor()} />;
 
   return <div className="executor-page worker-setup">
     <a href="#worker-main" className="skip">Skip to content</a>
@@ -97,10 +125,10 @@ function AuthenticatedWorker({account,onSignOut,signingOut,sessionError,onExpire
           void api<Workspace>(workspaceUrl).then(setWorkspace).catch(()=>{});
         }}
         onPause={()=>{
-          if(editing){setEditing(false);setStage('workspace');void api<Profile|null>(`${profileUrl}/draft`).then(setDraft).catch(()=>{});}
+          if(editing){setEditing(false);setStage('workspace');}
           else window.location.assign('/executors');
         }} />}
-      {workspace && stage==='submitted' && <Submitted workspace={workspace} open={()=>setStage('workspace')} edit={()=>{setEditing(true);setStage('setup');}} />}
+      {workspace && stage==='submitted' && <Submitted workspace={workspace} open={()=>setStage('workspace')} edit={()=>void openEditor()} />}
     </main>
   </div>;
 }

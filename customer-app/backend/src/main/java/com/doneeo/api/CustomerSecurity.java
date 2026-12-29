@@ -2,6 +2,7 @@ package com.doneeo.api;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -19,7 +20,7 @@ public class CustomerSecurity {
 
     @Bean
     PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder(12);
+        return new BCryptPasswordEncoder(AdminAccess.PASSWORD_COST);
     }
 
     @Bean
@@ -31,7 +32,9 @@ public class CustomerSecurity {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/api/health", "/api/auth/session",
                                 "/api/auth/login", "/api/auth/register", "/error").permitAll()
-                        .anyRequest().authenticated())
+                        .requestMatchers(HttpMethod.POST, "/api/admin/login").permitAll()
+                        .requestMatchers("/api/admin", "/api/admin/**").hasAuthority(AdminAccess.AUTHORITY)
+                        .anyRequest().hasRole("CUSTOMER"))
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint((request, response, exception) -> {
                             response.setStatus(401);
@@ -41,7 +44,11 @@ public class CustomerSecurity {
                         .accessDeniedHandler((request, response, exception) -> {
                             response.setStatus(403);
                             response.setContentType("application/json");
-                            response.getWriter().write("{\"error\":\"Refresh the page and try again.\"}");
+                            String path = request.getRequestURI().substring(request.getContextPath().length());
+                            String message = path.equals("/api/admin") || path.startsWith("/api/admin/")
+                                    ? "Administrator access or a fresh sign-in is required."
+                                    : "Refresh the page and try again.";
+                            response.getWriter().write("{\"error\":\"" + message + "\"}");
                         }))
                 .logout(logout -> logout
                         .logoutUrl("/api/auth/logout")

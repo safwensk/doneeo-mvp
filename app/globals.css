@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "./_components/order-teams.css";
+@import "./_components/order-review.css";
 
 /* Redesign token set (frontend/redesign-main-flow). Additive only — scoped to the
    new `-r` prefixed utilities/components below and app/_components/ui/*. Nothing

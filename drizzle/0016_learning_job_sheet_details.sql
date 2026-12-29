@@ -1,0 +1,1 @@
+ALTER TABLE `learning_job_sheets` ADD `teaching_json` text;

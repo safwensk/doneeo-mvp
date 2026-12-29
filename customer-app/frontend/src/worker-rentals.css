@@ -1,0 +1,182 @@
+.worker-rentals {
+  display: grid;
+  gap: 18px;
+}
+
+.worker-rentals :is(h2, h3, h4, p) {
+  margin-block: 0;
+}
+
+.worker-rental-intro {
+  display: grid;
+  gap: 5px;
+  max-width: 620px;
+}
+
+.worker-rental-grid,
+.worker-rental-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 16px;
+}
+
+.worker-rental-card {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.worker-rental-card .worker-heading-line {
+  align-items: flex-start;
+  margin-block: 0;
+}
+
+.worker-rental-card .worker-heading-line h3,
+.worker-rental-card .worker-heading-line h4 {
+  overflow-wrap: anywhere;
+}
+
+.worker-rental-card .worker-pill {
+  flex-shrink: 0;
+}
+
+.worker-rental-card .worker-rental-neutral {
+  background: #eef2f5;
+  color: #3c5365;
+}
+
+.worker-rental-facts {
+  display: grid;
+  gap: 9px;
+  color: #294c50;
+  font-size: .91rem;
+}
+
+.worker-rental-facts span,
+.worker-rental-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.worker-rental-facts svg {
+  flex: 0 0 auto;
+}
+
+.worker-rental-card .worker-rental-rate {
+  display: grid;
+  gap: 2px;
+  padding-block-start: 13px;
+  border-block-start: 1px solid #dcebe9;
+}
+
+.worker-rental-rate span {
+  color: #416361;
+  font-size: .84rem;
+}
+
+.worker-rental-bookings {
+  display: grid;
+  gap: 12px;
+  margin-block-start: 4px;
+}
+
+.worker-rental-booking-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px 30px;
+  margin: 0;
+}
+
+.worker-rental-booking-details dt {
+  font-size: .79rem;
+  color: #416361;
+}
+
+.worker-rental-booking-details dd {
+  margin: 0;
+  font-weight: 650;
+}
+
+.worker-rental-handoff {
+  display: grid;
+  gap: 10px;
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: #f0f8f6;
+  overflow-wrap: anywhere;
+}
+
+.worker-rental-handoff strong {
+  display: block;
+  color: #294c50;
+  font-size: .79rem;
+}
+
+.worker-rental-history summary {
+  cursor: pointer;
+  color: #0c6e60;
+  font-weight: 700;
+}
+
+.worker-rental-history[open] summary {
+  margin-block-end: 12px;
+}
+
+.worker-rental-editor {
+  max-width: 780px;
+}
+
+.worker-rental-editor fieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 13px 0 0;
+  border: 0;
+  border-block-start: 1px solid #dcebe9;
+}
+
+.worker-rental-editor legend {
+  padding-inline-end: 9px;
+  color: #10273f;
+  font-weight: 750;
+}
+
+.worker-rental-full {
+  grid-column: 1 / -1;
+}
+
+.worker-rental-back,
+.worker-rental-add-window {
+  justify-self: start;
+}
+
+.worker-rental-coordinates summary {
+  cursor: pointer;
+  color: #0c6e60;
+  font-weight: 650;
+  margin-block-end: 9px;
+}
+
+.worker-rental-blackout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: end;
+}
+
+@media (max-width: 530px) {
+  .worker-rental-blackout {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .worker-rental-blackout label {
+    grid-column: 1;
+  }
+
+  .worker-rental-blackout button {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}

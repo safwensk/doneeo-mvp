@@ -163,7 +163,19 @@ export function applyDoneeoRulesGate(input: PlannerAnalysis): PlannerAnalysis {
     || (input.recurrence.recurring ? knownArrival && Boolean(input.recurrence.cadence?.weekdays?.length)
       : knownArrival || /\b(?:today|tomorrow|next\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|at\s+\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?))/i.test(source));
 
-  if (sofaIntake) {
+  if (input.twoLegRoute) {
+    recommendedTeamSize = Math.max(2, recommendedTeamSize);
+    safeguards.push("Confirm both releases, stair and doorway clearances, load size and the two-person crew before dispatch. Pause for approval if extra equipment or disassembly is needed.");
+    if (input.routeNodes.length < 3 && !questions.some(q => q.required !== false)) {
+      addIssue({ code: "routing.transfer_incomplete", domain: "routing", severity: "block",
+        title: "Confirm both moves", detail: "Both pickup and delivery pairs must be resolved before matching." });
+    }
+    if (/disconnection still needed|water|plumbing|new outlet|wiring|installation needed/i.test(
+      [answers.refrigerator_condition, answers.refrigerator_destination_scope].join(" "))) {
+      addIssue({ code: "safety.fridge_connection", domain: "safety", severity: "block",
+        title: "Check the fridge connection work", detail: "Confirm the disconnection or installation scope and arrange qualified help before matching." });
+    }
+  } else if (sofaIntake) {
     recommendedTeamSize = Math.max(2, recommendedTeamSize);
     safeguards.push("Assign at least two capable movers for couch loading and delivery. Confirm seller release and carry-path fit at both stops before dispatch.");
     if (sofaIntake.routeNodes.length < 2) addIssue({ code: "routing.destination_pending", domain: "routing",
@@ -206,12 +218,19 @@ export function applyDoneeoRulesGate(input: PlannerAnalysis): PlannerAnalysis {
     );
   }
 
-  if (!scheduleKnown) addQuestion(
+  if (!scheduleKnown && !input.visitSchedule) addQuestion(
     { id: "schedule", label: input.recurrence.recurring ? "What days and time windows should the recurring service use?" : "What date and arrival window should Doneeo plan for?", help: "A specific window allows availability and deadline validation.", type: "text", required: true },
     { code: "schedule.missing", domain: "schedule", severity: "information", title: "Requested timing missing", detail: "Doneeo cannot confirm provider availability or a completion window without the requested schedule." },
   );
+  if (input.scheduleWindow?.accessWindow && input.scheduleWindow.dateLabel === "Requested Date" && !input.recurrence.recurring) {
+    addQuestion(
+      { id: "access_service_date", label: "What date does the site access window apply to?", help: "The opening and closing hours are already in the plan.", type: "text", required: true },
+      { code: "schedule.access_date_missing", domain: "schedule", severity: "information", title: "Date for site access needed", detail: "The site access hours are known. Confirm which day they apply to." },
+    );
+  }
 
   if (input.recurrence.recurring) {
+    if (input.visitSchedule) safeguards.push("Verify separate provider availability for each attendance in every service cycle before booking. The return depends on collection being complete.");
     safeguards.push("Confirm recurrence, continuity preference, cancellation terms and a backup-provider policy");
     if (input.recurrence.frequency === "Recurring schedule to confirm" && !hasMeaningfulValue(answers.frequency)) addQuestion(
       { id: "frequency", label: "How often should this service repeat?", type: "text", required: true },

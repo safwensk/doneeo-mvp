@@ -1,5 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $projectDirectory = Split-Path $PSScriptRoot -Parent
+. (Join-Path $PSScriptRoot 'Initialize-PlannerToken.ps1')
 $engineDirectory = & node.exe (Join-Path $PSScriptRoot 'Resolve-Planner.mjs')
 if ($LASTEXITCODE -ne 0) { throw 'Could not locate the canonical planner.' }
 Set-Location -LiteralPath $engineDirectory

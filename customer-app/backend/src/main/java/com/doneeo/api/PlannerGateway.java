@@ -15,15 +15,21 @@ import tools.jackson.databind.ObjectMapper;
 @Component
 public class PlannerGateway {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(PlannerGateway.class);
+    private static class Client {
+        private static final HttpClient INSTANCE = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(5))
+                .version(HttpClient.Version.HTTP_1_1).build();
+    }
+
     private final String baseUrl;
     private final ObjectMapper json;
-    private final HttpClient client = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(5))
-            .version(HttpClient.Version.HTTP_1_1).build();
+    private final String internalToken;
 
-    public PlannerGateway(@Value("${doneeo.planner.url}") String baseUrl, ObjectMapper json) {
+    public PlannerGateway(@Value("${doneeo.planner.url}") String baseUrl, ObjectMapper json,
+                          @Value("${DONEEO_PLANNER_INTERNAL_TOKEN:}") String internalToken) {
         this.baseUrl = baseUrl;
         this.json = json;
+        this.internalToken = internalToken.strip();
     }
 
     public JsonNode plan(JsonNode payload) {
@@ -35,13 +41,37 @@ public class PlannerGateway {
     }
 
     public JsonNode call(String path, JsonNode payload) {
+        return call(path, payload, Duration.ofSeconds(150));
+    }
+
+    JsonNode call(String path, JsonNode payload, Duration timeout) {
+        return call(path, payload, timeout, false);
+    }
+
+    JsonNode learning(JsonNode payload) {
+        return internal("/api/internal/learning", payload, Duration.ofSeconds(20), "Planner learning access");
+    }
+
+    JsonNode analyzePhoto(JsonNode payload) {
+        return internal("/api/internal/photo-analysis", payload, Duration.ofSeconds(35), "Photo analysis");
+    }
+
+    private JsonNode internal(String path, JsonNode payload, Duration timeout, String feature) {
+        if (internalToken.length() < 32 || internalToken.length() > 256
+                || !internalToken.chars().allMatch(character -> character >= 33 && character <= 126)) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, feature + " is awaiting server configuration.");
+        }
+        return call(path, payload, timeout, true);
+    }
+
+    private JsonNode call(String path, JsonNode payload, Duration timeout, boolean internal) {
         try {
             var request = HttpRequest.newBuilder(URI.create(baseUrl + path))
-                    .timeout(Duration.ofSeconds(150))
+                    .timeout(timeout)
                     .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(payload)))
-                    .build();
-            var response = client.send(request, HttpResponse.BodyHandlers.ofString());
+                    .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(payload)));
+            if (internal) request.header("X-Doneeo-Planner-Token", internalToken);
+            var response = send(request.build());
             JsonNode result = json.readTree(response.body());
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
                 String message = result.path("error").asText();
@@ -64,5 +94,9 @@ public class PlannerGateway {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
                     "The Doneeo planning engine is unavailable. Please start the planner and retry.");
         }
+    }
+
+    HttpResponse<String> send(HttpRequest request) throws java.io.IOException, InterruptedException {
+        return Client.INSTANCE.send(request, HttpResponse.BodyHandlers.ofString());
     }
 }

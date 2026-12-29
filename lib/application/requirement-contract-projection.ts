@@ -22,6 +22,8 @@ export function buildTaskAcceptanceProjections(
     const identity = active.find(task => task.semanticKey === taskSemanticKey(stream.title, stream.domain));
     if (!identity) throw new Error(`no stable TaskBlock identity for ${stream.title}`);
     const phases = intelligence.primitives.filter(phase => stream.phaseIds.includes(phase.id));
+    const node = analysis.decisionState?.graph.find(task => task.id === stream.id);
+    const stops = new Set(phases.flatMap(phase => phase.locationIndex == null ? [] : [phase.locationIndex]));
     const resources = intelligence.resources.filter(resource => stream.resourceIds.includes(resource.id));
     return {
       requirementId: identity.taskId,
@@ -42,16 +44,23 @@ export function buildTaskAcceptanceProjections(
       duration: { likelyMinutes: stream.likelyMinutes, rangeLow: stream.rangeLow, rangeHigh: stream.rangeHigh },
       equipmentAndMaterials: resources.map(resource => ({ id: resource.id, name: resource.name, kind: resource.kind, resolution: resource.resolution })),
       accessAndLocations: {
-        routeNodes: analysis.routeNodes,
-        accessFacts: intelligence.facts.filter(fact => /stop_|floor|elevator|access|parking|entrance/i.test(`${fact.key} ${fact.label}`)),
+        routeNodes: node && stops.size ? analysis.routeNodes.filter((_, index) => stops.has(index)) : analysis.routeNodes,
+        accessFacts: intelligence.facts.filter(fact => {
+          const stop = /^(?:stop_|route_handoff_)(\d+)_/.exec(fact.key);
+          if (node && stops.size && stop && !stops.has(Number(stop[1]) - 1)) return false;
+          return /stop_|floor|elevator|access|parking|entrance/i.test(`${fact.key} ${fact.label}`);
+        }),
       },
       temporalConstraints: {
+        ...(phases.some(p => p.firstVisitOnly) && { firstVisitOnly: true }),
+        ...(analysis.visitSchedule && { cadence: analysis.recurrence.cadence, attendances: analysis.visitSchedule }),
+        ...(analysis.scheduleWindow?.accessWindow && { access: analysis.scheduleWindow.accessWindow, arrivalIsFlexible: analysis.scheduleWindow.arrivalIsFlexible === true }),
         arrival: analysis.scheduleWindow?.arrivalTime || null,
         deadline: analysis.scheduleWindow?.deadlineTime || null,
         preparationStart: (analysis.scheduleWindow as (typeof analysis.scheduleWindow & { preparationStartTime?: string }))?.preparationStartTime || null,
       },
-      dependencies: phases.flatMap(phase => phase.dependencies),
-      completionCriteria: [stream.completionGate],
+      dependencies: [...new Set([...phases.flatMap(phase => phase.dependencies), ...(node?.prerequisites ?? [])])],
+      completionCriteria: [...new Set([stream.completionGate, ...(node ? [node.completion] : [])])],
       ruleDecisions: {
         providerClass: analysis.rulesGate?.providerClass,
         riskLevel: analysis.rulesGate?.riskLevel,

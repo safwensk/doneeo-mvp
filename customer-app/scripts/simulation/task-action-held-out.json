@@ -1,0 +1,19 @@
+[
+  { "id": "organize-phrase-en", "language": "en", "kind": "phrase", "text": "sorted by surname", "expected": "organize" },
+  { "id": "organize-phrase-fr", "language": "fr", "kind": "phrase", "text": "classés par an dans des classeurs", "expected": "organize" },
+  { "id": "unknown-phrase-en", "language": "en", "kind": "phrase", "text": "boxes from my bookcase", "expected": "none" },
+  { "id": "unknown-phrase-fr", "language": "fr", "kind": "phrase", "text": "le véhicule est stationné à l'extérieur", "expected": "none" },
+  { "id": "sort-request-en", "language": "en", "kind": "request", "text": "I want the membership cards sorted by surname.", "expected": ["organize"] },
+  { "id": "sort-request-fr", "language": "fr", "kind": "request", "text": "Je voudrais mes papiers classés par an dans des classeurs.", "expected": ["organize"] },
+  { "id": "organize-unfamiliar-en", "language": "en", "kind": "request", "text": "I need the costumes categorized according to size.", "expected": ["organize"] },
+  { "id": "organize-unfamiliar-fr", "language": "fr", "kind": "request", "text": "J’aimerais les fiches regroupées selon leur couleur.", "expected": ["organize"] },
+  { "id": "equipment-location-en", "language": "en", "kind": "request", "text": "The vacuum is beside the stacked crates in the vestibule.", "expected": [] },
+  { "id": "schedule-only-fr", "language": "fr", "kind": "request", "text": "Les mercredis de ce mois, la salle est accessible en après-midi.", "expected": [] },
+  { "id": "negated-sorting-en", "language": "en", "kind": "request", "text": "I want the sealed envelopes not sorted by surname.", "expected": [] },
+  { "id": "already-sorted-fr", "language": "fr", "kind": "request", "text": "Je voudrais les dossiers déjà classés par an laissés sur place.", "expected": [] },
+  { "id": "conditional-sorting-en", "language": "en", "kind": "request", "text": "If there is spare time, I want the loose receipts sorted by date.", "expected": [] },
+  { "id": "delivery-no-extra-en", "language": "en", "kind": "request", "text": "Carry the cartons to the back room. No mounting and do not install anything.", "expected": ["move"] },
+  { "id": "repair-no-extra-fr", "language": "fr", "kind": "request", "text": "Répare la poignée du meuble. Pas de travaux électriques.", "expected": ["repair"] },
+  { "id": "mixed-sort-and-moving-en", "language": "en", "kind": "request", "text": "I want the labels sorted into separate envelopes, then move the small boxes to the room.", "expected": ["organize", "move"] },
+  { "id": "mixed-sort-and-cleaning-fr", "language": "fr", "kind": "request", "text": "Je voudrais les reçus classés par an dans des classeurs, puis nettoie la table.", "expected": ["organize", "clean"] }
+]

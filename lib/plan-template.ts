@@ -6,7 +6,7 @@ import type { Qualification, WorkDomain } from "./work-ontology";
 
 const actions = [
   "pickup", "delivery", "move", "mount", "install", "disconnect", "assemble", "clean", "organize",
-  "paint", "garden", "repair", "inspect", "dispose", "remove",
+  "paint", "garden", "repair", "inspect", "report", "dispose", "remove",
 ] as const;
 const domains = [
   "transport_handling", "organization", "appliance_installation", "plumbing", "electrical", "painting",
@@ -42,6 +42,10 @@ const questionKeys: ReadonlySet<string> = new Set([
   "compound_carpet_surface", "compound_key_handoff", "compound_washing_access", "compound_fitting",
   "compound_pickup_release", "compound_donation_acceptance", "compound_dimmer_model", "compound_anchoring",
 ]);
+
+export function isPlanQuestionKey(value: unknown): value is string {
+  return typeof value === "string" && questionKeys.has(value);
+}
 
 type TemplateOutcome = {
   action: (typeof actions)[number];
@@ -131,7 +135,7 @@ export function planTemplateSignature(analysis: PlannerAnalysis): string | null 
   return scope ? scopeKey(scope) : null;
 }
 
-function questionKey(id: string): string | undefined {
+export function questionKey(id: string): string | undefined {
   if (questionKeys.has(id)) return id;
   if (/^customer_help__/.test(id)) return "customer_help";
   const stop = /^stop_[1-9]\d?_(address|floor|elevator|vehicle_access|access)$/.exec(id);
@@ -143,6 +147,10 @@ function questionKey(id: string): string | undefined {
 }
 
 export function projectPlanTemplate(analysis: PlannerAnalysis): { signature: string; template: PlanTemplate } | null {
+  const state = analysis.decisionState;
+  if (state && (state.next !== "review" || state.issues.length > 0 || state.amendments.additions.length ||
+    Object.keys(state.amendments.corrections).length || analysis.planEdits?.length ||
+    state.facts.some(f => f.status === "uncertain" || f.status === "missing"))) return null;
   const model = analysis.intelligence;
   const gate = analysis.rulesGate;
   if (!analysis.planConfirmed || gate?.status !== "cleared" || !knownEnum(gate.providerClass, qualifications)
@@ -172,18 +180,27 @@ export function applyPlanTemplate(analysis: PlannerAnalysis, template: PlanTempl
   const gate = analysis.rulesGate;
   if (!isPlanTemplate(template) || planTemplateSignature(analysis) !== planTemplateKey(template)
     || gate?.status === "blocked" || (gate && gate.riskLevel !== "standard")) return analysis;
-  const ruleQuestions = new Set(gate?.issues.map(issue => issue.questionId));
-  const rank = new Map(template.questionKeys.map((key, index) => [key, index]));
+  return prioritizeQuestions(analysis, template.questionKeys, "Compatible confirmed plan template consulted");
+}
+
+export function applyLearningQuestionHints(analysis: PlannerAnalysis, keys: string[]): PlannerAnalysis {
+  if (!keys.length || analysis.rulesGate?.status === "blocked" || analysis.rulesGate?.riskLevel !== "standard") return analysis;
+  return prioritizeQuestions(analysis, keys.filter(isPlanQuestionKey), "Confirmed job sheet question priorities applied", true);
+}
+
+function prioritizeQuestions(analysis: PlannerAnalysis, keys: string[], note: string, prioritizeNew = false): PlannerAnalysis {
+  const ruleQuestions = new Set(analysis.rulesGate?.issues.map(issue => issue.questionId));
+  const rank = new Map(keys.map((key, index) => [key, index]));
   const groups = new Map<string, Array<{ question: PlannerQuestion; index: number; rank: number }>>();
   analysis.questions.forEach((question, index) => {
     if (question.required === false || ruleQuestions.has(question.id)) return;
     const answer = analysis.extractedAnswers[question.id];
     if (typeof answer === "boolean" || (typeof answer === "string" && answer.trim())) return;
     const priority = rank.get(questionKey(question.id) ?? "");
-    if (priority === undefined) return;
+    if (priority === undefined && !prioritizeNew) return;
     const group = question.taskBlockId ?? "";
     const ordered = groups.get(group) ?? [];
-    ordered.push({ question, index, rank: priority });
+    ordered.push({ question, index, rank: priority ?? rank.size });
     groups.set(group, ordered);
   });
   const questions = [...analysis.questions];
@@ -192,9 +209,10 @@ export function applyPlanTemplate(analysis: PlannerAnalysis, template: PlanTempl
     ordered.sort((left, right) => left.rank - right.rank);
     ordered.forEach((entry, index) => { questions[slots[index]] = entry.question; });
   }
+  if (prioritizeNew && questions.every((question, index) => question === analysis.questions[index])) return analysis;
   return {
     ...analysis, questions,
-    audit: { ...analysis.audit, checks: [...new Set([...analysis.audit.checks, "Compatible confirmed plan template consulted"])] },
+    audit: { ...analysis.audit, checks: [...new Set([...analysis.audit.checks, note])] },
   };
 }
 

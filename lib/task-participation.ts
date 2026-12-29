@@ -39,7 +39,10 @@ function volunteeredChoice(source: string, stream: Stream) {
   const terms = keywords[stream.domain];
   if (!terms) return;
   const relevant = source.split(/[.!?;\n]+|\b(?:then|afterwards|also|but)\b/i).filter(part =>
-    terms.test(part) && !/\b(?:pick\s*up|load|unload|deliver|transport)\b/i.test(part),
+    terms.test(part) &&
+    (!/\bboxes\b/i.test(stream.title) || /\b(?:boxes|box|boîtes)\b/i.test(part)) &&
+    (!/\b(?:couch|sofa)\b/i.test(stream.title) || /\b(?:couch|sofa|divan)\b/i.test(part)) &&
+    !/\b(?:pick\s*up|load|unload|deliver|transport)\b/i.test(part),
   );
   return customerParticipationFromText(relevant.join(". "));
 }

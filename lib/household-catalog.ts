@@ -84,6 +84,7 @@ export const HOUSEHOLD_ITEM_CATALOG: HouseholdItemDefinition[] = [
   define("mattress", "Mattress", "furniture", ["box spring", "mattress"], ["bulky", "doorway_fit", "two_person"], pickupJobs, ["vehicle", "straps", "blankets"], 2),
   define("dresser", "Dresser or chest", "furniture", ["chest of drawers", "drawer chest", "dresser"], ["bulky", "heavy", "doorway_fit", "two_person"], assemblyJobs, ["vehicle", "straps", "blankets", "dolly", "anti_tip"], 2),
   define("wardrobe", "Wardrobe or armoire", "furniture", ["armoire", "wardrobe"], ["bulky", "heavy", "assembly", "doorway_fit", "two_person", "wall_fixed"], assemblyJobs, ["vehicle", "straps", "blankets", "dolly", "assembly_tools", "anti_tip"], 2),
+  define("folding_table", "Folding table", "furniture", ["folding tables", "folding table", "foldable tables", "foldable table", "tables pliantes", "table pliante"], ["doorway_fit"], [...pickupJobs, "set up"], ["vehicle", "straps", "dolly"], 1),
   define("dining_table", "Dining table", "furniture", ["dining room table", "dining table", "kitchen table", "table"], ["bulky", "assembly", "doorway_fit", "two_person"], assemblyJobs, ["vehicle", "straps", "blankets", "dolly", "assembly_tools"], 2),
   define("desk", "Desk", "furniture", ["standing desk", "office desk", "computer desk", "desk"], ["bulky", "assembly", "doorway_fit"], assemblyJobs, ["vehicle", "blankets", "dolly", "assembly_tools"], 1),
   define("chair", "Chair", "furniture", ["office chair", "dining chair", "chairs", "chair"], ["assembly"], assemblyJobs, ["vehicle", "blankets", "assembly_tools"], 1),
@@ -135,6 +136,8 @@ export function recognizeHouseholdItems(text: string) {
   const matches = HOUSEHOLD_ITEM_CATALOG.flatMap((item, catalogOrder) => {
     const aliases = item.aliases.flatMap(alias => {
       const match = aliasPattern(alias).exec(text);
+      if (item.id === "picture_art" && alias === "artwork" && match
+        && /^\s+(?:box(?:es)?|crates?|cases?|containers?)\b/i.test(text.slice(match.index + match[0].length))) return [];
       return match?.index === undefined ? [] : [{ position: match.index, end: match.index + match[0].length, aliasLength: match[0].length }];
     }).sort((left, right) => left.position - right.position || right.aliasLength - left.aliasLength);
     return aliases.length ? [{ item, catalogOrder, ...aliases[0] }] : [];

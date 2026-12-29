@@ -35,15 +35,16 @@ export function Question({
   busy: boolean;
 }) {
   if (question.type === "boolean") {
+    const participation = question.id === "customer_help";
     return (
-      <div className="flex items-center justify-between gap-6 rounded-2xl-r border border-line-r p-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl-r border border-line-r p-4">
         <QuestionHeading label={question.label} help={question.help} />
-        <div className="flex flex-none gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           <button className={pillClass(value === true)} onClick={() => onChange(true)}>
-            Yes
+            {participation ? "I can help" : "Yes"}
           </button>
           <button className={pillClass(value === false)} onClick={() => onChange(false)}>
-            No
+            {participation ? "Doneeo can handle it" : "No"}
           </button>
         </div>
       </div>

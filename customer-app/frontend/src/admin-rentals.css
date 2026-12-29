@@ -1,0 +1,83 @@
+.ad-rental-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--ad-line);
+}
+.ad-rental-tabs a {
+  flex: none;
+  padding: 10px 14px;
+  color: var(--ad-muted);
+  border-bottom: 2px solid transparent;
+  font-weight: 700;
+}
+.ad-rental-tabs a:hover { color: var(--ad-accent); }
+.ad-rental-tabs a[aria-current="page"] { color: var(--ad-accent); border-bottom-color: var(--ad-accent); }
+.ad-rental-inline-head, .ad-rental-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.ad-rental-inline-head { justify-content: space-between; }
+.ad-rental-inline-head h3 { margin-bottom: 0; }
+.ad-rental-inline-head + .ad-stacked-list, .ad-rental-inline-head + p { margin-top: 12px; }
+.ad-rental-finder { border-top: 1px solid var(--ad-line); }
+.ad-rental-finder > form { max-width: 760px; }
+.ad-rental-search-fields { min-width: 0; border: 0; padding: 0; margin: 0; }
+.ad-rental-inventory-table { min-width: 620px; }
+.ad-rental-inventory-note { margin: 0; padding: 12px 22px; border-top: 1px solid var(--ad-line); font-size: .85rem; }
+.ad-rental-route-note { margin: 0; font-size: .86rem; }
+.ad-rental-stock-form { border-top: 1px solid var(--ad-line); margin-top: 18px; padding-top: 18px; }
+.ad-rental-stock-form h3 { margin: 0; }
+.ad-rental-timezone { align-self: end; margin: 0 0 8px; font-size: .8rem; }
+.ad-rental-coordinates, .ad-rental-window {
+  min-width: 0;
+  margin: 0;
+  padding: 11px;
+  border: 1px solid var(--ad-line);
+  border-radius: 9px;
+}
+.ad-rental-coordinates summary { cursor: pointer; color: var(--ad-accent); font-weight: 700; }
+.ad-rental-coordinates[open] summary { margin-bottom: 9px; }
+.ad-rental-window legend { font-weight: 750; padding-inline: 3px; }
+.ad-rental-window p { margin-bottom: 9px; }
+.ad-rental-window > .ad-button { margin-top: 10px; }
+.ad-rental-blackout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; margin-top: 10px; }
+.ad-rental-matches { display: grid; gap: 10px; margin-top: 12px; }
+.ad-rental-match {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid var(--ad-line);
+  border-radius: 9px;
+}
+.ad-rental-match p { font-size: .84rem; color: var(--ad-muted); margin: 3px 0 0; }
+.ad-rental-match span { display: inline-flex; align-items: center; gap: 5px; font-size: .82rem; color: var(--ad-muted); margin-top: 4px; }
+.ad-rental-match strong, .ad-booking-facts dd { overflow-wrap: anywhere; }
+.ad-rental-match[data-selected="true"] { background: var(--ad-accent-soft); border-color: var(--ad-accent); }
+.ad-rental-hold { background: #f0f8f3; border: 1px solid #d2e5da; border-radius: 9px; padding: 14px; margin-top: 14px; }
+.ad-rental-matches > .ad-rental-hold { margin-top: 0; }
+.ad-rental-hold > form + form { margin-top: 11px; }
+.ad-rental-align { align-self: end; }
+.ad-rental-bookings { display: grid; gap: 10px; padding: 0 22px 20px; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
+.ad-booking-card { align-self: start; min-width: 0; border: 1px solid var(--ad-line); border-radius: 10px; padding: 14px; }
+.ad-booking-card h3 { font-size: 1rem; }
+.ad-booking-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 12px 0; }
+.ad-booking-facts dt { font-size: .8rem; color: var(--ad-muted); }
+.ad-booking-facts dd { margin: 2px 0 0; }
+.ad-form-grid .ad-rental-check { display: flex; align-items: center; gap: 7px; }
+.ad-provider-equipment-table tbody th {
+  border-top: 1px solid #e8efea;
+  background: transparent;
+  font-size: inherit;
+  color: inherit;
+}
+.ad-provider-equipment-table .ad-provider-equipment-quantity { width: 82px; }
+.ad-provider-equipment-toggle { display: inline-flex; align-items: center; gap: 6px; margin-top: 7px; }
+.ad-provider-dispatch { display: inline-flex; align-items: center; gap: 4px; margin-top: 7px; white-space: nowrap; }
+.ad-provider-equipment-draft { border-top: 1px solid var(--ad-line); }
+@media (max-width: 640px) {
+  .ad-rental-match, .ad-rental-blackout { grid-template-columns: minmax(0, 1fr); }
+  .ad-rental-match .ad-button { justify-self: start; }
+  .ad-rental-bookings { padding-inline: 15px; }
+  .ad-rental-inventory-note { padding-inline: 15px; }
+}

@@ -156,6 +156,17 @@ export function retainKnownIntakeFacts(analysis: PlannerAnalysis, answers: Recor
   const replyFacts = requestFacts({ ...analysis, sourceText: replies.join("\n") }, false);
   const explicit = { ...facts, ...replyFacts, ...answers };
   const known = { ...analysis.extractedAnswers, ...explicit };
+  // Only share the item's size and path when both prompts refer to the same object and stop.
+  if (analysis.tasks.length === 1 && !analysis.routeNodes.length &&
+      /\b(?:sofa|couch|sectional)\b/i.test(analysis.tasks[0]) &&
+      !/\b(?:boxes|another|second|multiple|two|[2-9])\s*(?:couch|sofa|sectional|boxes)?\b/i.test(analysis.sourceText)) {
+    for (const [detail, general] of [["sofa_details", "handling_size_weight"], ["sofa_access_fit", "handling_access"]]) {
+      if (supplied(known[detail]) && !supplied(known[general])) known[general] = known[detail];
+      if (!supplied(known[general]) && analysis.questions.some(q => q.id === detail)) {
+        analysis = { ...analysis, questions: analysis.questions.filter(q => q.id !== general) };
+      }
+    }
+  }
   const participation = normalizeCustomerParticipationAnswer(known.customer_help);
   if (participation === undefined) delete known.customer_help;
   else known.customer_help = participation;
@@ -271,6 +282,9 @@ export function canContinueIntake(analysis: PlannerAnalysis, previous: PlannerAn
 }
 
 export function isReadyForPlanReview(analysis: PlannerAnalysis) {
+  if (analysis.twoLegRoute && (analysis.routeNodes.length < 3 || (analysis.intelligence?.manpower.minimum ?? 0) < 2)) return false;
+  if (analysis.operations?.missing.length) return false;
+  if (analysis.decisionState && (analysis.decisionState.next !== "review" || analysis.decisionState.issues.length)) return false;
   const model = analysis.intelligence;
   const sofaIntake = marketplaceSofaIntake(analysis);
   if (sofaIntake && (sofaIntake.questions.length > 0 || sofaIntake.routeNodes.length !== 2

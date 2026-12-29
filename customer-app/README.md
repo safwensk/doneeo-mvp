@@ -86,6 +86,7 @@ Planner state lives separately in the root `.wrangler/state/`. Preserve **both**
 2. Doneeo opens a full-page conversation, uses the actual engine result and asks the next missing question. Typed replies and quick answers update the same versioned work.
 3. Discussion turns and the latest analysis are saved to the account. Refresh or log in again to resume. **New request** starts a fresh screen without deleting previously saved server-side work.
 4. Once the canonical requirements allow it, continue to planning options. Compare plans, review resources and estimates, approve what is required, then enter the demo confirmation/progress flow.
+5. Reopen the workspace to view the saved order, including the selected team, scope, estimate, and equipment. Staff-confirmed equipment pickups and returns appear in **Equipment updates**. Exact handoff instructions are available to the assigned collector.
 
 The compact header retains all three steps. Account actions and preview tools are in the account menu. Technical explanations, complete plan records and optional controls are expandable. Resource approvals, totals and readiness checks remain available with the same action handlers.
 
@@ -100,6 +101,10 @@ The compact header retains all three steps. Account actions and preview tools ar
 
 ## Preview limitations
 
+The planner tries the local classifier, confirmed-plan memory and rules first. Configure the planner's server-side `OPENAI_API_KEY` to enable GPT‑6 Luna for unresolved scope. Doneeo answers routine follow-ups locally while required questions remain and makes at most one model attempt per distinct scope. If a call fails, Doneeo keeps the local draft. Set `DONEEO_PLAN_AI=off` to use local planning only.
+
+When an AI draft contributes a better plan or a focused question, the confirmed learning case records that provenance. Review is still required before a case can supply training examples.
+
 This is a local prototype, not a production launch. Email verification, password reset, social login, public hosting and production deployment controls are not configured. Provider identities, ratings, availability, pricing, payment authorization and execution milestones are simulated prototype data. No real charge, message, rental purchase or provider dispatch occurs. Saved planner/work-order data is durable locally; browser tracking simulation state is not durable across refresh.
 
 The optional AI and route services may fail because of unavailable quota, provider demand or invalid credentials. A fallback preserves continuity; it does not prove that the model-generated plan is complete. The wider architecture's partially implemented layers and open identity reconciliation remain documented in the root LOGBOOK; this customer app does not close those gaps.
@@ -108,9 +113,57 @@ The optional AI and route services may fail because of unavailable quota, provid
 
 Open `/executors/profile` to create or upgrade a Helper or Pro profile. The workspace stores drafts, equipment, weekly availability, blocked dates, job offers and job history against the signed-in account. Accepting an offer reserves its entire work window, including rental pickup, travel and return. Existing worker profiles are carried into the expanded setup.
 
+The private profile shows completed jobs and agreed earnings from completed work, both all time and for the current Monday-to-Sunday week in the worker's time zone. Sample completions and amounts appear separately. Live customer reviews and payment settlement need a worker-linked record before they can appear in these totals.
+
 The Railway test entrypoint enables `DONEEO_EXECUTOR_DEMO`. To try the same sample flow locally, set `DONEEO_EXECUTOR_DEMO=true` before starting the Java API, use sample documents and choose **Receive a sample offer** in Jobs. The sample tests the workflow without dispatching customer requests, purchasing rentals or making payments.
 
 Real document review uses an AES-256 key supplied through `DONEEO_EXECUTOR_DOCUMENT_KEY` as 32 Base64-encoded bytes. `DONEEO_EXECUTOR_REVIEWERS` takes a comma-separated list of trusted Doneeo account IDs. The test environment can generate its own private key in the data directory for test files. Keep document keys and uploads out of Git.
+
+## Admin access
+
+The admin workspace shows saved provider profiles, credential review and matching controls, customer work orders and staff notes, inventory, and the activity log. New work orders preserve the route, access instructions, requested schedule, work timeline, proposed team, and estimate from checkout. Historical orders show fields where the earlier records contain them.
+
+In **Helpers & pros**, a profile shows its service area, travel radius, exact matching address, vehicle type, cargo capacity, and driver verification. Workers can update the area and address from **Profile & verification**. Compare providers by selecting profiles from the directory and entering a job address. With Maps configured, Doneeo compares road distance against each travel radius. Add a time window to check calendar availability. Profile addresses are restricted to the worker and authorized staff. The road lookup uses the street address and omits the unit number.
+
+From the same admin profile, **Equipment and rentals** lets staff update stock quantity, condition, and whether a listing accepts new rentals. Open the provider's filtered inventory or start a dated dispatch search for an item. Save a new item as a paused rental draft with its own pickup address.
+
+### Equipment rentals
+
+**Admin → Equipment** brings together the rental inventory, pickup locations, rental dispatch, and earlier stock records. Create a pickup location for a Doneeo storage site or a local rental partner branch, then add listings with a category, quantity, condition, rate, deposit, and availability. Staff can adjust stock and pause listings from individual owners.
+
+Any signed-in Doneeo member can publish or pause their own tools through **List your equipment** at `/equipment/list`. Helpers and pros can reach the same listings from **Profile & verification → Equipment & transport**. Start a listing from a tool in **Tools I bring** to prefill its name, or manage an existing listing for that tool. Each listing has its own rental terms and pickup address.
+
+**Pickups & returns** shows assigned collections, due times, equipment condition, and the pickup source. The owner and staff can see private pickup details. An assigned collector gets the address and handoff instructions after the reservation is confirmed.
+
+Use **Find rental** on a saved work order or open **Rental dispatch**. Availability covers the pickup-to-return window and accounts for existing holds, bookings, and blocked periods. Enter the collector's starting address to compare driving distance across up to 50 available listings. Provide the first job stop to compare the estimated pickup detour instead. Road estimates use the existing configured Maps service. Without road estimates, staff can still review available listings and coordinate the pickup manually.
+
+Holds expire after 15 minutes or at the planned pickup time, whichever comes first. Staff confirm branch hours and stock with the supplier, assign a collector, and record condition at pickup and return. A return flagged for inspection pauses new reservations until staff update its condition. Supplier confirmations are recorded in Doneeo. Live supplier inventory, charges and payouts require separate integrations.
+
+The admin workspace is at `/admin`. Use a dedicated operator email and password for this workspace. The server enables operator sign-in after you provide both `DONEEO_ADMIN_EMAIL` and `DONEEO_ADMIN_PASSWORD_HASH`.
+
+From `customer-app/backend`, build the Java application and create a BCrypt hash in an interactive terminal. The prompt masks password entry and prints the hash.
+
+```powershell
+mvn package -DskipTests
+java -jar target/doneeo-api-0.2.0-SNAPSHOT.jar --hash-admin-password
+```
+
+Set these variables in the shell that starts the Java API. Use single quotes around the BCrypt hash in PowerShell so its dollar signs stay literal.
+
+```powershell
+$env:DONEEO_ADMIN_EMAIL = 'your-operator-email@example.com'
+$env:DONEEO_ADMIN_PASSWORD_HASH = '<the BCrypt hash from the prompt>'
+```
+
+Restart an existing Java API to load new settings, then open [the local admin workspace](http://localhost:5173/admin). Sign in with the operator email and original password. Keep the hash in server configuration and use a separate browser profile when testing customer and admin sessions side by side.
+
+### Learning
+
+Open [Admin → Learning](http://localhost:5173/admin#learning) to review confirmed plans, import older plans, and approve anonymized examples. Completion from demo checkpoints is marked separately. The Learning tab shows the active model version and exports approved examples as JSONL.
+
+Start the planner and Java with the Windows launchers so both use the private connection created in `customer-app/.local-run/`. Restart any services that were running before the Learning tab was added. For manual launches, set the same private `DONEEO_PLANNER_INTERNAL_TOKEN` on both backend processes.
+
+From the repository root, compare a downloaded export against the current model with the [local learning workflow](scripts/simulation/README.md#revue-des-cas-dapprentissage).
 
 ## Checks
 

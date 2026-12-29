@@ -1,0 +1,1573 @@
+[
+  {
+    "id": "RC01",
+    "category": "recurring",
+    "locale": "fr",
+    "request": "Je voudrais du ménage pour mon 4 et demi à Verdun, tous les lundis de 10 h à midi pendant six semaines. Cuisine, salle de bain, planchers. J’ai déjà l’aspirateur eau et poussière et les produits. Si un lundi férié tombe dans la série, demander avant de déplacer.",
+    "borough": "Verdun",
+    "tasks": [
+      {
+        "label": "Nettoyer la cuisine",
+        "signals": [
+          "cuisine",
+          "kitchen"
+        ]
+      },
+      {
+        "label": "Nettoyer la salle de bain",
+        "signals": [
+          "salle de bain",
+          "bathroom"
+        ]
+      },
+      {
+        "label": "Nettoyer les planchers",
+        "signals": [
+          "planchers",
+          "floor cleaning",
+          "mop"
+        ]
+      }
+    ],
+    "dateOffsetDays": 4,
+    "durationMinutes": 120,
+    "minWorkers": 1,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Wet/dry vacuum",
+        "source": "provided"
+      }
+    ],
+    "recurring": {
+      "frequency": "weekly",
+      "occurrences": 6
+    }
+  },
+  {
+    "id": "RC02",
+    "category": "recurring",
+    "locale": "fr",
+    "request": "Aux deux semaines, quatre samedis, je voudrais quelqu’un pour faire mon épicerie et déposer les sacs à ma porte à Anjou. Je fournis la liste et paie le magasin directement. Pas de remplacement pour les produits avec allergènes sans me texter. Le premier samedi, je suis libre après 11 h.",
+    "borough": "Anjou",
+    "tasks": [
+      {
+        "label": "Récupérer l’épicerie",
+        "signals": [
+          "épicerie",
+          "grocery",
+          "groceries"
+        ]
+      },
+      {
+        "label": "Déposer les sacs à domicile",
+        "signals": [
+          "déposer les sacs",
+          "drop-off",
+          "deliver",
+          "livraison"
+        ]
+      }
+    ],
+    "dateOffsetDays": 9,
+    "durationMinutes": 75,
+    "minWorkers": 1,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [],
+    "recurring": {
+      "frequency": "biweekly",
+      "occurrences": 4
+    }
+  },
+  {
+    "id": "RC03",
+    "category": "recurring",
+    "locale": "fr",
+    "request": "Besoin d’une marche pour mon chien le mardi à 17h pour 5 semaines sur le Plateau. C’est un seul chien moyen, laisse et harnais sur place. J’aimerais que la même personne vienne quand c’est possible. Si le mardi marche pu, proposer un créneau avant de confirmer.",
+    "borough": "Le Plateau-Mont-Royal",
+    "tasks": [
+      {
+        "label": "Promener le chien",
+        "signals": [
+          "promener",
+          "dog walking",
+          "walk the dog",
+          "chien"
+        ]
+      }
+    ],
+    "dateOffsetDays": 5,
+    "durationMinutes": 45,
+    "minWorkers": 1,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [],
+    "recurring": {
+      "frequency": "weekly",
+      "occurrences": 5
+    }
+  },
+  {
+    "id": "RC04",
+    "category": "recurring",
+    "locale": "fr",
+    "request": "Trois visites mensuelles à Lachine. Une personne descend des boîtes de vêtements légères au rangement avec mon diable, puis note ce qui est rangé. Immeuble avec ascenseur, idéalement le deuxième dimanche en avant-midi. La première visite ne peut pas être avant le 13 décembre.",
+    "borough": "Lachine",
+    "tasks": [
+      {
+        "label": "Descendre et ranger les boîtes",
+        "signals": [
+          "boîtes",
+          "boxes",
+          "storage",
+          "rangement"
+        ]
+      },
+      {
+        "label": "Noter le contenu rangé",
+        "signals": [
+          "noter",
+          "inventaire",
+          "inventory",
+          "list"
+        ]
+      }
+    ],
+    "dateOffsetDays": 10,
+    "durationMinutes": 90,
+    "minWorkers": 1,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Hand truck",
+        "source": "provided"
+      }
+    ],
+    "recurring": {
+      "frequency": "monthly",
+      "occurrences": 3
+    }
+  },
+  {
+    "id": "RC05",
+    "category": "recurring",
+    "locale": "fr",
+    "request": "Chaque jeudi pour cinq semaines, besoin que quelqu’un mette les bacs de recyclage de mon petit plex dans Hochelaga au bord du trottoir, puis les ramène selon l’heure de collecte. J’ai déjà une petite barrière de balisage à placer si le passage est achalandé. Le jour de Noël, vérifier l’horaire de collecte avant de fixer l’heure.",
+    "borough": "Mercier - Hochelaga-Maisonneuve",
+    "tasks": [
+      {
+        "label": "Sortir les bacs de recyclage",
+        "signals": [
+          "recyclage",
+          "recycling bin",
+          "bac"
+        ]
+      },
+      {
+        "label": "Rentrer les bacs après la collecte",
+        "signals": [
+          "ramener",
+          "rentrer les bacs",
+          "after collection",
+          "bring back",
+          "return"
+        ]
+      }
+    ],
+    "dateOffsetDays": 7,
+    "durationMinutes": 60,
+    "minWorkers": 1,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Safety barrier kit",
+        "source": "provided"
+      }
+    ],
+    "recurring": {
+      "frequency": "weekly",
+      "occurrences": 5
+    }
+  },
+  {
+    "id": "RC06",
+    "category": "recurring",
+    "locale": "fr",
+    "request": "J’aurais besoin aux deux mercredis pour 4 passages de nettoyer les vitres intérieures de mon appartement d’Outremont, juste celles accessibles depuis l’intérieur. J’ai un escabeau stable. Je travaille de la maison à partir de midi, donc finir avant midi svp.",
+    "borough": "Outremont",
+    "tasks": [
+      {
+        "label": "Nettoyer les vitres intérieures",
+        "signals": [
+          "vitres",
+          "window cleaning",
+          "windows"
+        ]
+      }
+    ],
+    "dateOffsetDays": 6,
+    "durationMinutes": 90,
+    "minWorkers": 1,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Step ladder",
+        "source": "provided"
+      }
+    ],
+    "recurring": {
+      "frequency": "biweekly",
+      "occurrences": 4
+    }
+  },
+  {
+    "id": "RC07",
+    "category": "recurring",
+    "locale": "fr",
+    "request": "Peux-tu me trouver qqun à Villeray pour ramasser mes sacs de lavage à l’entrée, les déposer à la buanderie puis me rapporter le linge plié, chaque lundi soir pendant deux mois, soit huit passages? Buanderie à 400 m. Pas de séchage chaud pour les 2 sacs bleus.",
+    "borough": "Villeray - Saint-Michel - Parc-Extension",
+    "tasks": [
+      {
+        "label": "Collecter le linge sale",
+        "signals": [
+          "lavage",
+          "linge",
+          "laundry"
+        ]
+      },
+      {
+        "label": "Rapporter le linge plié",
+        "signals": [
+          "linge plié",
+          "folded",
+          "rapport",
+          "return"
+        ]
+      }
+    ],
+    "dateOffsetDays": 11,
+    "durationMinutes": 60,
+    "minWorkers": 1,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [],
+    "recurring": {
+      "frequency": "weekly",
+      "occurrences": 8
+    }
+  },
+  {
+    "id": "RC08",
+    "category": "recurring",
+    "locale": "fr",
+    "request": "Je gère un duplex à Pierrefonds. Je veux un technicien HVAC qualifié une fois par mois pour trois visites d’hiver, vérifier l’état des filtres de la ventilation, puis remplacer seulement si besoin. S'il faut acheter un filtre MERV 8, me faire approuver le prix d’abord. Vendredi vers 13 h, salle mécanique accessible par la porte arrière.",
+    "borough": "Pierrefonds - Roxboro",
+    "tasks": [
+      {
+        "label": "Vérifier la ventilation et son filtre",
+        "signals": [
+          "hvac",
+          "ventilation",
+          "filtre",
+          "filter"
+        ]
+      },
+      {
+        "label": "Remplacer le filtre si nécessaire avec approbation",
+        "signals": [
+          "remplacer",
+          "replacement",
+          "replace",
+          "approval",
+          "approuver"
+        ]
+      }
+    ],
+    "dateOffsetDays": 15,
+    "durationMinutes": 90,
+    "minWorkers": 1,
+    "customerHelps": false,
+    "requiredTrade": "Heating and ventilation",
+    "equipment": [
+      {
+        "name": "Air filter",
+        "source": "purchase"
+      }
+    ],
+    "recurring": {
+      "frequency": "monthly",
+      "occurrences": 3
+    }
+  },
+  {
+    "id": "RC09",
+    "category": "recurring",
+    "locale": "fr",
+    "request": "On veut faire nettoyer les petits tapis amovibles du hall de notre immeuble à Montréal-Nord trois fois, une fois par mois, le samedi matin. Il faut louer une machine à tapis si la personne n’en a pas. La première date doit être après le 18 décembre et on veut le coût de chaque visite avant de confirmer.",
+    "borough": "Montréal-Nord",
+    "tasks": [
+      {
+        "label": "Nettoyer les tapis du hall",
+        "signals": [
+          "tapis",
+          "carpet cleaning",
+          "carpet extractor",
+          "rugs"
+        ]
+      }
+    ],
+    "dateOffsetDays": 16,
+    "durationMinutes": 120,
+    "minWorkers": 1,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Carpet extractor",
+        "source": "rental"
+      }
+    ],
+    "recurring": {
+      "frequency": "monthly",
+      "occurrences": 3
+    }
+  },
+  {
+    "id": "RC10",
+    "category": "recurring",
+    "locale": "fr",
+    "request": "À Pointe-aux-Trembles ma mère aimerait de l’aide, pas de soins, pour sortir une petite poubelle et arroser ses plantes, quatre mardis de suite à 15 h. Elle répond à la porte. Sauf le premier mardi, si 15 h est plein on peut faire 16 h.",
+    "borough": "Rivière-des-Prairies - Pointe-aux-Trembles",
+    "tasks": [
+      {
+        "label": "Sortir la petite poubelle",
+        "signals": [
+          "poubelle",
+          "garbage",
+          "trash"
+        ]
+      },
+      {
+        "label": "Arroser les plantes",
+        "signals": [
+          "arroser",
+          "plantes",
+          "water the plants"
+        ]
+      }
+    ],
+    "dateOffsetDays": 12,
+    "durationMinutes": 60,
+    "minWorkers": 1,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [],
+    "recurring": {
+      "frequency": "weekly",
+      "occurrences": 4
+    }
+  },
+  {
+    "id": "RC11",
+    "category": "recurring",
+    "locale": "en",
+    "request": "I’m recovering from a wrist sprain and need weekly help checking my mailbox, bringing up grocery delivery left in the lobby, and taking the recycling downstairs for six Fridays around 5 pm near Ahuntsic. Elevator access. I’ll be home but can’t lift.",
+    "borough": "Ahuntsic-Cartierville",
+    "tasks": [
+      {
+        "label": "Bring groceries from the lobby",
+        "signals": [
+          "grocery",
+          "groceries",
+          "lobby"
+        ]
+      },
+      {
+        "label": "Take down the recycling",
+        "signals": [
+          "recycling",
+          "recyclage"
+        ]
+      },
+      {
+        "label": "Collect the mail",
+        "signals": [
+          "mailbox",
+          "mail",
+          "courrier"
+        ]
+      }
+    ],
+    "dateOffsetDays": 8,
+    "durationMinutes": 75,
+    "minWorkers": 1,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [],
+    "recurring": {
+      "frequency": "weekly",
+      "occurrences": 6
+    }
+  },
+  {
+    "id": "RC12",
+    "category": "recurring",
+    "locale": "en",
+    "request": "We need someone every second Sunday for five visits to vacuum and mop the common stairs and front landing in our NDG triplex. A wet/dry vacuum and mop are beside the entrance, and the only quiet window is 2–4 p.m. Please tell us if the same helper can do all five.",
+    "borough": "Côte-des-Neiges - Notre-Dame-de-Grâce",
+    "tasks": [
+      {
+        "label": "Vacuum and mop common stairs",
+        "signals": [
+          "vacuum",
+          "mop",
+          "common stairs",
+          "escalier"
+        ]
+      }
+    ],
+    "dateOffsetDays": 10,
+    "durationMinutes": 75,
+    "minWorkers": 1,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Wet/dry vacuum",
+        "source": "provided"
+      }
+    ],
+    "recurring": {
+      "frequency": "biweekly",
+      "occurrences": 5
+    }
+  },
+  {
+    "id": "RC13",
+    "category": "recurring",
+    "locale": "en",
+    "request": "Once a week for five weeks, can someone in Rosemont collect returns from our front desk and drop them at the nearby parcel counter? About six small parcels per visit, all labelled. Mondays before 4 p.m.; on statutory holidays, ask us first about the following business day.",
+    "borough": "Rosemont - La Petite-Patrie",
+    "tasks": [
+      {
+        "label": "Collect return parcels",
+        "signals": [
+          "returns",
+          "return parcels",
+          "parcel",
+          "colis"
+        ]
+      },
+      {
+        "label": "Drop parcels at the counter",
+        "signals": [
+          "parcel counter",
+          "drop-off",
+          "drop off",
+          "dépôt"
+        ]
+      }
+    ],
+    "dateOffsetDays": 18,
+    "durationMinutes": 90,
+    "minWorkers": 1,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [],
+    "recurring": {
+      "frequency": "weekly",
+      "occurrences": 5
+    }
+  },
+  {
+    "id": "RC14",
+    "category": "recurring",
+    "locale": "en",
+    "request": "Our Saint-Laurent community centre needs four monthly Thursday visits to move sealed donation boxes from reception into the ground-floor storage room and sort them by the labels already on the boxes. Approx 14 light boxes a visit. Our hand truck is available and the storage key stays with staff.",
+    "borough": "Saint-Laurent",
+    "tasks": [
+      {
+        "label": "Move boxes to the storage room",
+        "signals": [
+          "donation boxes",
+          "sealed boxes",
+          "boîtes",
+          "storage room"
+        ]
+      },
+      {
+        "label": "Sort boxes by existing labels",
+        "signals": [
+          "sort",
+          "label",
+          "trier",
+          "étiquette"
+        ]
+      }
+    ],
+    "dateOffsetDays": 14,
+    "durationMinutes": 90,
+    "minWorkers": 1,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Hand truck",
+        "source": "provided"
+      }
+    ],
+    "recurring": {
+      "frequency": "monthly",
+      "occurrences": 4
+    }
+  },
+  {
+    "id": "RC15",
+    "category": "recurring",
+    "locale": "en",
+    "request": "Our building in the Sud-Ouest wants three monthly cleaning visits for the heated indoor loading bay, Wednesdays after the last delivery at 4 p.m. Rent a pressure washer if the worker doesn't have one. Water and a floor drain are available, and the bay must reopen before 7 p.m.",
+    "borough": "Le Sud-Ouest",
+    "tasks": [
+      {
+        "label": "Clean the loading bay",
+        "signals": [
+          "loading bay",
+          "pressure wash",
+          "pression",
+          "cleaning"
+        ]
+      }
+    ],
+    "dateOffsetDays": 13,
+    "durationMinutes": 120,
+    "minWorkers": 1,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Pressure washer",
+        "source": "rental"
+      }
+    ],
+    "recurring": {
+      "frequency": "monthly",
+      "occurrences": 3
+    }
+  },
+  {
+    "id": "RC16",
+    "category": "recurring",
+    "locale": "en",
+    "request": "Need someone in LaSalle for six Sunday mornings to help my dad keep his hobby room organized: sort unopened supplies into the labelled bins and put empty cardboard boxes in recycling. No ladder or heavy loads. Same person if feasible; 9–11 a.m. is the window.",
+    "borough": "LaSalle",
+    "tasks": [
+      {
+        "label": "Organize hobby supplies",
+        "signals": [
+          "sort supplies",
+          "labelled bins",
+          "organize",
+          "ranger",
+          "tri"
+        ]
+      },
+      {
+        "label": "Recycle the empty cardboard boxes",
+        "signals": [
+          "cardboard",
+          "empty boxes",
+          "recycling",
+          "carton"
+        ]
+      }
+    ],
+    "dateOffsetDays": 17,
+    "durationMinutes": 120,
+    "minWorkers": 1,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [],
+    "recurring": {
+      "frequency": "weekly",
+      "occurrences": 6
+    }
+  },
+  {
+    "id": "RC17",
+    "category": "recurring",
+    "locale": "en",
+    "request": "For a vacant downtown condo in Ville-Marie, I want a licensed plumber to inspect the same recurring under-sink drip once a month for three months and send me a note after each visit. Do not replace anything before I agree on the price. Wednesday afternoons; the concierge can let them in.",
+    "borough": "Ville-Marie",
+    "tasks": [
+      {
+        "label": "Inspect the recurring under-sink drip",
+        "signals": [
+          "drip",
+          "leak inspection",
+          "sink",
+          "fuite"
+        ]
+      },
+      {
+        "label": "Send the findings after each visit",
+        "signals": [
+          "report",
+          "findings",
+          "send me",
+          "note",
+          "compte rendu"
+        ]
+      }
+    ],
+    "dateOffsetDays": 20,
+    "durationMinutes": 75,
+    "minWorkers": 1,
+    "customerHelps": false,
+    "requiredTrade": "Plumbing",
+    "equipment": [],
+    "recurring": {
+      "frequency": "monthly",
+      "occurrences": 3
+    }
+  },
+  {
+    "id": "RC18",
+    "category": "recurring",
+    "locale": "en",
+    "request": "Our Verdun pop-up needs a helper every other Saturday through four dates to put the display racks back together and check that all fasteners are snug before opening, 8 to 9:30 a.m. Racks are on site and so is a cordless screwdriver. Nothing gets mounted to a wall.",
+    "borough": "Verdun",
+    "tasks": [
+      {
+        "label": "Reassemble the display racks",
+        "signals": [
+          "display racks",
+          "assemble",
+          "garment rack",
+          "montage"
+        ]
+      },
+      {
+        "label": "Check fasteners and stability",
+        "signals": [
+          "fasteners",
+          "stability",
+          "tighten",
+          "vis",
+          "stable"
+        ]
+      }
+    ],
+    "dateOffsetDays": 9,
+    "durationMinutes": 90,
+    "minWorkers": 1,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Cordless screwdriver",
+        "source": "provided"
+      }
+    ],
+    "recurring": {
+      "frequency": "biweekly",
+      "occurrences": 4
+    }
+  },
+  {
+    "id": "RC19",
+    "category": "recurring",
+    "locale": "en",
+    "request": "Can someone come for four Tuesday afternoons to put up and take down lightweight directional signs for a class in our Saint-Léonard hall? We have a step ladder and removable hooks, no drilling. We need the signs out before 2 p.m. and down at 4 p.m. each week.",
+    "borough": "Saint-Léonard",
+    "tasks": [
+      {
+        "label": "Put up the directional signs",
+        "signals": [
+          "directional signs",
+          "put up",
+          "install signs",
+          "affiches"
+        ]
+      },
+      {
+        "label": "Take the signs down after class",
+        "signals": [
+          "take down",
+          "remove signs",
+          "désinstaller",
+          "retirer"
+        ]
+      }
+    ],
+    "dateOffsetDays": 19,
+    "durationMinutes": 120,
+    "minWorkers": 1,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Step ladder",
+        "source": "provided"
+      }
+    ],
+    "recurring": {
+      "frequency": "weekly",
+      "occurrences": 4
+    }
+  },
+  {
+    "id": "RC20",
+    "category": "recurring",
+    "locale": "en",
+    "request": "There’s a five-week family trip. I need someone to water six indoor plants and bring in packages from the porch once a week in Île-Bizard. Thurs daytime only. They can use our watering can. Please ask me first if someone other than the usual helper needs access.",
+    "borough": "LÎle-Bizard - Sainte-Geneviève",
+    "tasks": [
+      {
+        "label": "Water the indoor plants",
+        "signals": [
+          "indoor plants",
+          "water plants",
+          "arroser"
+        ]
+      },
+      {
+        "label": "Bring packages inside",
+        "signals": [
+          "packages",
+          "porch",
+          "colis"
+        ]
+      }
+    ],
+    "dateOffsetDays": 21,
+    "durationMinutes": 60,
+    "minWorkers": 1,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [],
+    "recurring": {
+      "frequency": "weekly",
+      "occurrences": 5
+    }
+  },
+  {
+    "id": "CW01",
+    "category": "crew",
+    "locale": "fr",
+    "request": "Je veux déplacer une laveuse de 85 kg du sous-sol au rez-de-chaussée à Anjou. Escalier en L, pas d’ascenseur. J’ai des couvertures mais il faut un diable pour électroménager. Je peux ouvrir la porte, je peux pas porter. Il faut deux personnes vendredi en après-midi, sans raccordement.",
+    "borough": "Anjou",
+    "tasks": [
+      {
+        "label": "Monter la laveuse du sous-sol",
+        "signals": [
+          "laveuse",
+          "washing machine",
+          "washer"
+        ]
+      }
+    ],
+    "dateOffsetDays": 8,
+    "durationMinutes": 120,
+    "minWorkers": 2,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Appliance dolly",
+        "source": "rental"
+      },
+      {
+        "name": "Moving blankets",
+        "source": "provided"
+      }
+    ],
+    "recurring": false
+  },
+  {
+    "id": "CW02",
+    "category": "crew",
+    "locale": "fr",
+    "request": "Dans mon condo de Lachine samedi avant midi, mon sofa de 45 kg doit traverser le corridor vers l’autre chambre, même étage, ni marches ni démontage. J’ai un chariot à meubles et je peux porter l’autre bout. J’ai besoin d’une seule paire de bras, vérifier la largeur de la porte d’abord.",
+    "borough": "Lachine",
+    "tasks": [
+      {
+        "label": "Déplacer le sofa d’une chambre à l’autre",
+        "signals": [
+          "sofa",
+          "couch",
+          "canapé"
+        ]
+      }
+    ],
+    "dateOffsetDays": 9,
+    "durationMinutes": 90,
+    "minWorkers": 1,
+    "customerHelps": true,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Furniture dolly",
+        "source": "provided"
+      }
+    ],
+    "recurring": false
+  },
+  {
+    "id": "CW03",
+    "category": "crew",
+    "locale": "fr",
+    "request": "Il faut déplacer les meubles hors de ma salle à manger sur le Plateau et remplacer un plafonnier câblé avec un électricien licencié. Je fournis mon escabeau; dites-moi le prix avant d’acheter le plafonnier. J’ai besoin qu’une autre personne aide à dégager puis remettre les meubles, je ne peux pas porter.",
+    "borough": "Le Plateau-Mont-Royal",
+    "tasks": [
+      {
+        "label": "Déplacer et remettre les meubles",
+        "signals": [
+          "meubles",
+          "furniture"
+        ]
+      },
+      {
+        "label": "Remplacer le plafonnier câblé",
+        "signals": [
+          "plafonnier",
+          "ceiling light",
+          "light fixture"
+        ]
+      }
+    ],
+    "dateOffsetDays": 15,
+    "durationMinutes": 180,
+    "minWorkers": 2,
+    "customerHelps": false,
+    "requiredTrade": "Electrical",
+    "equipment": [
+      {
+        "name": "Step ladder",
+        "source": "provided"
+      },
+      {
+        "name": "Light fixture",
+        "source": "purchase"
+      }
+    ],
+    "recurring": false
+  },
+  {
+    "id": "CW04",
+    "category": "crew",
+    "locale": "fr",
+    "request": "Montage d’une petite foire dans un gymnase à Rosemont. Louer douze tables pliantes et les mettre dans les allées selon le plan, puis démonter après la foire. Entre 9 h et 10 h c’est serré; trois aides selon l’organisateur. Retrait par porte de service côté cour. Pas besoin d’électricité.",
+    "borough": "Rosemont - La Petite-Patrie",
+    "tasks": [
+      {
+        "label": "Mettre en place les tables pliantes",
+        "signals": [
+          "tables pliantes",
+          "folding event table",
+          "folding tables"
+        ]
+      },
+      {
+        "label": "Démonter la salle après la foire",
+        "signals": [
+          "démonter",
+          "démontage",
+          "tear down",
+          "take down",
+          "pack up"
+        ]
+      }
+    ],
+    "dateOffsetDays": 16,
+    "durationMinutes": 180,
+    "minWorkers": 3,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Folding event table",
+        "source": "rental"
+      },
+      {
+        "name": "Tool trolley",
+        "source": "rental"
+      }
+    ],
+    "recurring": false
+  },
+  {
+    "id": "CW05",
+    "category": "crew",
+    "locale": "fr",
+    "request": "Dans ma cuisine à LaSalle, retirer un vieux lavabo double assez lourd et poser le remplaçant déjà acheté. Je veux un plombier autorisé pour raccorder et tester la fuite, et une aide pour le poids et la protection du comptoir. J’ai une clé à tuyau; si un flexible est nécessaire, je veux approuver le prix.",
+    "borough": "LaSalle",
+    "tasks": [
+      {
+        "label": "Retirer et remettre l’évier double",
+        "signals": [
+          "lavabo",
+          "évier",
+          "sink"
+        ]
+      },
+      {
+        "label": "Raccorder la plomberie et tester l’étanchéité",
+        "signals": [
+          "raccorder",
+          "plomberie",
+          "plumbing",
+          "leak test",
+          "étanchéité"
+        ]
+      }
+    ],
+    "dateOffsetDays": 11,
+    "durationMinutes": 150,
+    "minWorkers": 2,
+    "customerHelps": false,
+    "requiredTrade": "Plumbing",
+    "equipment": [
+      {
+        "name": "Pipe wrench",
+        "source": "provided"
+      },
+      {
+        "name": "New supply line",
+        "source": "purchase"
+      }
+    ],
+    "recurring": false
+  },
+  {
+    "id": "CW06",
+    "category": "crew",
+    "locale": "fr",
+    "request": "Me faut 2 personnes pour reprendre une télé 65 pouces en magasin près de Saint-Léonard puis la livrer à mon 3e à Anjou. Marches étroites, pas d’ascenseur, aucune pose murale. Elle n’a plus sa boîte, louer une caisse rembourrée; j’ai les sangles. Je ne peux pas aider et j’ai pris la fenêtre 13 h à 17 h.",
+    "borough": "Saint-Léonard",
+    "tasks": [
+      {
+        "label": "Prendre livraison de la télé en magasin",
+        "signals": [
+          "télé",
+          "television",
+          "tv pickup",
+          "téléviseur"
+        ]
+      },
+      {
+        "label": "Transporter et monter la télé au 3e",
+        "signals": [
+          "troisième",
+          "3e",
+          "third floor",
+          "livrer",
+          "delivery"
+        ]
+      }
+    ],
+    "dateOffsetDays": 13,
+    "durationMinutes": 150,
+    "minWorkers": 2,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Padded TV case",
+        "source": "rental"
+      },
+      {
+        "name": "Cargo straps",
+        "source": "provided"
+      }
+    ],
+    "recurring": false
+  },
+  {
+    "id": "CW07",
+    "category": "crew",
+    "locale": "fr",
+    "request": "Dans le Sud-Ouest j’ai une grande armoire à assembler et maintenir debout à deux le temps de l’ancrer au mur. Deux personnes svp parce que je travaille pendant le rendez-vous. J’ai une perceuse. Pour le support de levage, la location est correcte; faire approuver les ancrages compatibles avant de les acheter.",
+    "borough": "Le Sud-Ouest",
+    "tasks": [
+      {
+        "label": "Assembler la grande armoire",
+        "signals": [
+          "armoire",
+          "wardrobe",
+          "cabinet assembly"
+        ]
+      },
+      {
+        "label": "Ancrer l’armoire au mur",
+        "signals": [
+          "ancrer",
+          "wall anchors",
+          "secure to the wall",
+          "anti-tip"
+        ]
+      }
+    ],
+    "dateOffsetDays": 19,
+    "durationMinutes": 120,
+    "minWorkers": 2,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Door lift",
+        "source": "rental"
+      },
+      {
+        "name": "Cordless drill",
+        "source": "provided"
+      },
+      {
+        "name": "Furniture anchors",
+        "source": "purchase"
+      }
+    ],
+    "recurring": false
+  },
+  {
+    "id": "CW08",
+    "category": "crew",
+    "locale": "fr",
+    "request": "Je suis à Sainte-Geneviève. Il faut sortir une vingtaine de sacs de jardin déjà remplis et empiler les branches basses, puis tout transporter au lieu de dépôt autorisé. Deux personnes, je ne peux pas soulever. Un coupe-bordure est dispo pour dégager le passage si utile, remorque à louer si nécessaire. Fin avant 11 h.",
+    "borough": "LÎle-Bizard - Sainte-Geneviève",
+    "tasks": [
+      {
+        "label": "Déplacer les sacs et les branches",
+        "signals": [
+          "sacs de jardin",
+          "branches",
+          "yard bags",
+          "yard waste"
+        ]
+      },
+      {
+        "label": "Transporter les résidus au dépôt autorisé",
+        "signals": [
+          "dépôt",
+          "drop-off",
+          "transport",
+          "disposal"
+        ]
+      }
+    ],
+    "dateOffsetDays": 17,
+    "durationMinutes": 180,
+    "minWorkers": 2,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Garden trimmer",
+        "source": "provided"
+      },
+      {
+        "name": "Utility trailer",
+        "source": "rental"
+      }
+    ],
+    "recurring": false
+  },
+  {
+    "id": "CW09",
+    "category": "crew",
+    "locale": "fr",
+    "request": "À Parc-Extension, j’aimerais remplacer une porte intérieure pleine de 50 kilos. Faire venir un menuisier et une deuxième personne pour sortir l’ancienne porte, tenir la nouvelle et l’ajuster. J’ai acheté la porte. Louer un lève-porte au besoin, je veux approuver le prix des nouvelles charnières avant l’achat.",
+    "borough": "Villeray - Saint-Michel - Parc-Extension",
+    "tasks": [
+      {
+        "label": "Déposer et enlever la vieille porte",
+        "signals": [
+          "vieille porte",
+          "ancienne porte",
+          "old door",
+          "remove door"
+        ]
+      },
+      {
+        "label": "Poser et ajuster la porte neuve",
+        "signals": [
+          "porte neuve",
+          "nouvelle porte",
+          "new door",
+          "hang door",
+          "ajuster"
+        ]
+      }
+    ],
+    "dateOffsetDays": 14,
+    "durationMinutes": 180,
+    "minWorkers": 2,
+    "customerHelps": false,
+    "requiredTrade": "Carpentry",
+    "equipment": [
+      {
+        "name": "Door lift",
+        "source": "rental"
+      },
+      {
+        "name": "Door hinges",
+        "source": "purchase"
+      }
+    ],
+    "recurring": false
+  },
+  {
+    "id": "CW10",
+    "category": "crew",
+    "locale": "fr",
+    "request": "Dans NDG on a un piano numérique et son meuble, 76 kg au total, à déplacer de la salle de répétition au local d’à côté. Pas d’escalier, à faire à deux après 18 h pour la répétition. On a des couvertures, louer un diable avec sangles si besoin. Je ne pourrai pas aider, avec ma main blessée.",
+    "borough": "Côte-des-Neiges - Notre-Dame-de-Grâce",
+    "tasks": [
+      {
+        "label": "Déplacer le piano numérique en protégeant le meuble",
+        "signals": [
+          "piano numérique",
+          "digital piano",
+          "keyboard stand",
+          "piano"
+        ]
+      }
+    ],
+    "dateOffsetDays": 20,
+    "durationMinutes": 120,
+    "minWorkers": 2,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Moving blankets",
+        "source": "provided"
+      },
+      {
+        "name": "Hand truck",
+        "source": "rental"
+      }
+    ],
+    "recurring": false
+  },
+  {
+    "id": "CW11",
+    "category": "crew",
+    "locale": "en",
+    "request": "Looking for a crew of three in downtown Montréal to load in a small art show, set up eight folding tables and move fifteen sealed artwork boxes from the loading bay upstairs via the freight elevator. Venue only allows access 7:30–9:30 a.m., and I cannot help. Need those tables rented and picked up beforehand.",
+    "borough": "Ville-Marie",
+    "tasks": [
+      {
+        "label": "Arrange and set up folding tables",
+        "signals": [
+          "folding tables",
+          "rental tables",
+          "tables pliantes"
+        ]
+      },
+      {
+        "label": "Move the artwork boxes upstairs",
+        "signals": [
+          "artwork",
+          "art boxes",
+          "freight elevator",
+          "sealed boxes"
+        ]
+      }
+    ],
+    "dateOffsetDays": 16,
+    "durationMinutes": 210,
+    "minWorkers": 3,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Tool trolley",
+        "source": "rental"
+      },
+      {
+        "name": "Folding event table",
+        "source": "rental"
+      }
+    ],
+    "recurring": false
+  },
+  {
+    "id": "CW12",
+    "category": "crew",
+    "locale": "en",
+    "request": "I need one mover in Verdun to help me carry a 42 kg solid wood dresser from a front room into a back bedroom. I can safely take the other end. Same floor, 80 cm doorway, drawers already out, I own a furniture dolly and moving blankets. Tuesday anytime between noon and 3.",
+    "borough": "Verdun",
+    "tasks": [
+      {
+        "label": "Move the solid wood dresser to the back bedroom",
+        "signals": [
+          "dresser",
+          "chest of drawers",
+          "commode"
+        ]
+      }
+    ],
+    "dateOffsetDays": 12,
+    "durationMinutes": 90,
+    "minWorkers": 1,
+    "customerHelps": true,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Furniture dolly",
+        "source": "provided"
+      },
+      {
+        "name": "Moving blankets",
+        "source": "provided"
+      }
+    ],
+    "recurring": false
+  },
+  {
+    "id": "CW13",
+    "category": "crew",
+    "locale": "en",
+    "request": "Can a two-person crew pick up a boxed chest freezer from a ground-floor store in Montréal-Nord and deliver it intact to my basement in Saint-Léonard? Seven straight stairs, wide door, tight 2–4 pm handover. I can't move it. Need a suitable van and appliance dolly if the team doesn’t bring them. No installation.",
+    "borough": "Montréal-Nord",
+    "tasks": [
+      {
+        "label": "Pick up the boxed freezer at the store",
+        "signals": [
+          "freezer",
+          "chest freezer",
+          "congélateur"
+        ]
+      },
+      {
+        "label": "Deliver the freezer to the basement",
+        "signals": [
+          "basement",
+          "sous-sol",
+          "freezer delivery",
+          "livraison"
+        ]
+      }
+    ],
+    "dateOffsetDays": 18,
+    "durationMinutes": 180,
+    "minWorkers": 2,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Appliance dolly",
+        "source": "rental"
+      },
+      {
+        "name": "Cargo van",
+        "source": "rental"
+      }
+    ],
+    "recurring": false
+  },
+  {
+    "id": "CW14",
+    "category": "crew",
+    "locale": "en",
+    "request": "At our Rivière-des-Prairies community office, I need a helper to clear two heavy filing cabinets out of the way and assist with on-site access while a licensed electrician checks an intermittent outlet behind them. Our site multimeter can be used if acceptable. Ask me first about any faceplate or replacement parts. Nobody else here can move the cabinets safely.",
+    "borough": "Rivière-des-Prairies - Pointe-aux-Trembles",
+    "tasks": [
+      {
+        "label": "Move the filing cabinets for access",
+        "signals": [
+          "filing cabinets",
+          "cabinets",
+          "classeur"
+        ]
+      },
+      {
+        "label": "Diagnose the intermittent outlet",
+        "signals": [
+          "outlet",
+          "electrical diagnostics",
+          "prise",
+          "électricien"
+        ]
+      }
+    ],
+    "dateOffsetDays": 19,
+    "durationMinutes": 150,
+    "minWorkers": 2,
+    "customerHelps": false,
+    "requiredTrade": "Electrical",
+    "equipment": [
+      {
+        "name": "Electrical multimeter",
+        "source": "provided"
+      },
+      {
+        "name": "Outlet faceplate",
+        "source": "purchase"
+      }
+    ],
+    "recurring": false
+  },
+  {
+    "id": "CW15",
+    "category": "crew",
+    "locale": "en",
+    "request": "We need two people to clean the communal room after an Outremont building event. One handles carpet extraction, the other wipes tables and vacuums the hard-floor meeting room. Wet/dry vacuum is ours, please rent the carpet machine. We have only 8–11 a.m. Thursday and the room must be ready for a booking at noon.",
+    "borough": "Outremont",
+    "tasks": [
+      {
+        "label": "Extract and clean the carpet",
+        "signals": [
+          "carpet extraction",
+          "carpet extractor",
+          "tapis"
+        ]
+      },
+      {
+        "label": "Wipe tables and vacuum the meeting room",
+        "signals": [
+          "wipe tables",
+          "hard-floor",
+          "meeting room",
+          "vacuum"
+        ]
+      }
+    ],
+    "dateOffsetDays": 21,
+    "durationMinutes": 180,
+    "minWorkers": 2,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Carpet extractor",
+        "source": "rental"
+      },
+      {
+        "name": "Wet/dry vacuum",
+        "source": "provided"
+      }
+    ],
+    "recurring": false
+  },
+  {
+    "id": "CW16",
+    "category": "crew",
+    "locale": "en",
+    "request": "In Pierrefonds I need a qualified HVAC technician to check our noisy air handler in a narrow mechanical room and a helper to clear the stored totes so the technician has a safe path. I’m available to unlock the unit, not to lift. Any replacement filter needs my approval first; step ladder is on-site.",
+    "borough": "Pierrefonds - Roxboro",
+    "tasks": [
+      {
+        "label": "Clear totes for the technician",
+        "signals": [
+          "totes",
+          "stored totes",
+          "bacs",
+          "clear access"
+        ]
+      },
+      {
+        "label": "Inspect the noisy air handler",
+        "signals": [
+          "air handler",
+          "hvac",
+          "ventilation",
+          "diagnostic"
+        ]
+      }
+    ],
+    "dateOffsetDays": 9,
+    "durationMinutes": 150,
+    "minWorkers": 2,
+    "customerHelps": false,
+    "requiredTrade": "Heating and ventilation",
+    "equipment": [
+      {
+        "name": "Step ladder",
+        "source": "provided"
+      },
+      {
+        "name": "Air filter",
+        "source": "purchase"
+      }
+    ],
+    "recurring": false
+  },
+  {
+    "id": "CW17",
+    "category": "crew",
+    "locale": "en",
+    "request": "We need two people for a Saturday evening office move in Saint-Laurent: load twelve labelled archive boxes and two empty desks into our company van, then unload at the new unit in Ahuntsic. We provide rated straps and a van; rent a furniture dolly if needed. No one from our office is available to carry.",
+    "borough": "Saint-Laurent",
+    "tasks": [
+      {
+        "label": "Load desks and archives into the van",
+        "signals": [
+          "archive boxes",
+          "desks",
+          "archives",
+          "bureaux"
+        ]
+      },
+      {
+        "label": "Unload at the new unit in Ahuntsic",
+        "signals": [
+          "ahuntsic",
+          "unload",
+          "décharger"
+        ]
+      }
+    ],
+    "dateOffsetDays": 23,
+    "durationMinutes": 150,
+    "minWorkers": 2,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Cargo straps",
+        "source": "provided"
+      },
+      {
+        "name": "Furniture dolly",
+        "source": "rental"
+      }
+    ],
+    "recurring": false
+  },
+  {
+    "id": "CW18",
+    "category": "crew",
+    "locale": "en",
+    "request": "Can one person help me box and take down nine lightweight holiday decorations at my Ahuntsic house Sunday afternoon? I can safely hold or pass the boxes on the floor. I have a stable step ladder. Please leave the decorations in labelled boxes in the spare room.",
+    "borough": "Ahuntsic-Cartierville",
+    "tasks": [
+      {
+        "label": "Take down holiday decorations",
+        "signals": [
+          "holiday decorations",
+          "décorations",
+          "take down"
+        ]
+      },
+      {
+        "label": "Box and label the decorations",
+        "signals": [
+          "labelled boxes",
+          "box and label",
+          "étiquette",
+          "sort"
+        ]
+      }
+    ],
+    "dateOffsetDays": 24,
+    "durationMinutes": 120,
+    "minWorkers": 1,
+    "customerHelps": true,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Step ladder",
+        "source": "provided"
+      }
+    ],
+    "recurring": false
+  },
+  {
+    "id": "CW19",
+    "category": "crew",
+    "locale": "en",
+    "request": "In Hochelaga, set up a large modular display in our street-level shop, then remove the packing crates to the back storage. The manufacturer calls for two people during assembly and I'm not able to help. Cordless drill in the shop, rent a below-one-metre work platform if required. Entry from 10 a.m. Thursday.",
+    "borough": "Mercier - Hochelaga-Maisonneuve",
+    "tasks": [
+      {
+        "label": "Assemble the large modular display",
+        "signals": [
+          "modular display",
+          "assemble display",
+          "display assembly",
+          "présentoir"
+        ]
+      },
+      {
+        "label": "Move packing crates to back storage",
+        "signals": [
+          "packing crates",
+          "crates",
+          "back storage",
+          "caisses"
+        ]
+      }
+    ],
+    "dateOffsetDays": 14,
+    "durationMinutes": 150,
+    "minWorkers": 2,
+    "customerHelps": false,
+    "requiredTrade": null,
+    "equipment": [
+      {
+        "name": "Portable work platform",
+        "source": "rental"
+      },
+      {
+        "name": "Cordless drill",
+        "source": "provided"
+      }
+    ],
+    "recurring": false
+  },
+  {
+    "id": "CW20",
+    "category": "crew",
+    "locale": "en",
+    "request": "I need a qualified general contractor to replace damaged dry wall panels in a ground-floor Rosemont office, and two crew members to carry in the large panels and keep the area clear. Contractor confirmed there are no hazardous materials. Give me a separate approval for the panels purchase and any rental lift or dust extractor before going ahead.",
+    "borough": "Rosemont - La Petite-Patrie",
+    "tasks": [
+      {
+        "label": "Replace damaged drywall panels",
+        "signals": [
+          "drywall",
+          "dry wall",
+          "gypsum",
+          "gypse",
+          "panneaux"
+        ]
+      },
+      {
+        "label": "Bring in the panels and clear the work area",
+        "signals": [
+          "carry",
+          "material handling",
+          "clear",
+          "working area",
+          "zone de travail"
+        ]
+      }
+    ],
+    "dateOffsetDays": 30,
+    "durationMinutes": 210,
+    "minWorkers": 3,
+    "customerHelps": false,
+    "requiredTrade": "General contracting",
+    "equipment": [
+      {
+        "name": "Drywall lift",
+        "source": "rental"
+      },
+      {
+        "name": "Dust extractor",
+        "source": "rental"
+      },
+      {
+        "name": "Drywall panels",
+        "source": "purchase"
+      }
+    ],
+    "recurring": false
+  }
+]

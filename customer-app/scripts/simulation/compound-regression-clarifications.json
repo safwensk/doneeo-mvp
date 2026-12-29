@@ -1,0 +1,49 @@
+{
+  "MT01": {
+    "handling_access": "Clear level path, two wide doors and no stairs",
+    "handling_size_weight": "Compact standard sofa, approximately 23 kg",
+    "delivery_item_size": "55 inch screen, approximately 20 kg",
+    "delivery_item_weight": "Approximately 20 kg",
+    "delivery_packaging": false,
+    "delivery_pickup_access": "Ground floor, clear level path, loading at the door",
+    "delivery_dropoff_access": "Ground floor, clear level path, short walk from the curb"
+  },
+  "MT02": {
+    "dishwasher_model": "24-inch dishwasher, 60 cm wide and 42 kg; the opening has been measured",
+    "dishwasher_details": "24-inch dishwasher, 60 cm wide and 42 kg",
+    "dishwasher_access_fit": "Yes — measurements checked",
+    "dishwasher_connection_scope": "New or modified connections",
+    "dishwasher_power_connection": "Plug-in outlet",
+    "dishwasher_parts": "No — parts needed",
+    "old_dishwasher": true,
+    "old_dishwasher_removal": "Take it away for recycling",
+    "stop_1_floor": "Ground floor",
+    "stop_1_elevator": false,
+    "stop_2_floor": "2nd floor",
+    "stop_2_elevator": false,
+    "handling_access": "Clear indoor staircase to the basement garage; handrail and landing are unobstructed",
+    "handling_size_weight": "10 boxes, each 8 kg or less",
+    "handling_contents": "Ordinary household items",
+    "handling_origin": "Apartment above the basement garage",
+    "handling_destination": "Basement garage in the same property"
+  },
+  "MT03": {
+    "compound_3_carpet_surface": "One 3 by 4 metre synthetic carpet. The care label allows wet extraction.",
+    "compound_4_key_handoff": "Drop all keys into the landlord's marked lockbox at the apartment entrance, then send me a photo."
+  },
+  "MT07": {
+    "compound_3_dimmer_model": "One existing dimmer for dimmable LED bulbs. Please confirm model compatibility and ask me to approve any purchase.",
+    "compound_4_anchoring": "The furniture instructions require anti-tip anchoring. The hardware is included and the wall has studs behind drywall."
+  },
+  "MT08": {
+    "compound_3_washing_access": "One 12 square metre patio. A working exterior tap and power outlet are beside the door.",
+    "compound_4_fitting": "One missing factory bolt. Please check the model onsite and confirm compatibility and price with me before buying."
+  },
+  "MT19": {
+    "compound_1_pickup_release": "The grocery order is prepaid and ready at the pickup counter under reference SIM-MT19."
+  },
+  "MT23": {
+    "compound_1_dimmer_model": "One existing dimmer controlling dimmable LED bulbs. Have the electrician confirm the compatible replacement and show me the price before purchase.",
+    "compound_3_donation_acceptance": "The centre has accepted the rug and will receive it at the staffed donation counter."
+  }
+}

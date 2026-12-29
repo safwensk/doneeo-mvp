@@ -41,8 +41,10 @@ public class CustomerAccounts {
 
     @GetMapping("/session")
     public Map<String, Object> session(Authentication authentication, CsrfToken csrf) {
-        User user = authentication == null ? null : findUser(authentication.getName());
+        boolean admin = AdminAccess.isAdmin(authentication);
+        User user = authentication == null || admin ? null : findUser(authentication.getName());
         return Map.of("user", user == null ? Map.of() : user,
+                "admin", admin,
                 "csrfToken", csrf.getToken(), "csrfHeader", csrf.getHeaderName());
     }
 

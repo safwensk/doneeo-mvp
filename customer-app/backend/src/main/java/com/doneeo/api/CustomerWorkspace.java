@@ -21,11 +21,13 @@ public class CustomerWorkspace {
     private final JdbcTemplate database;
     private final ObjectMapper json;
     private final PlannerGateway planner;
+    private final WorkspaceRoster roster;
 
-    public CustomerWorkspace(JdbcTemplate database, ObjectMapper json, PlannerGateway planner) {
+    public CustomerWorkspace(JdbcTemplate database, ObjectMapper json, PlannerGateway planner, WorkspaceRoster roster) {
         this.database = database;
         this.json = json;
         this.planner = planner;
+        this.roster = roster;
     }
 
     @Transactional
@@ -99,7 +101,9 @@ public class CustomerWorkspace {
                 throw bad("This question has changed. Reopen your saved conversation before answering.");
             }
             if ("boolean".equals(answeredQuestion.path("type").asText()) && !answer.isBoolean()) {
-                throw bad("Choose Yes or No for this question.");
+                throw bad("customer_help".equals(questionId)
+                        ? "Choose ‘I can help’ or ‘Doneeo can handle it.’"
+                        : "Choose Yes or No for this question.");
             }
         }
 
@@ -116,7 +120,13 @@ public class CustomerWorkspace {
         }
         if (answeredQuestion != null) {
             addMessage(discussion, "assistant", answeredQuestion.path("label").asText());
-            addMessage(discussion, "user", answer.isBoolean() ? (answer.asBoolean() ? "Yes" : "No") : answer.asText());
+            String reply = answer.asText();
+            if (answer.isBoolean()) {
+                reply = "customer_help".equals(questionId)
+                        ? (answer.asBoolean() ? "I can help" : "Doneeo can handle it")
+                        : (answer.asBoolean() ? "Yes" : "No");
+            }
+            addMessage(discussion, "user", reply);
         }
         result.set("discussion", discussion);
         save(accountId, result);
@@ -129,8 +139,38 @@ public class CustomerWorkspace {
     @Transactional(timeout = 180)
     public JsonNode operation(String accountId, JsonNode input) {
         String action = input.path("action").asText();
+        if ("quote_work_order".equals(action)) {
+            String workCase = input.path("workCaseId").asText();
+            requireOwnership(accountId, workCase);
+            ObjectNode quote = (ObjectNode) planner.call("/api/operations", input).deepCopy();
+            var saved = json.readTree(database.queryForObject(
+                    "SELECT planner_result FROM customer_workspaces WHERE work_case_id=? AND account_id=?",
+                    String.class, workCase, accountId));
+            if (!saved.path("requirementContractRef").asText("").equals(input.path("requirementContractRef").asText(""))
+                    || saved.path("stateVersion").asLong(-1) != input.path("expectedStateVersion").asLong(-2)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Refresh the latest plan before checking availability.");
+            }
+            quote.set("catalogueCheck", roster.check(saved, quote));
+            return quote;
+        }
+        // Serialize order writes for the account, including completion retries.
+        database.update("UPDATE customer_accounts SET id=id WHERE id=?", accountId);
+        if ("preview_execution".equals(action)) {
+            String reference = input.path("reference").asText();
+            requireOrderOwnership(accountId, reference);
+            ObjectNode snapshot = loadOrderSnapshot(reference);
+            if (PreviewOrderExecution.advance(snapshot, input)) {
+                JsonNode result = planner.call("/api/operations", input);
+                if (!result.path("ok").asBoolean()) {
+                    throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Doneeo could not record this preview checkpoint.");
+                }
+                saveOrderSnapshot(reference, snapshot);
+            }
+            return json.createObjectNode().put("ok", true).put("executionStatus", snapshot.path("executionStatus").asText());
+        }
         String reference;
         String workCase;
+        ObjectNode completion = null;
         if ("create_work_order".equals(action)) {
             JsonNode payload = input.path("payload");
             workCase = payload.path("work_case_id").asText();
@@ -143,22 +183,33 @@ public class CustomerWorkspace {
             if (!existing.isEmpty() && !accountId.equals(existing.getFirst())) throw missing();
         } else if ("work_order_status".equals(action) && "completed".equals(input.path("status").asText())) {
             reference = input.path("reference").asText();
-            var owned = database.query(
-                    "SELECT work_case_id FROM customer_work_orders WHERE public_reference=? AND account_id=?",
-                    (row, index) -> row.getString(1), reference, accountId);
-            if (owned.isEmpty()) throw missing();
-            workCase = owned.getFirst();
+            workCase = requireOrderOwnership(accountId, reference);
+            completion = loadOrderSnapshot(reference);
+            if (!PreviewOrderExecution.requireVerifiedForCompletion(completion)) {
+                return json.createObjectNode().put("ok", true).put("executionStatus", "completed");
+            }
         } else {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "This action is not available in the customer workspace.");
         }
         JsonNode result = planner.call("/api/operations", input);
+        if (!result.path("ok").asBoolean() || "create_work_order".equals(action)
+                && !reference.equals(result.path("reference").asText())) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Doneeo could not confirm the saved work order.");
+        }
         if ("create_work_order".equals(action)) {
             Integer found = database.queryForObject("SELECT COUNT(*) FROM customer_work_orders WHERE public_reference=?",
                     Integer.class, reference);
             if (found == null || found == 0) {
                 database.update("INSERT INTO customer_work_orders(public_reference,account_id,work_case_id) VALUES (?,?,?)",
                         reference, accountId, workCase);
+                ObjectNode snapshot = new WorkOrderSnapshot(json).fromCheckout(input.path("payload"));
+                database.update("INSERT INTO customer_work_order_snapshots(public_reference,snapshot_json) VALUES (?,?)",
+                        reference, json.writeValueAsString(snapshot));
             }
+        } else if (completion != null) {
+            completion.put("executionStatus", "completed");
+            completion.put("completedAt", Instant.now().toString());
+            saveOrderSnapshot(reference, completion);
         }
         JsonNode control = result.path("control");
         if (control.isObject()) {
@@ -172,6 +223,23 @@ public class CustomerWorkspace {
             save(accountId, updated);
         }
         return result;
+    }
+
+    private ObjectNode loadOrderSnapshot(String reference) {
+        var records = database.query("SELECT snapshot_json FROM customer_work_order_snapshots WHERE public_reference=?",
+                (row, index) -> row.getString(1), reference);
+        if (records.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT, "This order needs a saved task plan before execution.");
+        return (ObjectNode) json.readTree(records.getFirst());
+    }
+
+    private void saveOrderSnapshot(String reference, ObjectNode snapshot) {
+        database.update("UPDATE customer_work_order_snapshots SET snapshot_json=? WHERE public_reference=?",
+                json.writeValueAsString(snapshot), reference);
+    }
+
+    private String requireOrderOwnership(String accountId, String reference) {
+        return database.query("SELECT work_case_id FROM customer_work_orders WHERE public_reference=? AND account_id=?",
+                (row, index) -> row.getString(1), reference, accountId).stream().findFirst().orElseThrow(this::missing);
     }
 
     private void requireOwnership(String accountId, String workCase) {

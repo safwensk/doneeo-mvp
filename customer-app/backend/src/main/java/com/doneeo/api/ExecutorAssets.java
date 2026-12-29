@@ -45,20 +45,23 @@ public class ExecutorAssets {
     private final JdbcTemplate database;
     private final ExecutorNotifications notifications;
     private final boolean demo;
+    private final boolean localStorage;
     private final List<String> reviewers;
-    private final Path demoKeyPath;
+    private final Path localKeyPath;
     private SecretKeySpec key;
 
     public ExecutorAssets(JdbcTemplate database, ExecutorNotifications notifications,
                           @Value("${DONEEO_EXECUTOR_DEMO:false}") boolean demo,
+                          @Value("${DONEEO_EXECUTOR_LOCAL_STORAGE:false}") boolean localStorage,
                           @Value("${DONEEO_EXECUTOR_REVIEWERS:}") String reviewers,
                           @Value("${DONEEO_EXECUTOR_DOCUMENT_KEY:}") String configuredKey,
                           @Value("${DONEEO_DATA_DIR:../.local-run}") String dataDir) {
         this.database = database;
         this.notifications = notifications;
         this.demo = demo;
+        this.localStorage = localStorage;
         this.reviewers = Arrays.stream(reviewers.split(",")).map(String::strip).filter(s -> !s.isEmpty()).toList();
-        this.demoKeyPath = Path.of(dataDir, "executor-preview.key");
+        this.localKeyPath = Path.of(dataDir, "executor-preview.key");
         if (!configuredKey.isBlank()) key = aesKey(Base64.getDecoder().decode(configuredKey));
     }
 
@@ -132,6 +135,10 @@ public class ExecutorAssets {
     @GetMapping("/reviews/{account}/{kind}")
     public ResponseEntity<byte[]> reviewFile(Principal principal, @PathVariable String account, @PathVariable String kind) {
         requireReviewer(principal);
+        return credentialFile(account, kind);
+    }
+
+    ResponseEntity<byte[]> credentialFile(String account, String kind) {
         if ("photo".equals(kind)) throw missing();
         return file(account, kind(kind));
     }
@@ -140,7 +147,12 @@ public class ExecutorAssets {
     @Transactional
     public void review(Principal principal, @PathVariable String account, @PathVariable String kind, @RequestBody Review input) {
         requireReviewer(principal);
-        if (account.equals(principal.getName()) || "photo".equals(kind)) throw forbidden();
+        if (account.equals(principal.getName())) throw forbidden();
+        reviewCredential(account, kind, input);
+    }
+
+    void reviewCredential(String account, String kind, Review input) {
+        if ("photo".equals(kind)) throw forbidden();
         kind(kind);
         if (!"VERIFIED".equals(input.status()) && !"NEEDS_UPDATE".equals(input.status())) throw bad("Choose a review decision.");
         String note = ExecutorProfiles.text(input.note(), "the update needed", 400, "NEEDS_UPDATE".equals(input.status()));
@@ -177,7 +189,7 @@ public class ExecutorAssets {
         if (!canReview(principal.getName())) throw forbidden();
     }
 
-    private byte[] encrypt(byte[] data) {
+    byte[] encrypt(byte[] data) {
         byte[] iv = new byte[12];
         RANDOM.nextBytes(iv);
         byte[] sealed = cipher(Cipher.ENCRYPT_MODE, iv, data);
@@ -186,7 +198,7 @@ public class ExecutorAssets {
         return output;
     }
 
-    private byte[] decrypt(byte[] data) {
+    byte[] decrypt(byte[] data) {
         return cipher(Cipher.DECRYPT_MODE, Arrays.copyOf(data, 12), Arrays.copyOfRange(data, 12, data.length));
     }
 
@@ -202,20 +214,20 @@ public class ExecutorAssets {
 
     private synchronized SecretKeySpec storageKey() throws IOException {
         if (key != null) return key;
-        if (!demo) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Private uploads are awaiting configuration.");
-        if (Files.notExists(demoKeyPath)) {
-            Path directory = demoKeyPath.toAbsolutePath().getParent();
+        if (!demo && !localStorage) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Private uploads are awaiting configuration.");
+        if (Files.notExists(localKeyPath)) {
+            Path directory = localKeyPath.toAbsolutePath().getParent();
             Files.createDirectories(directory);
             byte[] generated = new byte[32];
             RANDOM.nextBytes(generated);
             if (Files.getFileStore(directory).supportsFileAttributeView("posix")) {
-                Files.createFile(demoKeyPath, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
-                Files.write(demoKeyPath, generated, StandardOpenOption.WRITE);
+                Files.createFile(localKeyPath, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
+                Files.write(localKeyPath, generated, StandardOpenOption.WRITE);
             } else {
-                Files.write(demoKeyPath, generated, StandardOpenOption.CREATE_NEW);
+                Files.write(localKeyPath, generated, StandardOpenOption.CREATE_NEW);
             }
         }
-        key = aesKey(Files.readAllBytes(demoKeyPath));
+        key = aesKey(Files.readAllBytes(localKeyPath));
         return key;
     }
 
@@ -224,7 +236,7 @@ public class ExecutorAssets {
         return new SecretKeySpec(bytes, "AES");
     }
 
-    private static byte[] decode(String data) {
+    static byte[] decode(String data) {
         if (data == null || data.length() > (MAX_FILE + 2) / 3 * 4) throw bad("Choose a file up to 2 MB.");
         try {
             byte[] decoded = Base64.getDecoder().decode(data);
@@ -235,7 +247,7 @@ public class ExecutorAssets {
         throw bad("Choose a valid file up to 2 MB.");
     }
 
-    private static String contentType(byte[] data) {
+    static String contentType(byte[] data) {
         if (startsWith(data, 0xff, 0xd8, 0xff)) return "image/jpeg";
         if (startsWith(data, 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return "image/png";
         if (startsWith(data, '%', 'P', 'D', 'F', '-')) return "application/pdf";
@@ -249,6 +261,12 @@ public class ExecutorAssets {
     }
 
     private static byte[] normalizePhoto(byte[] bytes) throws IOException {
+        return normalizePhoto(bytes, 640).content();
+    }
+
+    record NormalizedPhoto(byte[] content, int width, int height) {}
+
+    static NormalizedPhoto normalizePhoto(byte[] bytes, int maxSide) throws IOException {
         try (var stream = ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
             var readers = ImageIO.getImageReaders(stream);
             if (!readers.hasNext()) throw bad("Choose a readable photo.");
@@ -257,7 +275,7 @@ public class ExecutorAssets {
                 reader.setInput(stream, true, true);
                 int width = reader.getWidth(0), height = reader.getHeight(0);
                 if (width > 4000 || height > 4000) throw bad("Choose a photo no larger than 4000 pixels per side.");
-                int divisor = Math.max(1, (Math.max(width, height) + 639) / 640);
+                int divisor = Math.max(1, (Math.max(width, height) + maxSide - 1) / maxSide);
                 var params = reader.getDefaultReadParam();
                 params.setSourceSubsampling(divisor, divisor, 0, 0);
                 var source = reader.read(0, params);
@@ -266,8 +284,8 @@ public class ExecutorAssets {
                 graphics.drawImage(source, 0, 0, java.awt.Color.WHITE, null);
                 graphics.dispose();
                 var output = new ByteArrayOutputStream();
-                ImageIO.write(image, "jpeg", output);
-                return output.toByteArray();
+                if (!ImageIO.write(image, "jpeg", output)) throw new IOException("JPEG writer unavailable.");
+                return new NormalizedPhoto(output.toByteArray(), image.getWidth(), image.getHeight());
             } finally {
                 reader.dispose();
             }

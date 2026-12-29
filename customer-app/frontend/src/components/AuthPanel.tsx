@@ -6,7 +6,7 @@ export default function AuthPanel({ request, onClose, onSuccess, purpose = 'cust
   request: string;
   onClose?: () => void;
   onSuccess: (customer: Customer) => void;
-  purpose?: 'customer' | 'executor';
+  purpose?: 'customer' | 'executor' | 'rental-owner';
 }) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
@@ -16,10 +16,12 @@ export default function AuthPanel({ request, onClose, onSuccess, purpose = 'cust
   const [error, setError] = useState('');
   const panel = useRef<HTMLElement>(null);
   const isExecutor = purpose === 'executor';
-  const Heading = isExecutor ? 'h1' : 'h2';
+  const isRentalOwner = purpose === 'rental-owner';
+  const inline = isExecutor || isRentalOwner;
+  const Heading = inline ? 'h1' : 'h2';
 
   useEffect(() => {
-    if (isExecutor) return;
+    if (inline) return;
     const previous = document.activeElement as HTMLElement | null;
     document.body.classList.add('no-scroll');
     panel.current?.querySelector<HTMLInputElement>('input')?.focus();
@@ -27,7 +29,7 @@ export default function AuthPanel({ request, onClose, onSuccess, purpose = 'cust
       document.body.classList.remove('no-scroll');
       previous?.focus();
     };
-  }, [isExecutor]);
+  }, [inline]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -43,12 +45,12 @@ export default function AuthPanel({ request, onClose, onSuccess, purpose = 'cust
     }
   }
 
-  return <div className={isExecutor ? 'executor-auth' : 'auth-overlay'} onMouseDown={event => {
-    if (!isExecutor && event.target === event.currentTarget && !busy) onClose?.();
+  return <div className={inline ? 'executor-auth' : 'auth-overlay'} onMouseDown={event => {
+    if (!inline && event.target === event.currentTarget && !busy) onClose?.();
   }}>
-    <section ref={panel} className="auth-panel" role={isExecutor ? undefined : 'dialog'} aria-modal={isExecutor ? undefined : true}
+    <section ref={panel} className="auth-panel" role={inline ? undefined : 'dialog'} aria-modal={inline ? undefined : true}
       aria-labelledby="auth-title" onKeyDown={event => {
-        if (isExecutor) return;
+        if (inline) return;
         if (event.key === 'Escape' && !busy) onClose?.();
         if (event.key === 'Tab') {
           const controls = panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)');
@@ -64,11 +66,13 @@ export default function AuthPanel({ request, onClose, onSuccess, purpose = 'cust
           }
         }
       }}>
-      {!isExecutor && <button className="auth-close icon-button" aria-label="Close login" onClick={onClose} disabled={busy}><X /></button>}
-      {!isExecutor && <LockKeyhole className="auth-symbol" size={28} />}
+      {!inline && <button className="auth-close icon-button" aria-label="Close login" onClick={onClose} disabled={busy}><X /></button>}
+      {!inline && <LockKeyhole className="auth-symbol" size={28} />}
       <Heading id="auth-title">{isExecutor ? 'Create your Doneeo profile'
+        : isRentalOwner ? 'List your equipment'
         : mode === 'login' ? 'Let’s get your plan started.' : 'Your Doneeo account.'}</Heading>
       <p>{isExecutor ? (mode === 'login' ? 'Sign in or create an account to get started.' : 'Create your account to choose your Doneeo role.')
+        : isRentalOwner ? 'Sign in or create an account to set your rates, pickup location and availability.'
         : request ? 'I can help you work through this. Log in to keep your request and continue with Doneeo.'
           : 'Log in to start a request or continue your saved plan.'}</p>
       {request && <blockquote>{request}</blockquote>}
@@ -89,7 +93,7 @@ export default function AuthPanel({ request, onClose, onSuccess, purpose = 'cust
         {mode === 'register' && <small>Use at least 12 characters.</small>}
         {error && <p className="form-error" role="alert">{error}</p>}
         <button className="primary" type="submit" disabled={busy}>
-          {busy ? 'Continuing…' : mode === 'register' ? 'Create account and continue' : isExecutor ? 'Sign in' : 'Log in and continue'}
+          {busy ? 'Continuing…' : mode === 'register' ? 'Create account and continue' : inline ? 'Sign in' : 'Log in and continue'}
           <ArrowRight size={17} />
         </button>
       </form>
@@ -97,7 +101,7 @@ export default function AuthPanel({ request, onClose, onSuccess, purpose = 'cust
         setMode(mode === 'login' ? 'register' : 'login');
         setError('');
         setPassword('');
-      }}>{mode === 'login' ? 'New to Doneeo? Create an account' : isExecutor ? 'Already have an account? Sign in' : 'Already have an account? Log in'}</button>
+      }}>{mode === 'login' ? 'New to Doneeo? Create an account' : inline ? 'Already have an account? Sign in' : 'Already have an account? Log in'}</button>
     </section>
   </div>;
 }

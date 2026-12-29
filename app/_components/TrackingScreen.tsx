@@ -8,6 +8,7 @@ import { addMinutesToSchedule } from "../_domain/schedule-format";
 import { Badge } from "./ui/Badge";
 import { Button } from "./ui/Button";
 import { Card } from "./ui/Card";
+import { OrderReview } from "./OrderReview";
 
 type ExecutionStep = {
   stepId: string;
@@ -129,7 +130,7 @@ function GuidedSimulation({
             variant="primary"
             className="mt-2 w-full"
             onClick={completeSimulationAction}
-            disabled={bookingState === "saving" || bookingState === "saved"}
+            disabled={bookingState === "saving" || bookingState === "saved" || simulationActionLabel === "Replacement approval needed"}
           >
             {bookingState === "saving" ? "Creating completion report…" : simulationActionLabel}
             <span aria-hidden="true">→</span>
@@ -166,56 +167,6 @@ function GuidedSimulation({
   );
 }
 
-function DemoPayment({
-  finalTotal,
-  notification,
-  requestedSchedule,
-  completionDeadline,
-  chosen,
-  protectionCost,
-  paymentState,
-  authorizeDemoPayment,
-}: {
-  finalTotal: number;
-  notification: string;
-  requestedSchedule: string;
-  completionDeadline: string;
-  chosen: PlanOption;
-  protectionCost: number;
-  paymentState: PaymentState;
-  authorizeDemoPayment: () => void | Promise<void>;
-}) {
-  return (
-    <Card className="border-brand-200-r bg-brand-50-r/30">
-      <small className="text-[9px] font-bold tracking-[0.08em] text-brand-600-r">TEST CHECKOUT</small>
-      <h3 className="mt-1 text-lg font-bold text-ink-r">Authorize ${finalTotal} CAD</h3>
-      <p className="mt-1 text-xs text-muted-r">This prototype simulates payment. No card is requested and no real charge is made.</p>
-      {notification && <div className="mt-3 rounded-lg-r bg-[#eef5ff] px-3 py-2.5 text-xs font-semibold text-[#295c9c]">🔔 {notification}</div>}
-      <div className="mt-3 grid gap-1.5 border-y border-line-r py-3 text-xs text-muted-r">
-        <span className="flex justify-between">
-          Committed arrival <strong className="text-ink-r">{requestedSchedule}</strong>
-        </span>
-        <span className="flex justify-between">
-          Required completion <strong className="text-ink-r">{completionDeadline}</strong>
-        </span>
-        <span className="flex justify-between">
-          Selected service <strong className="text-ink-r">{chosen.name}</strong>
-        </span>
-        <span className="flex justify-between">
-          Service protection <strong className="text-ink-r">${protectionCost}</strong>
-        </span>
-        <span className="flex justify-between">
-          Total authorization <strong className="text-ink-r">${finalTotal} CAD</strong>
-        </span>
-      </div>
-      <Button variant="primary" size="lg" className="mt-4 bg-accent-r shadow-[0_9px_22px_rgba(255,107,53,0.35)]" onClick={authorizeDemoPayment} disabled={paymentState === "processing"}>
-        {paymentState === "processing" ? "Authorizing test payment…" : `Simulate payment · $${finalTotal}`}
-        <span aria-hidden="true">→</span>
-      </Button>
-    </Card>
-  );
-}
-
 function WorkOrderTracker({
   analysis,
   chosen,
@@ -247,8 +198,6 @@ function WorkOrderTracker({
   setIncidentNote,
   bookingState,
   confirmWorkOrder,
-  setProviderStatus,
-  setActiveCheckpoint,
   protectionCost,
   finalTotal,
 }: {
@@ -282,8 +231,6 @@ function WorkOrderTracker({
   setIncidentNote: Dispatch<SetStateAction<string>>;
   bookingState: BookingState;
   confirmWorkOrder: () => void | Promise<void>;
-  setProviderStatus: (status: ProviderStatus) => void;
-  setActiveCheckpoint: (checkpoint: number) => void;
   protectionCost: number;
   finalTotal: number;
 }) {
@@ -507,16 +454,7 @@ function WorkOrderTracker({
             <div className="grid gap-2">
               <Button
                 variant="primary"
-                onClick={() => {
-                  setProviderStatus("accepted");
-                  setActiveCheckpoint(3);
-                  setAlternateTimesVisible(false);
-                  setNotification(
-                    `Provider accepted. Service scheduled for ${requestedSchedule}${
-                      scheduleWindow?.deadlineTime ? ` with completion required by ${completionDeadline}` : " with no fixed completion deadline"
-                    }. Confirmation notifications sent.`,
-                  );
-                }}
+                onClick={advanceCheckpoint}
               >
                 Demo: provider accepts requested window <span aria-hidden="true">✓</span>
               </Button>
@@ -524,7 +462,7 @@ function WorkOrderTracker({
                 className="rounded-lg-r border border-[#d7a88e] bg-[#fff7f2] px-4 py-2.5 text-sm font-semibold text-[#934521]"
                 onClick={declineAndRematch}
               >
-                Demo: provider unavailable — show alternatives
+                Demo: selected provider declines
               </button>
             </div>
           ) : activeCheckpoint < jobCheckpoints.length - 1 ? (
@@ -902,6 +840,9 @@ export function TrackingScreen({
   completionDeadline,
   protectionCost,
   authorizeDemoPayment,
+  quoteRequesting,
+  quoteValidUntil,
+  refreshQuote,
   savedReference,
   dispatchAttempt,
   providerStatus,
@@ -923,8 +864,6 @@ export function TrackingScreen({
   incidentNote,
   setIncidentNote,
   confirmWorkOrder,
-  setProviderStatus,
-  setActiveCheckpoint,
   providerArrived,
   materialsReady,
   setMaterialsReady,
@@ -959,6 +898,9 @@ export function TrackingScreen({
   completionDeadline: string;
   protectionCost: number;
   authorizeDemoPayment: () => void | Promise<void>;
+  quoteRequesting: boolean;
+  quoteValidUntil: string | undefined;
+  refreshQuote: () => void;
   savedReference: string;
   dispatchAttempt: number;
   providerStatus: ProviderStatus;
@@ -980,8 +922,6 @@ export function TrackingScreen({
   incidentNote: string;
   setIncidentNote: Dispatch<SetStateAction<string>>;
   confirmWorkOrder: () => void | Promise<void>;
-  setProviderStatus: (status: ProviderStatus) => void;
-  setActiveCheckpoint: (checkpoint: number) => void;
   providerArrived: boolean;
   materialsReady: boolean;
   setMaterialsReady: Dispatch<SetStateAction<boolean>>;
@@ -996,6 +936,29 @@ export function TrackingScreen({
   error: string;
   restart: () => void;
 }) {
+  if (paymentState !== "authorized") {
+    return (
+      <OrderReview
+        analysis={analysis}
+        team={chosen}
+        stops={routeNodes}
+        requestedSchedule={requestedSchedule}
+        completionDeadline={completionDeadline}
+        protectionCost={protectionCost}
+        finalTotal={finalTotal}
+        processing={paymentState === "processing"}
+        notification={notification}
+        error={error}
+        onBack={() => setStage(2)}
+        onPay={authorizeDemoPayment}
+        quoteRequesting={quoteRequesting}
+        quoteValidUntil={quoteValidUntil}
+        refreshQuote={refreshQuote}
+        onRestart={restart}
+      />
+    );
+  }
+
   return (
     <section className="mx-auto max-w-[760px] px-[7%] pb-16 pt-10">
       <button onClick={() => setStage(2)} className="mb-6 text-sm text-muted-r transition-colors hover:text-ink-r">
@@ -1021,55 +984,40 @@ export function TrackingScreen({
           />
         )}
 
-        {paymentState !== "authorized" ? (
-          <DemoPayment
-            finalTotal={finalTotal}
-            notification={notification}
-            requestedSchedule={requestedSchedule}
-            completionDeadline={completionDeadline}
-            chosen={chosen}
-            protectionCost={protectionCost}
-            paymentState={paymentState}
-            authorizeDemoPayment={authorizeDemoPayment}
-          />
-        ) : (
-          <WorkOrderTracker
-            analysis={analysis}
-            chosen={chosen}
-            savedReference={savedReference}
-            dispatchAttempt={dispatchAttempt}
-            activeCheckpoint={activeCheckpoint}
-            jobCheckpoints={jobCheckpoints}
-            providerStatus={providerStatus}
-            sharedStopContacts={sharedStopContacts}
-            requestedSchedule={requestedSchedule}
-            scheduleWindow={scheduleWindow}
-            completionDeadline={completionDeadline}
-            notification={notification}
-            alternateTimesVisible={alternateTimesVisible}
-            setAlternateTimesVisible={setAlternateTimesVisible}
-            setAnswers={setAnswers}
-            setNotification={setNotification}
-            routeNodes={routeNodes}
-            estimatedRemaining={estimatedRemaining}
-            milestoneDurations={milestoneDurations}
-            activeTimelineStep={activeTimelineStep}
-            activeGateState={activeGateState}
-            setTaskGateConfirmations={setTaskGateConfirmations}
-            declineAndRematch={declineAndRematch}
-            executionGateBlocked={executionGateBlocked}
-            advanceCheckpoint={advanceCheckpoint}
-            taskGateBlocked={taskGateBlocked}
-            incidentNote={incidentNote}
-            setIncidentNote={setIncidentNote}
-            bookingState={bookingState}
-            confirmWorkOrder={confirmWorkOrder}
-            setProviderStatus={setProviderStatus}
-            setActiveCheckpoint={setActiveCheckpoint}
-            protectionCost={protectionCost}
-            finalTotal={finalTotal}
-          />
-        )}
+        <WorkOrderTracker
+          analysis={analysis}
+          chosen={chosen}
+          savedReference={savedReference}
+          dispatchAttempt={dispatchAttempt}
+          activeCheckpoint={activeCheckpoint}
+          jobCheckpoints={jobCheckpoints}
+          providerStatus={providerStatus}
+          sharedStopContacts={sharedStopContacts}
+          requestedSchedule={requestedSchedule}
+          scheduleWindow={scheduleWindow}
+          completionDeadline={completionDeadline}
+          notification={notification}
+          alternateTimesVisible={alternateTimesVisible}
+          setAlternateTimesVisible={setAlternateTimesVisible}
+          setAnswers={setAnswers}
+          setNotification={setNotification}
+          routeNodes={routeNodes}
+          estimatedRemaining={estimatedRemaining}
+          milestoneDurations={milestoneDurations}
+          activeTimelineStep={activeTimelineStep}
+          activeGateState={activeGateState}
+          setTaskGateConfirmations={setTaskGateConfirmations}
+          declineAndRematch={declineAndRematch}
+          executionGateBlocked={executionGateBlocked}
+          advanceCheckpoint={advanceCheckpoint}
+          taskGateBlocked={taskGateBlocked}
+          incidentNote={incidentNote}
+          setIncidentNote={setIncidentNote}
+          bookingState={bookingState}
+          confirmWorkOrder={confirmWorkOrder}
+          protectionCost={protectionCost}
+          finalTotal={finalTotal}
+        />
 
         {paymentState === "authorized" && providerStatus === "accepted" && (
           <OperationsControl

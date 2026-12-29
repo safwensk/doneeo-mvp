@@ -39,6 +39,7 @@ import type { RateCard } from "../layers/l12/settlement";
  * disruption becomes eligible for protection.
  */
 export const CAPACITY_LOCK_LEAD_MINUTES = 24 * 60;
+export const PREVIEW_QUOTE_VALID_MINUTES = 15;
 
 /**
  * Net lost capacity above which a cancellation is adjudicated rather than

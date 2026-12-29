@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { check, index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export const executors = sqliteTable("executors", {
   id: text("id").primaryKey(),
@@ -582,6 +582,8 @@ export const jobLearningCases = sqliteTable("job_learning_cases", {
   featuresJson: text("features_json").notNull(),
   labelSource: text("label_source", { enum: ["customer_confirmed_plan"] }).notNull().default("customer_confirmed_plan"),
   reviewStatus: text("review_status", { enum: ["pending", "approved", "rejected"] }).notNull().default("pending"),
+  reviewExamplesJson: text("review_examples_json").notNull().default("[]"),
+  reviewedAt: text("reviewed_at"),
   confirmedAt: text("confirmed_at").notNull(),
   completedAt: text("completed_at"),
   completionSource: text("completion_source", { enum: ["sample_checkpoints", "recorded_order_status"] }),
@@ -596,4 +598,43 @@ export const plannerAiAttempts = sqliteTable("planner_ai_attempts", {
   claimedAt: text("claimed_at").notNull(),
 }, (table) => [
   primaryKey({ columns: [table.workCaseId, table.scopeFingerprint] }),
+]);
+
+export const learningJobSheets = sqliteTable("learning_job_sheets", {
+  caseId: text("case_id").primaryKey().notNull(),
+  externalId: text("external_id").notNull().unique(),
+  contentHash: text("content_hash").notNull(),
+  title: text("title").notNull(),
+  requestText: text("request_text").notNull(),
+  tasksJson: text("tasks_json").notNull(),
+  examplesJson: text("examples_json").notNull(),
+  teachingJson: text("teaching_json"),
+  importedAt: text("imported_at").notNull(),
+}, (table) => [
+  index("learning_job_sheets_import_idx").on(table.importedAt, table.externalId),
+]);
+
+export const learningSheetQuestionHints = sqliteTable("learning_sheet_question_hints", {
+  caseId: text("case_id").notNull().references(() => learningJobSheets.caseId, { onDelete: "cascade" }),
+  action: text("action").notNull(),
+  questionKey: text("question_key").notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.caseId, table.action, table.questionKey] }),
+  index("learning_sheet_question_hints_action_idx").on(table.action, table.questionKey),
+]);
+
+export const jobLearningObservations = sqliteTable("job_learning_observations", {
+  workCaseId: text("work_case_id").notNull().references(() => workCases.workCaseId, { onDelete: "cascade" }),
+  stage: text("stage", { enum: ["intake", "local_plan", "architect", "plan_review", "plan_confirmed"] }).notNull(),
+  caseId: text("case_id").notNull(),
+  stateVersion: integer("state_version").notNull(),
+  outcome: text("outcome", { enum: ["needs_information", "blocked", "ready", "confirmed"] }).notNull(),
+  observationJson: text("observation_json").notNull(),
+  observedAt: text("observed_at").notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.workCaseId, table.stage] }),
+  index("job_learning_observations_latest_idx").on(table.stage, table.observedAt, table.caseId),
+  check("learning_observation_stage_check", sql`${table.stage} IN ('intake','local_plan','architect','plan_review','plan_confirmed')`),
+  check("learning_observation_state_version_check", sql`${table.stateVersion} > 0`),
+  check("learning_observation_outcome_check", sql`${table.outcome} IN ('needs_information','blocked','ready','confirmed')`),
 ]);

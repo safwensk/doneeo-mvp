@@ -47,6 +47,13 @@ export type PlannerAnalysis = {
   stops: string[];
   routeNodes: RouteNode[];
   scheduleWindow: ScheduleWindow | null;
+  visitSchedule?: {
+    visitsPerCycle: number;
+    firstDate?: string;
+    requestedWindows?: string;
+    attendancePhaseIds: string[];
+    returnCondition: string;
+  };
   preparation: PreparationStep[];
   items: string[];
   customerCanHelp: boolean | null;
@@ -74,6 +81,7 @@ export type JobFact = {
 };
 
 export type TaskPrimitive = {
+  coordinatedByDoneeo?: true;
   id: string;
   label: string;
   quantity: number;
@@ -97,7 +105,7 @@ export type ResourceGap = {
   id: string;
   name: string;
   kind: "tool" | "equipment" | "vehicle" | "material" | "consumable";
-  status: "customer_confirmed" | "executor_to_verify" | "purchase_required" | "rental_fallback";
+  status: "customer_confirmed" | "executor_to_verify" | "purchase_required" | "rental_fallback" | "rental_requested";
   resolution: string;
   estimatedCost: number;
 };
@@ -179,6 +187,8 @@ export type ScheduleWindow = {
   deadlineTime?: string;
   arrivalLabel: string;
   deadlineLabel?: string;
+  accessWindow?: { opensAt: string; closesAt: string };
+  arrivalIsFlexible?: true;
   /**
    * Derived backward from arrivalTime when the job needs preparation. This is
    * when the executor's day starts, NOT when the customer is owed anyone on

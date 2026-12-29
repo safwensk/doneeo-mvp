@@ -2,8 +2,12 @@ import { extractScheduleWindow, extractStreetAddresses, isCompositeDishwasherReq
 import { readServiceRecurrence } from "./recurrence";
 import { catalogKnowledgeFacts, catalogResourceIds, householdItemScope, questionsForRecognizedItems, recognizeHouseholdItems } from "./household-catalog";
 import { planCompoundHouseholdWork } from "./compound-household";
+import { compileOperations } from "./architect-operations";
+import { planTransfers } from "./transfer-route";
 import { planGroundedRouteWork } from "./grounded-route-work";
+import { planRecurringBinWork } from "./recurring-bin-work";
 import { requestedPlanOutcomes } from "./plan-scope";
+import { plumbingInspectionOnly, requestsInspectionReport } from "./plumbing-scope";
 
 export type WorkDomain =
   | "transport_handling"
@@ -51,7 +55,7 @@ const DOMAIN_DEFINITIONS: DomainDefinition[] = [
   { id: "elder_support", label: "Practical home support", qualification: "general_helper", pattern: /elder|senior|companionship|wellness visit|grocer|meal preparation|practical support visit/i },
   { id: "cleaning", label: "Home cleaning", qualification: "general_helper", pattern: /clean|vacuum|mop|sanitize|housekeeping/i },
   { id: "plumbing", label: "Plumbing", qualification: "licensed_professional", pattern: /plumb|pipe|faucet|tap\b|toilet|sink|drain|water line|water heater|leak/i },
-  { id: "electrical", label: "Electrical and lighting", qualification: "licensed_professional", pattern: /electric|wiring|outlet|socket|switch|breaker|circuit|hardwire|ceiling light|light fixture|light bulb|\bbulb\b|plug.in lamp|\blamp\b/i },
+  { id: "electrical", label: "Electrical and lighting", qualification: "licensed_professional", pattern: /electric|wiring|outlet|socket|switch|breaker|circuit|hardwire|ceiling light|light fixture|light bulb|\bbulbs?\b|\blamps?\b/i },
   { id: "appliance_installation", label: "Appliance installation", qualification: "skilled_executor", pattern: /dish\s*washer|washing machine|washer\b|dryer\b|refrigerator|fridge|freezer|stove|range\b|wall oven|\boven\b|cooker|appliance/i },
   { id: "painting", label: "Interior or exterior painting", qualification: "skilled_executor", pattern: /\bpaint(?:ing|ed)?\b|repaint|primer|wall colour|ceiling colour/i },
   { id: "yard_garden", label: "Yard and garden work", qualification: "general_helper", pattern: /lawn|grass|mow|garden|\bplant(?:ing|ed)?\b|hedge|yard|leaves|weeding|mulch/i },
@@ -62,7 +66,7 @@ const DOMAIN_DEFINITIONS: DomainDefinition[] = [
   { id: "general_maintenance", label: "General home maintenance", qualification: "skilled_executor", pattern: /repair|replace|change (?:a |the )?(?:lamp|bulb|door|handle)|caulk|seal|maintenance|fix/i },
 ];
 
-const RESOURCE_CATALOG: Record<string, EquipmentRequirement> = {
+export const RESOURCE_CATALOG: Record<string, EquipmentRequirement> = {
   vehicle: { id: "vehicle", name: "Cargo vehicle", purpose: "Transport items safely between route nodes", required: true, rentalEstimate: 85 },
   straps: { id: "straps", name: "Load straps", purpose: "Secure transported items", required: true, rentalEstimate: 12 },
   blankets: { id: "blankets", name: "Protective blankets", purpose: "Protect items and building surfaces", required: true, rentalEstimate: 15 },
@@ -133,6 +137,31 @@ function streetAddressCount(text: string) {
   return extractStreetAddresses(text).length;
 }
 
+function requestedLightChange(analysis: Pick<PlannerAnalysis, "sourceText" | "extractedAnswers">) {
+  const outcome = requestedPlanOutcomes(analysis.sourceText).find(task => task.action === "repair"
+    && /\b(?:lamps?|bulbs?|light fixtures?)\b/i.test(task.clause));
+  if (!outcome) return;
+  const scope = String(analysis.extractedAnswers.electrical_scope ?? analysis.extractedAnswers.lamp_change_scope ?? "");
+  const wiring = /\b(?:hardwir\w*|fixtures?|switch(?:es)?|outlets?|circuits?|panels?|wiring)\b/i;
+  const scopeConfirmsBulbs = /\b(?:bulbs?|plug[- ]in lamps?)\b/i.test(scope) && !/\b(?:no|not|unsure)\b/i.test(scope);
+  const simple = !wiring.test(`${analysis.sourceText} ${scope}`)
+    && (scopeConfirmsBulbs || /\b(?:bulbs?|plug[- ]in lamps?)\b/i.test(outcome.clause));
+  const component = /\bplug[- ]in lamps?\b/i.test(`${scope} ${outcome.clause}`) && !/\bbulbs?\b/i.test(`${scope} ${outcome.clause}`) ? "plug-in lamp" : "bulb";
+  const count = numberFor(outcome.clause, /\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:lamps?|(?:light )?bulbs?)\b/i, 0);
+  const room = outcome.clause.match(/\b(?:in|inside)\s+(?:(?:the|my|our)\s+)?(bedroom|living room|kitchen|bathroom|hallway)\b/i)?.[1]?.toLowerCase();
+  const access = analysis.extractedAnswers.lamp_access;
+  const available = analysis.extractedAnswers.bulbs_available ?? analysis.extractedAnswers.replacement_bulbs;
+  const powerAvailable = analysis.extractedAnswers.power_available;
+  return { outcome, simple, component, count, room, access, available, scope, powerAvailable };
+}
+
+function lightChangeLabel(change: NonNullable<ReturnType<typeof requestedLightChange>>) {
+  const place = change.room ? ` in the ${change.room}` : "";
+  if (!change.simple) return `Complete and verify the requested lighting work${place}`;
+  const components = change.count ? `${change.count} ${change.component}${change.count === 1 ? "" : "s"}` : `the requested ${change.component}s`;
+  return `Replace ${components}${place} and verify operation${change.powerAvailable === false ? " once power is available" : ""}`;
+}
+
 function isInternalPropertyMove(text: string) {
   if (streetAddressCount(text) >= 2) return false;
   if (/\b(?:another|different|friend(?:'s)?|sister(?:'s)?|brother(?:'s)?|seller(?:'s)?|customer(?:'s)?)\s+(?:house|home|apartment|property)\b/i.test(text)) return false;
@@ -153,6 +182,11 @@ function isInternalPropertyMove(text: string) {
 function isRouteTransport(analysis: PlannerAnalysis) {
   const text = analysis.sourceText;
   if (streetAddressCount(text) >= 2 || isCompositeDishwasherRequest(text)) return true;
+  if (analysis.routeNodes.length >= 2) {
+    const actions = requestedPlanOutcomes(text).map(outcome => outcome.action);
+    if (actions.includes("pickup") && actions.includes("delivery")
+      && !/\b(?:same|within)\s+(?:the |my |our )?(?:house|home|property|building|apartment)\b/i.test(text)) return true;
+  }
   // An external retailer pickup takes precedence over a later internal move.
   // A mixed request can legitimately contain both an outside route and an
   // apartment-to-garage task; the latter must never erase the driving leg.
@@ -254,7 +288,8 @@ function requestedFloorCleaning(source: string) {
   return { steps, remaining };
 }
 
-function questionsForDomains(domains: WorkDomain[], text: string, routeTransport: boolean): PlannerQuestion[] {
+function questionsForDomains(domains: WorkDomain[], analysis: PlannerAnalysis, routeTransport: boolean): PlannerQuestion[] {
+  const { sourceText: text } = analysis;
   const questions: PlannerQuestion[] = [];
   const add = (question: PlannerQuestion, covered = false) => { if (!covered && !questions.some(item => item.id === question.id)) questions.push(question); };
   const boxClause = internalBoxClause(text);
@@ -281,16 +316,31 @@ function questionsForDomains(domains: WorkDomain[], text: string, routeTransport
     add({ id: "organization_heavy_items", label: "Are there heavy, hazardous or unusually large items in the area?", help: "This changes team size, handling equipment and eligibility.", type: "boolean", required: true }, /heavy|large appliance|hazard|chemical|paint cans?/i.test(text));
   }
   if (domains.includes("plumbing")) {
-    add({ id: "plumbing_symptom", label: "What plumbing problem or outcome should be addressed?", help: "Describe where it occurs, whether water is actively leaking, and what has already been tried.", type: "text", required: true }, /leak|clog|blocked|replace|install|low pressure|no hot water/i.test(text));
+    add({ id: "plumbing_symptom", label: "What plumbing problem or outcome should be addressed?", help: "Describe where it occurs, whether water is actively leaking, and what has already been tried.", type: "text", required: true }, /leak|drip|fuite|goutte|clog|blocked|replace|install|low pressure|no hot water/i.test(text));
     add({ id: "water_shutoff", label: "Is the relevant water shutoff accessible and working?", type: "choice", options: ["Yes", "No", "Not sure"], required: true });
-    add({ id: "plumbing_modification", label: "Does this require a new or modified water, drain or gas connection?", type: "choice", options: ["Existing connection repair/replacement", "New or modified connection", "Not sure"], required: true });
-    add({ id: "plumbing_parts_status", label: "Are the replacement fixture and model-compatible parts already available?", type: "choice", options: ["All available", "Parts must be purchased", "Not sure"], required: true });
+    if (!plumbingInspectionOnly(text)) {
+      add({ id: "plumbing_modification", label: "Does this require a new or modified water, drain or gas connection?", type: "choice", options: ["Existing connection repair/replacement", "New or modified connection", "Not sure"], required: true });
+      add({ id: "plumbing_parts_status", label: "Are the replacement fixture and model-compatible parts already available?", type: "choice", options: ["All available", "Parts must be purchased", "Not sure"], required: true });
+    }
   }
   if (domains.includes("electrical")) {
-    add({ id: "electrical_scope", label: "Is this a simple bulb/lamp change or work on a hardwired electrical component?", type: "choice", options: ["Bulb or plug-in lamp only", "Hardwired fixture, switch or outlet", "Circuit, panel or new wiring", "Not sure"], required: true }, /\b(?:bulb|plug[- ]?in lamp|hardwired|light fixture|ceiling light|switch|outlet|socket|circuit|breaker|panel|new wiring)\b/i.test(text));
-    add({ id: "electrical_symptom", label: "What currently happens when the light, fixture or circuit is used?", help: "Describe the outcome without opening or modifying electrical components.", type: "text", required: true }, /\b(?:install|replace|change|mount)\b/i.test(text) || /\b(?:burned?[- ]?out|flicker|trip|sparks?|not working|no power)\b/i.test(text));
-    add({ id: "fixture_parts", label: "Is the replacement bulb, lamp or fixture already available and model-compatible?", type: "choice", options: ["Yes", "Needs purchase", "Not sure"], required: true }, /\b(?:replacement|new)\s+(?:bulb|lamp|fixture).{0,35}\b(?:onsite|on[- ]site|available|included|ready)\b|\b(?:bulb|lamp|fixture).{0,35}\b(?:not purchased|needs? purchase|must be purchased)\b/i.test(text));
-    add({ id: "work_height", label: "What is the approximate working height?", type: "choice", options: ["Normal reach", "Standard step ladder", "High ceiling or stairwell", "Not sure"], required: true }, /\b(?:normal reach|standard (?:step )?ladder|high ceiling|stairwell|\d+(?:\.\d+)?\s*(?:ft|feet|m|metres?))\b/i.test(text));
+    const change = requestedLightChange(analysis);
+    const ambiguousLampChange = change && /\blamps?\b/i.test(change.outcome.clause) && !/\b(?:bulbs?|plug[- ]in lamps?)\b/i.test(change.outcome.clause);
+    if (ambiguousLampChange && !change.scope) {
+      add({ id: "lamp_change_scope", label: "Do you mean replacing the bulbs, swapping plug-in lamps, or changing hardwired fixtures?", type: "choice", options: ["Replace the bulbs", "Swap plug-in lamps", "Change hardwired fixtures", "Not sure"], required: true });
+    } else if (ambiguousLampChange && change.simple) {
+      add({ id: "bulbs_available", label: "Are compatible replacements already available?", type: "boolean", required: true }, typeof change.available === "boolean");
+      add({ id: "lamp_access", label: "Can the lamps or bulbs be reached safely from floor level?", type: "boolean", required: true }, typeof change.access === "boolean");
+      if (change.access === false) add({ id: "lamp_access_plan", label: "How high are the lights, and what is the access path beneath them?", type: "text", required: true });
+      if (change.available === false) add({ id: "lamp_replacement_type", label: "What bulb or lamp model should Doneeo source for your approval?", type: "text", required: true });
+    } else {
+      add({ id: "electrical_scope", label: "Is this a simple bulb/lamp change or work on a hardwired electrical component?", type: "choice", options: ["Bulb or plug-in lamp only", "Hardwired fixture, switch or outlet", "Circuit, panel or new wiring", "Not sure"], required: true }, /\b(?:bulb|plug[- ]?in lamp|hardwired|light fixture|ceiling light|switch|outlet|socket|circuit|breaker|panel|new wiring)\b/i.test(text) || /\bhardwir\w*\b/i.test(change?.scope ?? ""));
+      add({ id: "electrical_symptom", label: "What currently happens when the light, fixture or circuit is used?", help: "Describe the outcome without opening or modifying electrical components.", type: "text", required: true }, /\b(?:install|replace|change|mount)\b/i.test(text) || /\b(?:burned?[- ]?out|flicker|trip|sparks?|not working|no power)\b/i.test(text));
+      add({ id: "fixture_parts", label: "Is the replacement bulb, lamp or fixture already available and model-compatible?", type: "choice", options: ["Yes", "Needs purchase", "Not sure"], required: true }, /\b(?:replacement|new)\s+(?:bulb|lamp|fixture).{0,35}\b(?:onsite|on[- ]site|available|included|ready)\b|\b(?:bulb|lamp|fixture).{0,35}\b(?:not purchased|needs? purchase|must be purchased)\b/i.test(text));
+    }
+    if (!ambiguousLampChange || change.scope && !change.simple) {
+      add({ id: "work_height", label: "What is the approximate working height?", type: "choice", options: ["Normal reach", "Standard step ladder", "High ceiling or stairwell", "Not sure"], required: true }, /\b(?:normal reach|standard (?:step )?ladder|high ceiling|stairwell|\d+(?:\.\d+)?\s*(?:ft|feet|m|metres?))\b/i.test(text));
+    }
   }
   if (domains.includes("painting")) {
     add({ id: "painting_scope", label: "Which surfaces and approximately how much area should be painted?", help: "Include rooms, walls, ceilings, trim, fence or exterior surfaces.", type: "text", required: true }, /\b\d+\s*(?:sq|square)|\b(?:one|two|three|\d+)\s+rooms?|walls?|ceiling|fence/i.test(text));
@@ -313,12 +363,23 @@ function questionsForDomains(domains: WorkDomain[], text: string, routeTransport
   if (domains.includes("furniture_assembly")) {
     add({ id: "furniture_models", label: "What furniture models and quantities must be assembled?", type: "text", required: true }, /\b(?:one|two|three|four|five|six|\d+)\s+(?:desk|chair|bed|wardrobe|cabinet|bookcase)/i.test(text));
     add({ id: "parts_complete", label: "Are all packages, parts and instructions onsite and undamaged?", type: "choice", options: ["Yes — checked", "Delivered but not checked", "Something is missing or damaged"], required: true });
-    add({ id: "furniture_anchoring", label: "Does any item require wall anchoring or anti-tip hardware?", type: "choice", options: ["Yes", "No", "Not sure"], required: true });
+    const explicitAnchor = /\b(?:anchor(?:ed|ing)? (?:it |the .{0,24} )?to (?:the )?wall|ancrer au mur|fixer au mur)\b/i.test(analysis.sourceText);
+    if (explicitAnchor || analysis.extractedAnswers.furniture_anchoring === "Not sure") {
+      add({ id: "wall_type", label: "What is the wall material at the furniture location? Check the model’s anchoring instructions if available.", type:"text",required:true });
+    }
+    if (/\b(?:support de levage|furniture lift|lifting aid|lifting support)\b/i.test(analysis.sourceText)) {
+      add({ id: "lifting_support",label:"What type and load rating of lifting support does the furniture require?",
+        help:"Doneeo will check compatibility, rental availability and cost before booking.",type:"text",required:true });
+    }
+    add({ id: "furniture_anchoring", label: "Does any item require wall anchoring or anti-tip hardware?", type: "choice", options: ["Yes", "No", "Not sure"], required: true }, explicitAnchor);
     add({ id: "packaging_removal", label: "Should the executor remove the packaging after assembly?", type: "boolean", required: true }, /remove.+packaging|take.+boxes/i.test(text));
   }
   if (domains.includes("general_maintenance")) {
-    add({ id: "maintenance_item", label: "What exact item, model and outcome are involved?", type: "text", required: true });
-    add({ id: "maintenance_condition", label: "What is its current condition, and is there visible damage around it?", type: "text", required: true });
+    const repair = /repair|replace|broken|damag|malfunction|loose|répar|cassé|endommag/i.test(analysis.sourceText);
+    add({ id: "maintenance_item", label: repair ? "What exact item, model and outcome are involved?"
+      : "What result should the helper leave you with, and how will you check it?", type: "text", required: true });
+    add({ id: "maintenance_condition", label: repair ? "What is its current condition, and is there visible damage around it?"
+      : "What needs special handling, permission or preparation before work begins?", type: "text", required: true });
   }
   return [...questionsForRecognizedItems(text), ...questions]
     .filter((question, index, all) => all.findIndex(candidate => candidate.id === question.id) === index);
@@ -475,15 +536,26 @@ function phasesFor(analysis: PlannerAnalysis, domains: WorkDomain[]): TaskPrimit
   }
 
   if (domains.includes("plumbing") && !domains.includes("appliance_installation")) {
-    add({ id: "plumbing_diagnosis", domain: "plumbing", label: "Diagnose plumbing condition and protect area", low: 20, likely: 35, high: 60, qualification: "licensed_professional", dependencies: ["symptom", "access", "shutoff"] });
-    add({ id: "plumbing_repair", domain: "plumbing", label: "Complete the approved plumbing repair or installation", low: 45, likely: 90, high: 180, qualification: "licensed_professional", dependencies: ["defined scope", "approved parts"] });
-    add({ id: "plumbing_test", domain: "plumbing", label: "Restore service, test and check for leaks", low: 20, likely: 30, high: 50, qualification: "licensed_professional", dependencies: ["safe restoration"] });
+    if (plumbingInspectionOnly(analysis.sourceText)) {
+      add({ id: "plumbing_inspection", domain: "plumbing", label: "Inspect the plumbing condition and record findings", low: 20, likely: 35, high: 60, qualification: "licensed_professional", dependencies: ["symptom", "access", "shutoff"] });
+      if (requestsInspectionReport(analysis.sourceText)) {
+        add({ id: "plumbing_report", domain: "plumbing", label: "Send the inspection findings to the customer after each visit", low: 5, likely: 10, high: 15, qualification: "licensed_professional", dependencies: ["inspection findings"] });
+      }
+    } else {
+      add({ id: "plumbing_diagnosis", domain: "plumbing", label: "Diagnose plumbing condition and protect area", low: 20, likely: 35, high: 60, qualification: "licensed_professional", dependencies: ["symptom", "access", "shutoff"] });
+      add({ id: "plumbing_repair", domain: "plumbing", label: "Complete the approved plumbing repair or installation", low: 45, likely: 90, high: 180, qualification: "licensed_professional", dependencies: ["defined scope", "approved parts"] });
+      add({ id: "plumbing_test", domain: "plumbing", label: "Restore service, test and check for leaks", low: 20, likely: 30, high: 50, qualification: "licensed_professional", dependencies: ["safe restoration"] });
+    }
   }
 
   if (domains.includes("electrical")) {
-    const simpleBulb = /(?:change|replace).{0,20}(?:bulb|plug.in lamp)|lamp bulb/.test(text) && !/hardwire|fixture|switch|outlet|circuit|wiring/.test(text);
-    add({ id: "electrical_assessment", domain: "electrical", label: simpleBulb ? "Confirm lamp, bulb type and safe access" : "Assess electrical scope and verify safe isolation", low: 10, likely: simpleBulb ? 15 : 30, high: simpleBulb ? 25 : 60, qualification: simpleBulb ? "general_helper" : "licensed_professional", dependencies: ["scope", "working height"] });
-    add({ id: "electrical_work", domain: "electrical", label: simpleBulb ? "Replace bulb and verify operation" : "Complete approved electrical work", low: simpleBulb ? 10 : 45, likely: simpleBulb ? 15 : 90, high: simpleBulb ? 25 : 180, qualification: simpleBulb ? "general_helper" : "licensed_professional", dependencies: ["compatible component", "eligibility"] });
+    const change = requestedLightChange(analysis);
+    const simpleBulb = change?.simple ?? (/(?:change|replace).{0,20}(?:bulb|plug.in lamp)|lamp bulb/.test(text) && !/hardwire|fixture|switch|outlet|circuit|wiring/.test(text));
+    const qualification = simpleBulb ? change?.access === false ? "skilled_executor" : "general_helper" : "licensed_professional";
+    const locationIndex = analysis.routeNodes.length && /\bin\s+(?:(?:the|my|our)\s+)?(?:bedroom|living room|kitchen|bathroom|hallway)\b/i.test(change?.outcome.clause ?? "") ? lastStop : undefined;
+    const count = change?.count || 1;
+    add({ id: "electrical_assessment", domain: "electrical", label: simpleBulb ? "Confirm lamp, replacement compatibility and safe access" : "Assess electrical scope and verify safe isolation", low: 10, likely: simpleBulb ? 15 : 30, high: simpleBulb ? 25 : 60, qualification, locationIndex, dependencies: ["scope", "working height"] });
+    add({ id: "electrical_work", domain: "electrical", label: simpleBulb ? change ? lightChangeLabel(change) : "Replace bulb and verify operation" : "Complete approved electrical work", low: simpleBulb ? Math.max(10, count * 3) : 45, likely: simpleBulb ? Math.max(15, count * 5) : 90, high: simpleBulb ? Math.max(25, count * 8) : 180, qualification, locationIndex, itemId: change?.outcome.itemIds.length === 1 ? change.outcome.itemIds[0] : undefined, dependencies: ["compatible component", "eligibility"] });
     if (!simpleBulb) add({ id: "electrical_test", domain: "electrical", label: "Test, document and restore the work area", low: 15, likely: 25, high: 45, qualification: "licensed_professional", dependencies: ["approved test procedure"] });
   }
 
@@ -515,8 +587,10 @@ function phasesFor(analysis: PlannerAnalysis, domains: WorkDomain[]): TaskPrimit
   if (domains.includes("furniture_assembly")) {
     const count = numberFor(text, /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve)\s+(?:pieces? of )?(?:furniture|desks?|chairs?|beds?|wardrobes?|cabinets?|bookcases?)/, 1);
     const complex = /wardrobe|bed|cabinet|desk|large|wall unit/.test(text);
+    const assemblyItems = new Set(requestedPlanOutcomes(analysis.sourceText).filter(outcome => outcome.action === "assemble").flatMap(outcome => outcome.itemIds));
+    const assemblyItem = assemblyItems.size === 1 ? recognizeHouseholdItems(analysis.sourceText).find(item => assemblyItems.has(item.id)) : undefined;
     add({ id: "assembly_inventory", domain: "furniture_assembly", label: "Inventory packages, parts and instructions", low: 10, likely: Math.max(15, count * 5), high: Math.max(30, count * 10), qualification: "skilled_executor", dependencies: ["model", "parts onsite"] });
-    add({ id: "assembly_build", domain: "furniture_assembly", label: `Assemble ${count} confirmed furniture item${count > 1 ? "s" : ""}`, low: count * (complex ? 35 : 15), likely: count * (complex ? 60 : 30), high: count * (complex ? 105 : 60), recommendedCrew: complex || count > 4 ? 2 : 1, parallelizable: count > 1, qualification: "skilled_executor", dependencies: ["complete parts", "instructions"] });
+    add({ id: "assembly_build", domain: "furniture_assembly", label: assemblyItem && count === 1 ? `Assemble the ${assemblyItem.name.toLowerCase()}` : `Assemble ${count} confirmed furniture item${count > 1 ? "s" : ""}`, itemId: assemblyItem?.id, low: count * (complex ? 35 : 15), likely: count * (complex ? 60 : 30), high: count * (complex ? 105 : 60), recommendedCrew: complex || count > 4 ? 2 : 1, parallelizable: count > 1, qualification: "skilled_executor", dependencies: ["complete parts", "instructions"] });
     add({ id: "assembly_anchor", domain: "furniture_assembly", label: "Position, adjust and anchor items where required", low: 15, likely: 30, high: 60, minimumCrew: complex ? 2 : 1, recommendedCrew: complex ? 2 : 1, qualification: "skilled_executor", dependencies: ["wall type", "anti-tip requirements"] });
     add({ id: "assembly_cleanup", domain: "furniture_assembly", label: "Quality check and packaging cleanup", low: 15, likely: 25, high: 50, parallelizable: true, qualification: "skilled_executor", dependencies: ["approved packaging destination"] });
   }
@@ -585,8 +659,18 @@ function resourceIds(domains: WorkDomain[], analysis: PlannerAnalysis) {
     const range = recognizeHouseholdItems(analysis.sourceText).some(item => item.id === "range");
     (range ? ["dolly", "appliance_install_tools", "appliance_connection_parts", "anti_tip", "level"] : ["dolly", "plumbing_tools", "plumbing_parts", "leak_protection", "level"]).forEach(id => ids.add(id));
   }
-  if (domains.includes("plumbing")) ["plumbing_tools", "plumbing_parts", "leak_protection"].forEach(id => ids.add(id));
-  if (domains.includes("electrical")) ["electrical_tools", "electrical_parts", "ladder"].forEach(id => ids.add(id));
+  if (domains.includes("plumbing")) {
+    ids.add("plumbing_tools");
+    ids.add("leak_protection");
+    if (!plumbingInspectionOnly(analysis.sourceText)) ids.add("plumbing_parts");
+  }
+  if (domains.includes("electrical")) {
+    const lighting = requestedLightChange(analysis);
+    if (lighting?.simple) {
+      if (lighting.available === false) ids.add("electrical_parts");
+      if (lighting.access === false) ids.add("ladder");
+    } else ["electrical_tools", "electrical_parts", "ladder"].forEach(id => ids.add(id));
+  }
   if (domains.includes("painting")) ["painting_tools", "surface_protection", "prep_materials", "paint", "ladder"].forEach(id => ids.add(id));
   if (domains.includes("yard_garden")) ["mower", "trimmer", "garden_tools", "yard_consumables"].forEach(id => ids.add(id));
   if (domains.includes("mounting")) ["drill", "stud_finder", "level", "mounting_hardware", "ladder"].forEach(id => ids.add(id));
@@ -597,16 +681,20 @@ function resourceIds(domains: WorkDomain[], analysis: PlannerAnalysis) {
   catalogResourceIds(analysis.sourceText)
     .filter(id => routeTransport || !["vehicle", "straps", "ramp"].includes(id))
     .forEach(id => ids.add(id));
+  if (plumbingInspectionOnly(analysis.sourceText)) ids.delete("plumbing_parts");
   return Array.from(ids);
 }
 
 export function buildHouseholdWorkModel(analysis: PlannerAnalysis) {
-  const compound = planGroundedRouteWork(analysis, RESOURCE_CATALOG) ?? planCompoundHouseholdWork(analysis, RESOURCE_CATALOG);
+  const recurringWork = planRecurringBinWork(analysis, RESOURCE_CATALOG);
+  const compound = recurringWork ?? (analysis.twoLegRoute ? planTransfers(analysis, RESOURCE_CATALOG) : undefined)
+    ?? compileOperations(analysis) ?? planGroundedRouteWork(analysis, RESOURCE_CATALOG)
+    ?? planCompoundHouseholdWork(analysis, RESOURCE_CATALOG);
   if (compound) {
     const primitives = compound.taskDetails.flatMap(task => task.phases);
     const domains = [...new Set(compound.taskDetails.map(task => task.primitive.domain as WorkDomain))];
     return {
-      compound, domains, primitives, equipment: compound.equipment, questions: compound.questions,
+      compound, visitSchedule: recurringWork?.visitSchedule, domains, primitives, equipment: compound.equipment, questions: compound.questions,
       minimumCrew: Math.max(1, ...primitives.map(phase => phase.minimumCrew ?? 1)),
       recommendedCrew: Math.max(1, ...primitives.map(phase => phase.recommendedCrew ?? 1)),
       qualifications: [...new Set(primitives.map(item => item.qualification || "general_helper" as const))],
@@ -639,7 +727,7 @@ export function buildHouseholdWorkModel(analysis: PlannerAnalysis) {
   const transportOnlyAppliance = applianceDetected && !applianceServiceIntent
     && (isRouteTransport(analysis) || applianceScope !== analysis.sourceText && contextFiltered.some(definition => definition.id === "transport_handling"));
   const standalonePlumbing = /faucet|\btap\b|toilet|sink|\bpipe\b|clog|blocked drain|water heater|plumbing repair/i.test(analysis.sourceText);
-  const standaloneElectrical = /outlet|socket|switch|breaker|circuit|panel|new wiring|light fixture|ceiling light|\blamp\b|\bbulb\b/i.test(analysis.sourceText);
+  const standaloneElectrical = /outlet|socket|switch|breaker|circuit|panel|new wiring|light fixture|ceiling light|\blamps?\b|\bbulbs?\b/i.test(analysis.sourceText);
   const applianceScoped = transportOnlyAppliance ? contextFiltered.filter(definition => definition.id !== "appliance_installation") : contextFiltered;
   const scopeDetected = applianceDetected ? applianceScoped.filter(definition => definition.id !== "plumbing" || standalonePlumbing).filter(definition => definition.id !== "electrical" || standaloneElectrical) : applianceScoped;
   const detected = scopeDetected.some(definition => definition.id !== "general_maintenance")
@@ -648,7 +736,7 @@ export function buildHouseholdWorkModel(analysis: PlannerAnalysis) {
   const domains = detected.length ? detected.map(item => item.id) : ["general_maintenance" as const];
   const primitives = phasesFor(analysis, domains);
   const equipment = resourceIds(domains, analysis).map(id => RESOURCE_CATALOG[id]).filter(Boolean);
-  const questions = questionsForDomains(domains, analysis.sourceText, isRouteTransport(analysis));
+  const questions = questionsForDomains(domains, analysis, isRouteTransport(analysis));
   const minimumCrew = Math.max(1, ...primitives.map(item => item.minimumCrew || 1));
   const recommendedCrew = Math.max(minimumCrew, ...primitives.map(item => item.recommendedCrew || 1));
   const qualifications = Array.from(new Set(primitives.map(item => item.qualification || "general_helper")));
@@ -672,33 +760,42 @@ export function buildHouseholdWorkModel(analysis: PlannerAnalysis) {
   };
 }
 
-export function augmentWithHouseholdKnowledge(analysis: PlannerAnalysis): PlannerAnalysis {
+export function augmentWithHouseholdKnowledge(analysis: PlannerAnalysis, customerAnswers: PlannerAnalysis["extractedAnswers"] = analysis.extractedAnswers): PlannerAnalysis {
   if (analysis.handlingAndDelivery) return analysis;
   const sofaIntake = marketplaceSofaIntake(analysis);
   const source = normalizeIntakeForInference(analysis.sourceText).toLowerCase();
   const inferenceAnalysis = { ...analysis, sourceText: source };
   const derivedAnswers = { ...analysis.extractedAnswers };
+  const lightChange = requestedLightChange({ sourceText: source, extractedAnswers: { ...derivedAnswers, ...customerAnswers } });
+  if (lightChange) {
+    for (const id of ["lamp_change_scope", "replacement_bulbs", "bulbs_available", "lamp_access", "lamp_access_plan", "lamp_replacement_type", "electrical_scope", "power_available"]) {
+      if (Object.hasOwn(customerAnswers, id)) derivedAnswers[id] = customerAnswers[id];
+    }
+    if (!derivedAnswers.electrical_scope && /\bhardwir\w*\b/i.test(lightChange.scope)) derivedAnswers.electrical_scope = lightChange.scope;
+  }
   const suppliedSchedule = extractScheduleWindow(source);
   if (suppliedSchedule?.arrivalTime) derivedAnswers.schedule = suppliedSchedule.arrivalLabel;
   if (suppliedSchedule?.deadlineTime && suppliedSchedule.deadlineLabel) derivedAnswers.deadline = suppliedSchedule.deadlineLabel;
   if (/\bpaint.{0,45}\b(?:not purchased|needs? purchase|must be purchased)\b/i.test(source)) derivedAnswers.paint_status = "Doneeo should calculate and purchase it";
-  else if (/\bpaint.{0,45}\b(?:ready|available|onsite|on[- ]site|already purchased)\b/i.test(source)) derivedAnswers.paint_status = "Paint is ready";
-  if (/\b(?:one|1)\s+coat\b/i.test(source)) derivedAnswers.paint_coats = "One coat";
+  else if (/\bpaint.{0,45}\b(?:ready|available|onsite|on[- ]site|already purchased)\b|\b(?:i|we)\s+(?:already\s+)?(?:have|bought|purchased)\s+(?:the |our |my )?paint\b/i.test(source)) derivedAnswers.paint_status = "Paint is ready";
+  if (/\bprimer\s+(?:and|plus|\+)\s+(?:two|2)\s+coats\b/i.test(source)) derivedAnswers.paint_coats = "Primer plus two coats";
+  else if (/\b(?:one|1)\s+coat\b/i.test(source)) derivedAnswers.paint_coats = "One coat";
   else if (/\b(?:two|2)\s+coats\b/i.test(source)) derivedAnswers.paint_coats = "Two coats";
-  else if (/\bprimer\s+(?:and|plus|\+)\s+(?:two|2)\s+coats\b/i.test(source)) derivedAnswers.paint_coats = "Primer plus two coats";
   if (/\bbag(?:ged|ging)?\b.{0,25}\bclippings\b|\bclippings\b.{0,25}\bbag(?:ged|ging)?\b/i.test(source)) derivedAnswers.yard_disposal = "Leave bagged onsite";
   analysis = { ...analysis, extractedAnswers: derivedAnswers };
   const model = buildHouseholdWorkModel(analysis);
   if (model.compound) {
     const { compound } = model;
-    const tasks = compound.taskDetails.map(task => task.primitive.label);
+    const tasks = compound.taskDetails.map((task,index) => analysis.operations?.rows[index]?.source ?? task.primitive.label);
     return {
       ...analysis, compoundTaskPlan: true, localTaskModel: compound.localTaskModel,
-      category: "general", title: tasks.length === 1 ? tasks[0] : "Coordinated household work",
-      summary: tasks.length === 1 ? "Doneeo will coordinate the work through your final review."
+      visitSchedule: model.visitSchedule,
+      category: "general", title: analysis.twoLegRoute ? "Two moves, one order" : tasks.length === 1 ? tasks[0] : "Coordinated household work",
+      summary: analysis.twoLegRoute ? `We’ll pick up and deliver the ${compound.items[0]} first, then move the ${compound.items[1]}.`
+        : tasks.length === 1 ? "Doneeo will coordinate the work through your final review."
         : `Doneeo identified ${tasks.length} ordered tasks and will coordinate them as one work order.`,
       tasks, equipment: compound.equipment, executionSteps: model.primitives.map(phase => phase.label), questions: compound.questions,
-      recommendedTeamSize: Math.max(analysis.recommendedTeamSize, model.recommendedCrew),
+      recommendedTeamSize: analysis.operations ? model.recommendedCrew : Math.max(analysis.recommendedTeamSize, model.recommendedCrew),
       skillRequirements: model.domainDetails.map(domain => `${domain.label} · ${domain.qualification.replaceAll("_", " ")}`),
       stops: compound.routeNodes.map(node => node.location), routeNodes: compound.routeNodes, items: compound.items,
       estimate: { ...analysis.estimate, travelMinutes: compound.routeNodes.length ? Math.max(20, analysis.estimate.travelMinutes) : 0,
@@ -711,6 +808,7 @@ export function augmentWithHouseholdKnowledge(analysis: PlannerAnalysis): Planne
   const dishwasherComposite = isCompositeDishwasherRequest(source);
   const recurrence = readServiceRecurrence(source, derivedAnswers.frequency);
   const compatibleBaseEquipment = analysis.equipment.filter(item => {
+    if (plumbingInspectionOnly(source) && item.id === "plumbing_parts") return false;
     if (!routeTransport && ["vehicle", "straps", "blankets"].includes(item.id)) return false;
     if (model.domains.includes("mounting") && item.id !== "mounting_hardware" && /anchor|fastener|mounting hardware/i.test(`${item.id} ${item.name}`)) return false;
     return true;
@@ -768,11 +866,17 @@ export function augmentWithHouseholdKnowledge(analysis: PlannerAnalysis): Planne
   const recognizedAppliances = recognizedItems.filter(item => item.family === "major_appliance");
   const routeApplianceName = recognizedAppliances.length === 1 ? recognizedAppliances[0].name.toLowerCase() : undefined;
   const oneRecognizedRouteItem = recognizedItems.filter(item => item.id !== "boxes").length === 1 ? primaryItemName : undefined;
-  const routeNodes = routeTransport ? analysis.routeNodes.map((node, index, nodes) => oneRecognizedRouteItem && !dishwasherComposite
-    ? { ...node, actions: index === 0 ? [`Pick up ${oneRecognizedRouteItem}`] : index === nodes.length - 1 ? [`Deliver ${oneRecognizedRouteItem}`] : node.actions }
-    : node) : [];
+  const routeNodes = routeTransport ? analysis.routeNodes.map((node, index, nodes) => {
+    const actions = node.actions.filter(action => !/^pick\s*up\s+and\s+delivery(?:\s*,\s*both\b|\.?$)/i.test(action));
+    if (!oneRecognizedRouteItem || dishwasherComposite) return { ...node, actions };
+    return { ...node, actions: index === 0 ? [`Pick up ${oneRecognizedRouteItem}`] : index === nodes.length - 1 ? [`Deliver ${oneRecognizedRouteItem}`] : actions };
+  }) : [];
   const stops = routeTransport ? routeNodes.map(node => node.location) : [];
   const taskForDomain = (domain: string) => {
+    const boxRoute = analysis.sourceText.match(/\b(\d{1,3})\s+(?:petites |grosses )?bo[iî]tes?(?: de [\p{L} -]+?)?\s+à descendre du ([\p{L} -]{1,25}) au ([\p{L}-]+)/iu);
+    if (domain === "transport_handling" && !routeTransport && boxRoute) {
+      return "Descendre " + boxRoute[1] + " boîtes du " + boxRoute[2] + " au " + boxRoute[3];
+    }
     if (domain === "transport_handling") return onsiteBoxCount && !routeTransport
       ? `Carry and place ${onsiteBoxCount} boxes within the property`
       : !routeTransport
@@ -781,10 +885,15 @@ export function augmentWithHouseholdKnowledge(analysis: PlannerAnalysis): Planne
     if (domain === "mounting") return /\btv\b|television/i.test(source)
       ? "Wall-mount the television, level it and verify the finished installation"
       : "Mount and verify the requested wall item";
+    if (domain === "furniture_assembly" && /\barmoire\b/i.test(source) && /\bancrer au mur\b/i.test(source)) {
+      return "Assembler l’armoire et l’ancrer au mur après vérification du support et des fixations";
+    }
     if (domain === "furniture_assembly") return "Assemble and verify the requested furniture";
     if (domain === "appliance_installation") return primaryItemName ? `Install, connect and test the ${primaryItemName}` : "Install, connect and test the appliance";
-    if (domain === "plumbing") return "Complete and test the requested plumbing work";
-    if (domain === "electrical") return "Complete and verify the requested electrical or lighting work";
+    if (domain === "plumbing") return plumbingInspectionOnly(source)
+      ? requestsInspectionReport(source) ? "Inspect the plumbing condition and report after each visit" : "Inspect the requested plumbing condition"
+      : "Complete and test the requested plumbing work";
+    if (domain === "electrical") return lightChange ? lightChangeLabel(lightChange) : "Complete and verify the requested electrical or lighting work";
     if (domain === "painting") return "Prepare, paint and inspect the requested surfaces";
     if (domain === "yard_garden") return "Complete and inspect the requested yard or garden work";
     if (domain === "organization") return "Organize the requested area and confirm final placement";
@@ -848,7 +957,18 @@ export function augmentWithHouseholdKnowledge(analysis: PlannerAnalysis): Planne
     .filter(task => !(onsiteBoxCount && /pick up, transport and place/i.test(task)));
   if (boxTask) supplementalMultiTasks.push(boxTask);
   const genericMultiTasks = multiWorkflowRoute ? [...canonicalRouteTasks, ...supplementalMultiTasks] : [];
-  const primaryTasks = genericMultiTasks.length ? genericMultiTasks : coordinatedCompositeTasks.length ? coordinatedCompositeTasks : recognizedRouteTasks.length ? recognizedRouteTasks : routeTasks.length ? routeTasks : detectedTasks.length ? detectedTasks : analysis.tasks;
+  const plainRouteTasks = recognizedRouteTasks.length ? recognizedRouteTasks : routeTasks;
+  const requestedOutcomes = requestedPlanOutcomes(analysis.sourceText);
+  const lastRouteWork = requestedOutcomes.reduce((last, outcome, index) =>
+    outcome.action === "pickup" || outcome.action === "delivery" ? index : last, -1);
+  const trailingServiceTasks = plainRouteTasks.length && lastRouteWork >= 0 ? requestedOutcomes.slice(lastRouteWork + 1).flatMap(outcome => {
+    if (outcome.action === "assemble" && model.domains.includes("furniture_assembly")) return [taskForDomain("furniture_assembly")];
+    if (lightChange?.outcome.clause.toLowerCase() === outcome.clause.toLowerCase()) return [taskForDomain("electrical")];
+    return [];
+  }) : [];
+  const orderedRouteTasks = [...new Set([...plainRouteTasks, ...trailingServiceTasks,
+    ...(boxTask && plainRouteTasks.length ? [boxTask] : [])])];
+  const primaryTasks = genericMultiTasks.length ? genericMultiTasks : coordinatedCompositeTasks.length ? coordinatedCompositeTasks : orderedRouteTasks.length ? orderedRouteTasks : detectedTasks.length ? detectedTasks : analysis.tasks;
   const shelfCarry = routeTransport ? followupShelfCarry(analysis.sourceText) : undefined;
   const tasks = shelfCarry ? [...primaryTasks, shelfCarry] : primaryTasks;
   const compatibleBaseSkills = analysis.skillRequirements.filter(skill => {

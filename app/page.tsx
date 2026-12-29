@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { createWorkOrderReference, saveWorkOrder } from "../lib/work-orders";
+import { createWorkOrderReference, proposalForWorkOrder, recordPreviewExecution, requestWorkOrderQuote, saveWorkOrder, type WorkOrderQuote } from "../lib/work-orders";
 import { extractScheduleWindow, extractStreetAddresses, type PlannerAnalysis, type PlannerQuestion } from "../lib/planner";
 import { householdCatalogStats } from "../lib/household-catalog";
 import { AppHeader } from "./_components/AppHeader";
@@ -11,9 +11,9 @@ import { AnalysisScreen } from "./_components/AnalysisScreen";
 import { PlanReview, type PlanReviewEditor } from "./_components/PlanReview";
 import { MatchingScreen } from "./_components/MatchingScreen";
 import { TrackingScreen } from "./_components/TrackingScreen";
-import { assignmentCoversTask, optionsFor, recalculateJob, serviceForTask } from "./_domain/plan-options";
-import type { Answers, GoogleRoute, PlanKey, ServiceAssignment } from "./_domain/plan-types";
-import { clockToMinutes } from "./_domain/schedule-format";
+import { assignmentCoversTask, equipmentForWorkOrder, equipmentRequiresApproval, evaluatePlanOptions, fulfillmentForWorkOrder, recalculateJob, serviceForTask, setCustomerEquipmentSupply } from "./_domain/plan-options";
+import type { Answers, GoogleRoute, PlanKey, PlanOption, ServiceAssignment } from "./_domain/plan-types";
+import { quoteScheduleLabel } from "./_domain/schedule-format";
 
 const householdCatalog = householdCatalogStats();
 
@@ -111,6 +111,9 @@ export default function Home() {
   const [reviewBusy, setReviewBusy] = useState(false);
   const [reviewEditor, setReviewEditor] = useState<PlanReviewEditor | null>(null);
   const intakeAttemptRef = useRef<IntakeAttempt | null>(null);
+  const returningToOptions = useRef(false);
+  const checkoutInProgress = useRef(false);
+  const [previewReplacementPending, setPreviewReplacementPending] = useState(false);
 
   useEffect(() => {
     const stored = window.localStorage.getItem("doneeo.activeWorkCase");
@@ -185,11 +188,64 @@ export default function Home() {
     };
   }, []);
 
-  const plans = useMemo(() => analysis ? optionsFor(analysis, answers) : [], [analysis, answers]);
+  const evaluatedOptions = useMemo(() => {
+    if (!analysis) return;
+    const routed = analysis.routeNodes.length > 1 && googleRoute && googleRoute.trafficMinutes > 0
+      ? { ...analysis, estimate: { ...analysis.estimate, travelMinutes: googleRoute.trafficMinutes } }
+      : analysis;
+    return evaluatePlanOptions(routed, answers);
+  }, [analysis, answers, googleRoute]);
+  const plans = evaluatedOptions?.options ?? [];
   const operational = useMemo(() => analysis ? recalculateJob(analysis, answers) : null, [analysis, answers]);
-  const chosen = plans.find(plan => plan.key === selected) || plans[1];
+  const selectedOption = plans.find(plan => plan.key === selected) ?? plans[0];
+  const [quoteState, setQuoteState] = useState<{ key: string; value: WorkOrderQuote } | null>(null);
+  const [quoteRequesting, setQuoteRequesting] = useState(false);
+  const [quoteRefresh, setQuoteRefresh] = useState(0);
+  const quoteRequest = planControl && selectedOption ? JSON.stringify({
+    workCaseId: planControl.workCaseId,
+    requirementContractRef: planControl.requirementContractRef,
+    expectedStateVersion: planControl.stateVersion,
+    optionKey: selectedOption.key,
+    customerEquipmentIds: selectedOption.equipmentRows.filter(item => item.customerSupplied).map(item => item.id),
+    protection: protection === "standard",
+  }) : "";
+  const reviewQuote = quoteState && (quoteState.key === quoteRequest || paymentState === "authorized") ? quoteState.value : null;
+  const chosen = stage >= 3 && reviewQuote ? reviewQuote.option : selectedOption;
+  useEffect(() => {
+    if ((stage !== 2 && stage !== 3) || paymentState === "authorized" || !evaluatedOptions?.reason) return;
+    setStage(1);
+    setReviewOpen(true);
+    setError(evaluatedOptions.reason);
+  }, [stage, paymentState, evaluatedOptions]);
+  const refreshQuote = () => { setQuoteState(null); setQuoteRefresh(current => current + 1); };
+
+  const needsReviewQuote = stage === 3 && paymentState !== "authorized";
+  useEffect(() => {
+    if (!needsReviewQuote || !quoteRequest) return;
+    let active = true;
+    setQuoteRequesting(true);
+    setQuoteState(null);
+    setError("");
+    requestWorkOrderQuote(JSON.parse(quoteRequest)).then(quote => {
+      if (active) setQuoteState({ key: quoteRequest, value: quote });
+    }).catch(caught => {
+      if (active) setError(caught instanceof Error ? caught.message : "Could not get the current quote.");
+    }).finally(() => {
+      if (active) setQuoteRequesting(false);
+    });
+    return () => { active = false; };
+  }, [needsReviewQuote, quoteRequest, quoteRefresh]);
+
+  useEffect(() => {
+    if (!reviewQuote || stage !== 3 || paymentState === "authorized") return;
+    const timer = window.setTimeout(() => {
+      setQuoteState(null);
+      setError("This estimate expired. Refresh it before approving.");
+    }, Math.max(0, Date.parse(reviewQuote.validUntil) - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [reviewQuote, stage, paymentState]);
   const requestAddresses = analysis ? extractStreetAddresses(analysis.sourceText) : [];
-  const serviceLocation = String(answers.service_address || requestAddresses.at(-1) || analysis?.stops?.at(-1) || "Location to confirm");
+  const serviceLocation = String((analysis?.handlingAndDelivery ? answers.delivery_address : answers.service_address) || requestAddresses.at(-1) || analysis?.stops?.at(-1) || "Location to confirm");
   const fallbackLocations = analysis?.category === "moving"
     ? [String(answers.pickup_address || "Pickup to confirm"), String(answers.service_address || "Destination to confirm")]
     : [serviceLocation];
@@ -200,7 +256,7 @@ export default function Home() {
     ? [{ location: retailerHint, actions: ["Pick up and verify the confirmed item at the retailer"] }, ...baseRouteNodes]
     : baseRouteNodes;
   const routeNodes = derivedRouteNodes.map((node, index) => {
-    if (!analysis || index !== derivedRouteNodes.length - 1) return node;
+    if (!analysis || analysis.routeNodes.length || index !== derivedRouteNodes.length - 1) return node;
     const onsiteTasks = derivedRouteNodes.length > 1 ? analysis.tasks.slice(1) : analysis.tasks;
     return { ...node, actions: onsiteTasks.length ? onsiteTasks : node.actions };
   });
@@ -236,9 +292,15 @@ export default function Home() {
   // Preparation is executor-side by default. Only steps the customer actually
   // asked for (a purchase or a rental) surface here, so the price is legible
   // without putting the executor's own overhead in front of them.
-  const billablePreparation = (analysis?.preparation || []).filter(step => step.billable);
+  const billablePreparation = (analysis?.preparation || []).filter(step => {
+    if (!step.billable) return false;
+    if (!chosen?.equipmentRows.some(item => item.customerSupplied)) return true;
+    if (step.kind === "rental") return chosen.equipmentRows.some(item => item.source === "Rental");
+    if (step.kind === "materials") return chosen.equipmentRows.some(item => item.source === "Purchase");
+    return true;
+  });
   const scheduleAnswer = String(answers.schedule || answers.requested_time || "Requested date and time to be confirmed");
-  const requestedSchedule = scheduleWindow?.arrivalTime ? scheduleWindow.arrivalLabel : scheduleAnswer;
+  const requestedSchedule = quoteScheduleLabel(analysis, chosen?.timing?.arrivalTime) ?? (scheduleWindow?.arrivalTime ? scheduleWindow.arrivalLabel : scheduleAnswer);
   const completionDeadline = scheduleWindow?.deadlineLabel || String(answers.deadline || "No fixed completion deadline supplied");
   const selectedTeamSize = chosen?.teamFormation.length || analysis?.intelligence?.manpower.recommended || analysis?.recommendedTeamSize || 1;
   const workPhases = analysis?.intelligence?.primitives || [];
@@ -252,18 +314,24 @@ export default function Home() {
   const orderedWorkPhases = workstreams.length
     ? workstreams.flatMap(stream => stream.phaseIds.map(id => workPhases.find(phase => phase.id === id)).filter((phase): phase is typeof workPhases[number] => Boolean(phase)))
     : workPhases;
-  const managedHandoffAfterTask = chosen?.serviceAssignments.length > 1
-    ? analysis?.intelligence?.fulfillment.groups[0]?.handoffAfterTask || 2
+  const mixedStop = analysis?.handlingAndDelivery
+    ? { location: analysis.handlingAndDelivery.onsiteAddress || "Indoor move address to confirm", actions: analysis.tasks.slice(0, 1) }
     : null;
+  const executionLocations = [
+    ...(mixedStop ? [{ node: mixedStop, index: -1 }] : []),
+    ...routeNodes.map((node, index) => ({ node, index })),
+  ];
+  const managedHandoffAfterTask = chosen?.serviceAssignments.find(assignment => assignment.handoffAfterTask !== undefined)?.handoffAfterTask ?? null;
   const taskEndByPhaseId = new Map(workstreams.map(stream => [stream.phaseIds.at(-1), stream]));
   const streamByPhaseId = new Map(workstreams.flatMap(stream => stream.phaseIds.map(id => [id, stream] as const)));
   const timelineInputs = [
     { stepId: "provider_arrival", taskSequence: null, taskTitle: "Arrival and readiness", isGate: false, title: "Provider arrival", description: "Provider reaches the first location at the accepted time and confirms arrival.", minutes: 0, lowMinutes: 0, highMinutes: 0, qualification: "Matched provider" },
-    ...routeNodes.flatMap((node, index) => {
+    ...executionLocations.flatMap(({ node, index }) => {
       const nodePhases = orderedWorkPhases.filter(phase => phase.locationIndex === index || (phase.locationIndex === undefined && index === routeNodes.length - 1));
       const accessMinutes = operational?.accessByStop[index]?.minutes || 0;
       const defaultLegMinutes = routeNodes.length > 1 ? Math.ceil((operational?.routeMinutes || 20 * (routeNodes.length - 1)) / (routeNodes.length - 1)) : 0;
-      const travelMinutes = index > 0 ? googleRoute?.legs[index - 1]?.trafficMinutes || defaultLegMinutes : 0;
+      const travelMinutes = index > 0 ? googleRoute?.legs[index - 1]?.trafficMinutes || defaultLegMinutes : index === 0 ? chosen?.repositionMinutes || 0 : 0;
+      const accessNotes = mixedStop && answers[index < 0 ? "handling_access" : index === 0 ? "delivery_pickup_access" : "delivery_dropoff_access"];
       const phaseSteps = nodePhases.length ? nodePhases.flatMap(phase => {
         const taskEnd = taskEndByPhaseId.get(phase.id);
         const stream = streamByPhaseId.get(phase.id);
@@ -273,7 +341,7 @@ export default function Home() {
           taskTitle: stream?.title || "Household work",
           isGate: false,
           title: phase.label,
-          description: `${node.location} · ${phase.domain?.replaceAll("_", " ") || "household work"}${phase.dependencies.length ? ` · depends on ${phase.dependencies.join(", ")}` : ""}.`,
+          description: `${node.location} · ${phase.domain?.replaceAll("_", " ") || "household work"}${accessNotes ? ` · Access: ${accessNotes}` : ""}${phase.dependencies.length ? ` · depends on ${phase.dependencies.join(", ")}` : ""}.`,
           minutes: phaseMinutes(phase, phase.unitMinutes),
           lowMinutes: phaseMinutes(phase, phase.lowMinutes || Math.round(phase.unitMinutes * .75)),
           highMinutes: phaseMinutes(phase, phase.highMinutes || Math.round(phase.unitMinutes * 1.5)),
@@ -298,7 +366,7 @@ export default function Home() {
           taskTitle: "Doneeo-managed service transition",
           isGate: false,
           title: "Service A departs · Service B arrives",
-          description: `${chosen?.serviceAssignments[0]?.executors} submits delivery condition proof and leaves. Doneeo confirms the release, then ${chosen?.serviceAssignments[1]?.executors} arrives for Task ${taskEnd.sequence + 1}. The customer keeps the same order and does not coordinate the teams.`,
+          description: `${chosen?.serviceAssignments[0]?.executors} submits delivery condition proof and leaves. Doneeo confirms the release, then ${chosen?.serviceAssignments[1]?.executors} takes over for Task ${taskEnd.sequence + 1}. The customer keeps the same order and does not coordinate the teams.`,
           minutes: 10,
           lowMinutes: 5,
           highMinutes: 20,
@@ -315,7 +383,12 @@ export default function Home() {
         qualification: "matched provider",
       }];
       return [
-        ...(index > 0 ? [{ stepId: `travel_${index + 1}`, taskSequence: null, taskTitle: "Route", isGate: false, title: `Travel to Stop ${index + 1}`, description: `Drive to ${node.location} using the traffic-aware route.`, minutes: travelMinutes, lowMinutes: travelMinutes, highMinutes: travelMinutes, qualification: "driver" }] : []),
+        ...(travelMinutes > 0 ? [{
+          stepId: `travel_${index + 1}`, taskSequence: mixedStop ? index + 2 : null, taskTitle: "Route", isGate: false,
+          title: mixedStop ? (index === 0 ? "Travel to pickup" : "Drive to delivery") : `Travel to Stop ${index + 1}`,
+          description: `Drive to ${node.location}${index > 0 && googleRoute ? " using the traffic-aware route" : " within the estimated travel allowance"}.`,
+          minutes: travelMinutes, lowMinutes: travelMinutes, highMinutes: travelMinutes, qualification: "driver",
+        }] : []),
         ...(accessMinutes > 0 ? [{ stepId: `access_${index + 1}`, taskSequence: null, taskTitle: "Access", isGate: false, title: `Access and handling · Stop ${index + 1}`, description: `Account for the confirmed floor, elevator, parking and carrying conditions at ${node.location}.`, minutes: accessMinutes, lowMinutes: accessMinutes, highMinutes: accessMinutes, qualification: "handling team" }] : []),
         ...phaseSteps,
       ];
@@ -335,11 +408,15 @@ export default function Home() {
     const lastCovered = coveredSteps.at(-1);
     const startOffset = assignmentIndex === 0 ? 0 : firstCovered?.startOffset || 0;
     const finishOffset = assignmentCount === 1 ? plannedExecutionMinutes : lastCovered?.finishOffset || plannedExecutionMinutes;
-    const startLocation = assignmentIndex === 0 ? routeNodes[0]?.location : routeNodes.at(-1)?.location;
-    const finishLocation = routeNodes.at(-1)?.location;
+    const startLocation = mixedStop
+      ? (assignmentIndex === 0 ? mixedStop.location : routeNodes[(firstCovered?.taskSequence || 2) - 2]?.location)
+      : assignmentIndex === 0 ? routeNodes[0]?.location : routeNodes.at(-1)?.location;
+    const finishLocation = mixedStop && assignmentCount > 1 && assignmentIndex === 0 ? mixedStop.location : routeNodes.at(-1)?.location;
     return { startOffset, finishOffset, startLocation, finishLocation };
   };
-  const resourceTask = (resourceName: string) => {
+  const resourceTask = ({ id, name: resourceName }: PlanOption["equipmentRows"][number]) => {
+    const firstUse = workstreams.find(stream => stream.resourceIds.includes(id));
+    if (firstUse) return { sequence: firstUse.sequence, title: firstUse.title };
     const matcher = /mount|anchor|stud|ladder|level|drill/i.test(resourceName) ? /television|tv|wall-mount/i
       : /installation toolkit|plumb|water|leak|connection|fitting|seal|valve/i.test(resourceName) ? /install|connect|operation|leak/i
       : /dolly|truck|vehicle|strap|blanket|hand cart|protective equipment/i.test(resourceName) ? /pick|transport|deliver|box|carry/i
@@ -347,16 +424,11 @@ export default function Home() {
     const index = matcher ? analysis?.tasks.findIndex(task => matcher.test(task)) ?? -1 : -1;
     return index >= 0 ? { sequence: index + 1, title: analysis?.tasks[index] || "Confirmed work" } : { sequence: 1, title: analysis?.tasks[0] || "Complete work order" };
   };
-  const resourceApprovalKey = (name: string) => `resource_approval_${name.toLowerCase().replace(/[^a-z0-9]+/g, "_")}`;
-  const resourcesRequiringApproval = chosen?.equipmentRows.filter(row => row.source === "Rental" || row.source === "Purchase") || [];
-  const resourcesApproved = resourcesRequiringApproval.every(row => answers[resourceApprovalKey(row.name)] === true);
+  const resourcesRequiringApproval = chosen?.equipmentRows.filter(equipmentRequiresApproval) || [];
   const totalLow = executionTimeline.reduce((sum, step) => sum + step.lowMinutes, 0);
   const totalHigh = executionTimeline.reduce((sum, step) => sum + step.highMinutes, 0);
-  const arrivalClockMinutes = clockToMinutes(scheduleWindow?.arrivalTime || requestedSchedule);
-  const rawDeadlineMinutes = clockToMinutes(scheduleWindow?.deadlineTime || "");
-  const deadlineClockMinutes = arrivalClockMinutes !== null && rawDeadlineMinutes !== null && rawDeadlineMinutes < arrivalClockMinutes ? rawDeadlineMinutes + 1440 : rawDeadlineMinutes;
-  const deadlineFeasible = arrivalClockMinutes !== null && deadlineClockMinutes !== null ? arrivalClockMinutes + plannedExecutionMinutes <= deadlineClockMinutes : null;
-  const deadlineMargin = arrivalClockMinutes !== null && deadlineClockMinutes !== null ? deadlineClockMinutes - (arrivalClockMinutes + plannedExecutionMinutes) : null;
+  const deadlineMargin = chosen?.timing?.deadlineMarginMinutes ?? null;
+  const deadlineFeasible = deadlineMargin === null ? null : deadlineMargin >= 0;
   const preExecutionCheckpoints = analysis && chosen ? [
     { title: "Payment authorized", detail: `Test payment of $${finalTotal} CAD is authorized. It will be captured according to the service terms.`, actor: "Customer", eta: "Done" },
     { title: "Provider offer sent", detail: `The confirmed work order was sent to match attempt ${dispatchAttempt}. The provider sees the full execution responsibilities and must accept.`, actor: "Doneeo", eta: "Awaiting response" },
@@ -387,7 +459,7 @@ export default function Home() {
   const handoffTimelineIndex = executionTimeline.findIndex(step => step.stepId === "managed_service_handoff");
   const handoffState = handoffTimelineIndex < 0 ? "not_needed" : activeTimelineIndex > handoffTimelineIndex ? "complete" : activeTimelineIndex === handoffTimelineIndex ? "active" : "pending";
   const simulationProgress = jobCheckpoints.length ? Math.round(((activeCheckpoint + 1) / jobCheckpoints.length) * 100) : 0;
-  const simulationActionLabel = bookingState === "saved" ? "Simulation complete"
+  const simulationActionLabel = previewReplacementPending ? "Replacement approval needed" : bookingState === "saved" ? "Simulation complete"
     : providerStatus !== "accepted" ? "Demo: provider accepts the complete order"
     : jobCheckpoints[activeCheckpoint]?.title === "Equipment ready" ? "Confirm equipment readiness and continue"
     : jobCheckpoints[activeCheckpoint]?.title === "Provider en route" ? "Start route to the first stop"
@@ -398,16 +470,10 @@ export default function Home() {
     : "Complete this step and continue";
   const advanceCheckpoint = () => {
     if (executionGateBlocked) {
-      setNotification(`Doneeo Rules Gate blocked departure: the provider must confirm ${hasDrivingRoute ? "tools, materials, vehicle and rentals" : "tools, materials and rentals"} first.`);
+      setNotification("Confirm the required readiness or task checks before continuing.");
       return;
     }
-    const next = Math.min(activeCheckpoint + 1, jobCheckpoints.length - 1);
-    if (jobCheckpoints[next]?.title === "Provider acceptance") setProviderStatus("awaiting");
-    if (jobCheckpoints[activeCheckpoint]?.title === "Provider acceptance") setProviderStatus("accepted");
-    setMilestoneDurations(current => ({ ...current, [activeCheckpoint]: activeTimelineStep?.minutes || 12 + ((activeCheckpoint * 7) % 19) }));
-    setActiveCheckpoint(next);
-    if (jobCheckpoints[activeCheckpoint]?.title.includes("Provider arrival")) { setProviderArrived(true); setNotification("Provider arrived. Arrival notification sent to the requester and the authorized contact."); }
-    else setNotification(`Update sent: ${jobCheckpoints[activeCheckpoint]?.title} completed. Remaining ETA recalculated.`);
+    void completeSimulationAction();
   };
   const reportDelay = () => {
     const parsed = Number(incidentNote.match(/\d+/)?.[0] || 15);
@@ -416,25 +482,33 @@ export default function Home() {
     setIncidentNote("");
   };
   const authorizeDemoPayment = async () => {
+    if (checkoutInProgress.current) return;
+    checkoutInProgress.current = true;
     setPaymentState("processing");
-    await new Promise(resolve => window.setTimeout(resolve, 650));
+    setPreviewReplacementPending(false);
+    setNotification("");
     try {
       const reference = await persistConfirmedWorkOrder();
       setPaymentState("authorized");
       setProviderStatus("awaiting");
       setActiveCheckpoint(1);
-      setNotification(`Payment authorized. Work order ${reference} was saved and sent to the executor workspace.`);
+      setNotification(`Test payment authorized. Work order ${reference} was saved for demo tracking.`);
     } catch (caught) {
       setPaymentState("unpaid");
-      setNotification(caught instanceof Error ? caught.message : "The test authorization could not create the shared work order. Please try again.");
+      setError(caught instanceof Error ? caught.message : "The test authorization could not save the work order. Please try again.");
+    } finally {
+      checkoutInProgress.current = false;
     }
   };
-  const declineAndRematch = () => {
-    setDispatchAttempt(current => current + 1);
-    setProviderStatus("awaiting");
-    setActiveCheckpoint(1);
-    setAlternateTimesVisible(true);
-    setNotification("The provider declined the requested time. Doneeo is checking the next match and alternate time options.");
+  const declineAndRematch = async () => {
+    if (!savedReference || previewReplacementPending) return;
+    try {
+      await recordPreviewExecution(savedReference, "decline");
+      setPreviewReplacementPending(true);
+      setNotification("The selected sample team declined. Any replacement needs your approval before dispatch.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not record the decline.");
+    }
   };
 
   const analyzeRequest = async () => {
@@ -613,14 +687,15 @@ export default function Home() {
       const control = controlFromPlanResponse(data);
       setPlanControl(control);
       setAnalysis(data.analysis);
-      setAnswers({ ...data.analysis.extractedAnswers, ...data.answers });
+      const currentAnswers = { ...data.analysis.extractedAnswers, ...data.answers };
+      setAnswers(currentAnswers);
       setReviewOpen(control.requirementReady);
       if (command && "planEdit" in command) {
         setGoogleRoute(null);
         setRouteState("idle");
       }
       window.localStorage.setItem("doneeo.activeWorkCase", JSON.stringify(control));
-      return { control, analysis: data.analysis };
+      return { control, analysis: data.analysis, answers: currentAnswers };
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Doneeo could not update the plan.");
       return null;
@@ -645,44 +720,39 @@ export default function Home() {
   const confirmJobPlan = async () => {
     if (!analysis || !planControl?.requirementReady || !requiredComplete || gateBlocked) return;
     const reviewed = planControl.planConfirmed
-      ? { control: planControl, analysis }
+      ? { control: planControl, analysis, answers }
       : await updateReview({ confirmPlan: true });
     if (!reviewed?.control.planConfirmed) return;
-    setSelected(reviewed.analysis.intelligence?.fulfillment.mode === "coordinated_specialists" ? "budget" : "recommended");
+    const result = evaluatePlanOptions(reviewed.analysis, reviewed.answers);
+    const [firstOption] = result.options;
+    if (!firstOption) {
+      setError(result.reason ?? "The plan is saved. There is no team option that covers every confirmed task yet.");
+      return;
+    }
+    if (!planControl?.planConfirmed || !returningToOptions.current) {
+      setSelected(firstOption.key);
+    }
+    returningToOptions.current = false;
     setStage(2);
     const locations = reviewed.analysis.routeNodes.map(node => node.location);
     if (locations.length > 1) void calculateGoogleRoute(locations);
   };
 
   const persistConfirmedWorkOrder = async () => {
-    if (!analysis || !chosen) return;
-    if (!planControl?.requirementReady || !planControl.planConfirmed || !planControl.requirementContractRef) {
-      setError("Confirm the job plan before creating the work order.");
-      return;
+    if (!analysis || !chosen || !planControl || !planControl.requirementReady || !planControl.planConfirmed || !planControl.requirementContractRef) {
+      throw new Error("Confirm the job plan before creating the work order.");
     }
-    const reference = createWorkOrderReference();
-    const serviceAddress = String(answers.service_address || serviceLocation || "Montréal");
+    if (!reviewQuote || Date.parse(reviewQuote.validUntil) <= Date.now()) throw new Error("Refresh the estimate before approving this order.");
+    const reference = createWorkOrderReference(planControl.workCaseId);
+    const serviceAddress = String((mixedStop ? answers.delivery_address : answers.service_address) || serviceLocation || "Montréal");
     const pickupAddress = String(answers.pickup_address || serviceAddress);
     const teamSize = chosen.teamFormation.length || analysis.intelligence?.manpower.recommended || 1;
-    const selectedFulfillment = chosen.serviceAssignments.length > 1 && analysis.intelligence?.fulfillment
-      ? analysis.intelligence.fulfillment
-      : {
-          mode: "single_team" as const,
-          singleCustomerOrder: true as const,
-          rationale: "The selected option uses one continuous cross-qualified team for every task in the customer order.",
-          groups: [{
-            id: "continuous_team",
-            title: "Continuous execution team",
-            executorRole: "Cross-qualified transport and in-home team",
-            taskSequences: workstreams.map(stream => stream.sequence),
-            vehicleRequired: hasDrivingRoute,
-            handoffAfterTask: null,
-          }],
-        };
+    const selectedFulfillment = fulfillmentForWorkOrder(analysis, chosen);
     setBookingState("saving");
     setError("");
     try {
       const saved = await saveWorkOrder({
+        quote_id: reviewQuote.id,
         public_reference: reference,
         work_case_id: planControl.workCaseId,
         job_order_id: planControl.jobOrderId,
@@ -699,14 +769,14 @@ export default function Home() {
         schedule_text: requestedSchedule,
         access_floor: String(answers.floor || "Not applicable"),
         has_elevator: Boolean(answers.elevator),
-        customer_has_straps: Boolean(answers.straps),
-        selected_plan: selected,
+        customer_has_straps: answers.straps === true || chosen.equipmentRows.some(item => item.id === "straps" && item.source === "Customer"),
+        selected_plan: chosen.key,
         team_size: teamSize,
         vehicle_type: hasDrivingRoute ? "matched to confirmed load and route" : "not required for on-site execution",
-        estimated_duration_min: plannedExecutionMinutes,
-        route_plan: { pickup: pickupAddress, destination: serviceAddress, stops: routeNodes.map((node, index) => ({ location: node.location, actions: !hasDrivingRoute && routeNodes.length === 1 ? analysis.tasks : node.actions, access: { floor: answers[`stop_${index + 1}_floor`] || null, elevator: answers[`stop_${index + 1}_elevator`] ?? null, vehicle_access: answers[`stop_${index + 1}_vehicle_access`] || null }, contactName: answers[`stop_contact_${index + 1}_name`] || null })), seller_invite: answers.seller_invite === true, seller_name: answers.seller_invite === true ? String(answers.seller_name || "Marketplace seller") : null, status: hasDrivingRoute ? "coordinated route" : "one-property work" },
-        equipment_plan: { summary: chosen.equipment, resources: analysis.intelligence?.resources || [], customer_answers: answers },
-        pricing: { currency: "CAD", total: finalTotal, explanation: `${chosen.why} Protection: ${protection === "standard" ? "prototype protection selected" : "declined"}.` },
+        estimated_duration_min: reviewQuote.estimatedMinutes,
+        route_plan: { pickup: pickupAddress, destination: serviceAddress, deadline: completionDeadline, stops: executionLocations.map(({ node, index }) => ({ location: node.location, actions: !analysis.routeNodes.length && !hasDrivingRoute && routeNodes.length === 1 ? analysis.tasks : node.actions, access: { floor: answers[`stop_${index + 1}_floor`] || null, elevator: answers[`stop_${index + 1}_elevator`] ?? null, vehicle_access: answers[`stop_${index + 1}_vehicle_access`] || null }, contactName: answers[`stop_contact_${index + 1}_name`] || null })), seller_invite: answers.seller_invite === true, seller_name: answers.seller_invite === true ? String(answers.seller_name || "Marketplace seller") : null, status: hasDrivingRoute ? "coordinated route" : "one-property work" },
+        equipment_plan: equipmentForWorkOrder(analysis, chosen, answers, true),
+        pricing: { currency: "CAD", total: finalTotal, breakdown: [...chosen.breakdown, ...(protectionCost ? ["Service protection $" + protectionCost] : [])], explanation: `${chosen.why} Protection: ${protection === "standard" ? "prototype protection selected" : "declined"}.` },
         work_steps: executionTimeline.map((step, index) => `${index + 1}. ${step.taskSequence ? `Task ${step.taskSequence} · ` : ""}${step.title}`),
         work_plan: {
           tasks: workstreams.map(stream => ({ sequence: stream.sequence, title: stream.title, domain: stream.domain, qualification: stream.qualification, resourceIds: stream.resourceIds, minimumCrew: stream.minimumCrew, recommendedCrew: stream.recommendedCrew, likelyMinutes: stream.likelyMinutes, rangeLow: stream.rangeLow, rangeHigh: stream.rangeHigh, completionGate: stream.completionGate, serviceGroup: stream.serviceGroup, assignedRole: stream.assignedRole, handoffRequired: stream.handoffRequired })),
@@ -714,6 +784,8 @@ export default function Home() {
           skills: analysis.skillRequirements,
           domains: analysis.intelligence?.domains?.map(domain => domain.id) || [],
           fulfillment: selectedFulfillment,
+          proposed_team: proposalForWorkOrder(chosen),
+          customer_participation: chosen.customerParticipation,
         },
       });
       const savedControl = saved.control;
@@ -730,9 +802,9 @@ export default function Home() {
           return next;
         });
       }
-      setSavedReference(reference);
+      setSavedReference(saved.reference);
       setBookingState("created");
-      return reference;
+      return saved.reference;
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "We couldn't save this work order.");
       setBookingState("error");
@@ -749,9 +821,12 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "work_order_status", reference: savedReference, status: "completed" }),
       });
-      if (!response.ok) throw new Error("Could not close the shared work order");
+      if (!response.ok) {
+        const failure = await response.json().catch(() => ({})) as { error?: string };
+        throw new Error(failure.error || "Could not close the shared work order");
+      }
       setBookingState("saved");
-      setNotification(`Work order ${savedReference} is complete in the customer, executor and data interfaces.`);
+      setNotification(`Work order ${savedReference} was marked complete in the preview.`);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "We couldn't close this work order.");
       setBookingState("error");
@@ -760,7 +835,23 @@ export default function Home() {
   const confirmWorkOrder = completeWorkOrder;
 
   const completeSimulationAction = async () => {
-    if (bookingState === "saving" || bookingState === "saved") return;
+    if (!savedReference || previewReplacementPending || bookingState === "saving" || bookingState === "saved") return;
+    const title = jobCheckpoints[activeCheckpoint]?.title || "Current milestone";
+    const taskToVerify = activeTimelineStep?.isGate ? activeTimelineStep.taskSequence ?? undefined : undefined;
+    const phase = providerStatus !== "accepted" ? "accept"
+      : title === "Equipment ready" ? "preflight"
+      : title === "Provider en route" ? "dispatch"
+      : activeTimelineStep?.stepId === "provider_arrival" ? "arrive"
+      : taskToVerify !== undefined ? "verify_task" : null;
+    if (phase) {
+      try {
+        await recordPreviewExecution(savedReference, phase, taskToVerify);
+        setError("");
+      } catch (caught) {
+        setError(caught instanceof Error ? caught.message : "Could not save the preview checkpoint.");
+        return;
+      }
+    }
     if (providerStatus !== "accepted") {
       const readinessIndex = jobCheckpoints.findIndex(checkpoint => checkpoint.title === "Equipment ready");
       setProviderStatus("accepted");
@@ -768,7 +859,6 @@ export default function Home() {
       setNotification(`Provider accepted the complete order. Doneeo now verifies equipment before departure.`);
       return;
     }
-    const title = jobCheckpoints[activeCheckpoint]?.title || "Current milestone";
     const next = Math.min(activeCheckpoint + 1, jobCheckpoints.length - 1);
     if (title === "Equipment ready") {
       setMaterialsReady(true);
@@ -839,7 +929,7 @@ export default function Home() {
 
   const restart = () => { setStage(0); setReviewOpen(false); setReviewEditor(null); setAnalysis(null); setAnswers({}); setTextDrafts({}); setSelected("recommended"); setBookingState("idle"); setSavedReference(""); setError(""); setProtection("none"); setProviderStatus("not_sent"); setPaymentState("unpaid"); setDispatchAttempt(1); setIncidentNote(""); setNotification(""); setAlternateTimesVisible(false); setMilestoneDurations({}); setDelayMinutes(0); setMaterialsReady(false); setProviderArrived(false); setActiveCheckpoint(0); setTaskGateConfirmations({}); setGoogleRoute(null); setRouteState("idle"); };
 
-  return <main className="mx-auto min-h-screen w-full max-w-[1120px] bg-surface-r shadow-[0_0_50px_rgba(23,53,43,0.09)]">
+  return <main className={`mx-auto min-h-screen w-full ${stage === 2 ? "max-w-[1480px]" : "max-w-[1120px]"} bg-surface-r shadow-[0_0_50px_rgba(23,53,43,0.09)]`}>
     <AppHeader stage={stage} progress={progress} />
 
     {stage === 0 && (
@@ -883,7 +973,12 @@ export default function Home() {
         <PlanReview
           analysis={analysis}
           busy={reviewBusy}
-          error={error}
+          error={error || (planControl?.planConfirmed && !plans.length ? evaluatedOptions?.reason ?? "Your plan is saved. Doneeo has no team option that covers every confirmed task yet." : "")}
+          blockedRentals={planControl?.planConfirmed ? evaluatedOptions?.blockedRentals : undefined}
+          onSupplyEquipment={id => {
+            setAnswers(current => setCustomerEquipmentSupply(id, true, current));
+            setError("");
+          }}
           confirmed={planControl?.planConfirmed}
           editor={reviewEditor}
           setEditor={setReviewEditor}
@@ -894,11 +989,16 @@ export default function Home() {
       </div>
     )}
 
-    {stage === 2 && analysis && planControl?.planConfirmed && (
+    {stage === 2 && analysis && chosen && planControl?.planConfirmed && (
       <MatchingScreen
         analysis={analysis}
         setStage={setStage}
-        selected={selected}
+        onViewPlan={() => {
+          returningToOptions.current = true;
+          setReviewEditor(null);
+          setReviewOpen(true);
+          setStage(1);
+        }}
         setSelected={setSelected}
         chosen={chosen}
         plans={plans}
@@ -928,9 +1028,7 @@ export default function Home() {
         protectionCost={protectionCost}
         protection={protection}
         setProtection={setProtection}
-        resourcesApproved={resourcesApproved}
         resourcesRequiringApproval={resourcesRequiringApproval}
-        resourceApprovalKey={resourceApprovalKey}
         resourceTask={resourceTask}
         answers={answers}
         setAnswers={setAnswers}
@@ -961,6 +1059,9 @@ export default function Home() {
         completionDeadline={completionDeadline}
         protectionCost={protectionCost}
         authorizeDemoPayment={authorizeDemoPayment}
+        quoteRequesting={quoteRequesting}
+        quoteValidUntil={reviewQuote?.validUntil}
+        refreshQuote={refreshQuote}
         savedReference={savedReference}
         dispatchAttempt={dispatchAttempt}
         providerStatus={providerStatus}
@@ -982,8 +1083,6 @@ export default function Home() {
         incidentNote={incidentNote}
         setIncidentNote={setIncidentNote}
         confirmWorkOrder={confirmWorkOrder}
-        setProviderStatus={setProviderStatus}
-        setActiveCheckpoint={setActiveCheckpoint}
         providerArrived={providerArrived}
         materialsReady={materialsReady}
         setMaterialsReady={setMaterialsReady}

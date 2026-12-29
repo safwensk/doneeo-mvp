@@ -12,7 +12,7 @@ const qualifications: readonly Qualification[] = [
 ];
 const phaseActions = ["pickup", "delivery", "installation"] as const;
 const resourceKinds = ["tool", "equipment", "vehicle", "material", "consumable"] as const;
-const resourceStatuses = ["customer_confirmed", "executor_to_verify", "purchase_required", "rental_fallback"] as const;
+const resourceStatuses = ["customer_confirmed", "executor_to_verify", "purchase_required", "rental_fallback", "rental_requested"] as const;
 const cadenceUnits = ["day", "week", "month"] as const;
 const fulfillmentModes = ["single_team", "coordinated_specialists"] as const;
 const itemIds = new Set(HOUSEHOLD_ITEM_CATALOG.map(item => item.id));
@@ -25,9 +25,17 @@ function positiveInteger(input: number | undefined): number | null {
   return typeof input === "number" && Number.isSafeInteger(input) && input > 0 ? input : null;
 }
 
+export function projectLearningAction(outcome: ReturnType<typeof requestedPlanOutcomes>[number]) {
+  return {
+    action: outcome.action,
+    itemIds: outcome.itemIds.filter(id => itemIds.has(id)),
+    afterPrevious: outcome.afterPrevious,
+  };
+}
+
 // Only enums, catalogue identifiers, counts and booleans cross this boundary.
 // The job's original request, answers, phase labels, route, and notes remain in its private record.
-export function projectJobLearningCase(analysis: PlannerAnalysis) {
+export function projectJobLearningCase(analysis: PlannerAnalysis, outcomes = requestedPlanOutcomes(analysis.sourceText)) {
   const model = analysis.intelligence;
   const phases = new Map(model?.primitives.map(phase => [phase.id, phase]));
   const resourceShapes = model?.resources.map(resource => ({
@@ -41,11 +49,7 @@ export function projectJobLearningCase(analysis: PlannerAnalysis) {
     version: 1 as const,
     aiAssisted: analysis.aiAssisted === true,
     modelVersion: typeof modelVersion === "string" && /^logreg-v1-[a-f0-9]{16}$/.test(modelVersion) ? modelVersion : null,
-    actions: requestedPlanOutcomes(analysis.sourceText).map(outcome => ({
-      action: outcome.action,
-      itemIds: outcome.itemIds.filter(id => itemIds.has(id)),
-      afterPrevious: outcome.afterPrevious,
-    })),
+    actions: outcomes.map(projectLearningAction),
     tasks: model?.workstreams.map(task => ({
       sequence: positiveInteger(task.sequence),
       domain: known(task.domain, workDomains),

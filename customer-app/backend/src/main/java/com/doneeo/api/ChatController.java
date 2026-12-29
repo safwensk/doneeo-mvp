@@ -16,7 +16,7 @@ public class ChatController {
 
     @GetMapping("/health")
     public Map<String, String> health() {
-        return Map.of("status", "ok", "mode", "github-planner",
+        return Map.of("status", "ok", "mode", "github-planner", "learningApi", "available",
                 "plannerCommit", "03925c28ca7c0d7580ea04cb93a51ea741d8e0d8");
     }
 

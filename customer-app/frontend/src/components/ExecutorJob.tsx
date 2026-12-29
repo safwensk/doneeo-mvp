@@ -6,9 +6,10 @@ import { clock, dateLabel, jobsUrl, money, stepRange, type Job, type JobDetails 
 const labels = { OFFERED:'Awaiting your decision', DECLINED:'Declined', UPCOMING:'Upcoming', IN_PROGRESS:'In progress', REVIEW:'Completion in review', COMPLETED:'Completed' } as const;
 const noteLabels: Record<string,string> = { missing:'Missing equipment', issue:'Issue', question:'Question', doneeo:'Doneeo update' };
 
-export default function ExecutorJob({ id, zone, accountId, onBack, onChange, onAccept }: {
+export default function ExecutorJob({ id, zone, accountId, matchingSuspended, onBack, onChange, onAccept, onPickups }: {
   id: string; zone: string; accountId: string; onBack: () => void;
-  onChange: () => Promise<void>; onAccept: (job: Job) => void;
+  onChange: () => Promise<void>; onAccept: (job: Job) => void; matchingSuspended?: boolean;
+  onPickups: () => void;
 }) {
   const [details, setDetails] = useState<JobDetails>();
   const [confirmKit, setConfirmKit] = useState(false);
@@ -71,7 +72,7 @@ export default function ExecutorJob({ id, zone, accountId, onBack, onChange, onA
 
     <div className="worker-job-summary">
       <span><Clock3 size={21} aria-hidden="true" /> <span><strong>Full job window</strong><br />{date}, {window}</span></span>
-      <span><span><strong>{proposed ? 'Proposed pay' : 'Agreed pay'}</strong><br />{pay}</span></span>
+      <span><span><strong>{plan.demo ? 'Sample pay' : proposed ? 'Proposed pay' : 'Agreed pay'}</strong><br />{pay}</span></span>
       <span><span><strong>Location</strong><br />{plan.location}</span></span>
     </div>
 
@@ -97,10 +98,11 @@ export default function ExecutorJob({ id, zone, accountId, onBack, onChange, onA
               {offered && plan.workerKit.length > 0 && <label className="worker-check"><input type="checkbox" checked={confirmKit} onChange={event=>setConfirmKit(event.target.checked)} /> I can bring these</label>}
             </dd></div>
             <div><dt>Customer provides</dt><dd>{plan.customerKit.join(', ') || 'None listed'}</dd></div>
-            <div><dt>Doneeo arranges</dt><dd>{plan.sourced.map(supply => <details key={supply.item + supply.source}>
+            <div><dt>Doneeo arranges</dt><dd>{plan.sourced.length === 0 ? 'None listed' : plan.sourced.map(supply => <details key={supply.item + supply.source}>
               <summary>{supply.item}</summary><p>{supply.source}. {supply.instructions}</p>
             </details>)}</dd></div>
           </dl>
+          {!plan.demo && active && plan.sourced.length > 0 && <button className="worker-link" type="button" onClick={onPickups}>Open assigned pickups</button>}
           {offered && <button className="worker-link" type="button" onClick={()=>setNoteType('missing')}>Flag a missing item</button>}
           {job.equipmentHold && <div className="worker-note is-warning"><TriangleAlert size={18} aria-hidden="true" /><span>Equipment update needed before acceptance.</span>{plan.demo && <button type="button" className="worker-link" disabled={busy} onClick={()=>void action('resolve_sample_equipment')}>Try a sample rental update</button>}</div>}
         </section>
@@ -109,7 +111,7 @@ export default function ExecutorJob({ id, zone, accountId, onBack, onChange, onA
           <dl className="worker-definition">
             <div><dt>On-site work</dt><dd>{money(plan.workPay)}</dd></div>
             <div><dt>Pickup and return</dt><dd>{money(plan.equipmentPay)}</dd></div>
-            <div className="worker-pay-total"><dt>Total {proposed ? 'proposed' : 'agreed'} pay</dt><dd>{pay}</dd></div>
+            <div className="worker-pay-total"><dt>Total {plan.demo ? 'sample' : proposed ? 'proposed' : 'agreed'} pay</dt><dd>{pay}</dd></div>
           </dl>
           <details><summary>Payment terms</summary><p>{plan.paymentTerms}</p></details>
         </section>
@@ -131,9 +133,9 @@ export default function ExecutorJob({ id, zone, accountId, onBack, onChange, onA
 
     {error && <p className="worker-error" role="alert">{error}</p>}
     {offered && <div className="worker-actions worker-job-actions">
-      <p>Accepting reserves {window} on {date}.</p>
+      <p>{matchingSuspended ? 'New offers are paused for your profile.' : `Accepting reserves ${window} on ${date}.`}</p>
       <button className="outlined" type="button" disabled={busy} onClick={()=>void action('decline')}>Decline offer</button>
-      <button className="primary" type="button" disabled={busy || job.equipmentHold || (plan.workerKit.length > 0 && !confirmKit)} onClick={()=>void action('accept')}>Accept job <ArrowRight size={18} aria-hidden="true" /></button>
+      <button className="primary" type="button" disabled={busy || matchingSuspended || job.equipmentHold || (plan.workerKit.length > 0 && !confirmKit)} onClick={()=>void action('accept')}>Accept job <ArrowRight size={18} aria-hidden="true" /></button>
     </div>}
     {job.status === 'REVIEW' && plan.demo && <div className="worker-actions"><p>Completion submitted for this sample job.</p><button className="primary" type="button" disabled={busy} onClick={()=>void action('complete_sample')}>Confirm sample completion</button></div>}
   </article>;
